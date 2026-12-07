@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Copy, Globe, Moon, Search, Smartphone, Sun, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Globe, Moon, Search, Smartphone, Sparkles, Sun, X } from "lucide-react";
 import { CONTACT_EMAIL, type Dictionary, type Locale } from "@/lib/i18n";
 import { iosProjects, type IosProject } from "@/lib/projects";
 import { useSiteTheme } from "./SiteThemeProvider";
@@ -15,7 +15,15 @@ interface CommandPaletteProps {
 }
 
 export function CommandPalette({ locale, dict, onSelectProject }: CommandPaletteProps) {
-  const { theme, toggleTheme, commandOpen, setCommandOpen } = useSiteTheme();
+  const {
+    theme,
+    toggleTheme,
+    world,
+    enterSquishyWorld,
+    exitSquishyWorld,
+    commandOpen,
+    setCommandOpen,
+  } = useSiteTheme();
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const router = useRouter();
@@ -149,6 +157,27 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
               {locale === "tr" ? "Hızlı Eylemler" : "Quick Actions"}
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setCommandOpen(false);
+                  if (world === "squishy") exitSquishyWorld();
+                  else enterSquishyWorld();
+                }}
+                className="neu-pressable flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-medium text-[var(--neu-accent)] sm:col-span-3"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {world === "squishy"
+                    ? locale === "tr"
+                      ? "Orijinal Portfolyoya Dön"
+                      : "Return to Original Mode"
+                    : locale === "tr"
+                      ? "Squishy World'e Gir"
+                      : "Enter Squishy World"}
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={toggleTheme}

@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowLeft, Menu, Moon, Search, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { squishyAudio } from "@/lib/squishy/audioEngine";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { SquishyNavOrb } from "./squishy/SquishyNavOrb";
 import { useSiteTheme } from "./SiteThemeProvider";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +18,16 @@ interface NavbarProps {
 const NAV_IDS = ["work", "skills", "about", "experience", "contact"] as const;
 
 export function Navbar({ locale, dict }: NavbarProps) {
-  const { theme, toggleTheme, setCommandOpen } = useSiteTheme();
+  const {
+    theme,
+    toggleTheme,
+    world,
+    exitSquishyWorld,
+    audioSettings,
+    updateAudioSettings,
+    setCommandOpen,
+  } = useSiteTheme();
+  const isSquishy = world === "squishy";
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -128,27 +139,58 @@ export function Navbar({ locale, dict }: NavbarProps) {
               <span>⌘K</span>
             </button>
 
-            {/* Theme Toggle (Soft Clay <-> Dark Obsidian) */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                locale === "tr"
-                  ? theme === "clay"
-                    ? "Obsidian Koyu temaya geç"
-                    : "Soft Clay açık temaya geç"
-                  : theme === "clay"
-                    ? "Switch to Obsidian Dark"
-                    : "Switch to Soft Clay"
-              }
-              className="neu-pressable inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--neu-ink)]"
-            >
-              {theme === "clay" ? (
-                <Moon className="h-3.5 w-3.5 text-[var(--neu-ink)]" />
-              ) : (
-                <Sun className="h-3.5 w-3.5 text-amber-300" />
-              )}
-            </button>
+            {isSquishy ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !audioSettings.enabled;
+                    if (next) void squishyAudio.unlock();
+                    updateAudioSettings({ enabled: next });
+                  }}
+                  aria-label={locale === "tr" ? "Sesi aç veya kapat" : "Toggle Squishy sound"}
+                  className="neu-pressable inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--neu-ink)]"
+                >
+                  {audioSettings.enabled ? (
+                    <Volume2 className="h-3.5 w-3.5 text-[#7ef9e2]" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5 text-rose-400" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={exitSquishyWorld}
+                  className="neu-pressable inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-semibold text-[#7ef9e2]"
+                >
+                  <ArrowLeft className="h-3 w-3" />
+                  <span>{locale === "tr" ? "Orijinal" : "Original"}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <SquishyNavOrb locale={locale} sizeClass="h-9 w-9" />
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                aria-label={
+                  locale === "tr"
+                    ? theme === "clay"
+                      ? "Obsidian Koyu temaya geç"
+                      : "Soft Clay açık temaya geç"
+                    : theme === "clay"
+                      ? "Switch to Obsidian Dark"
+                      : "Switch to Soft Clay"
+                }
+                className="neu-pressable inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--neu-ink)]"
+              >
+                {theme === "clay" ? (
+                  <Moon className="h-3.5 w-3.5 text-[var(--neu-ink)]" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 text-amber-300" />
+                )}
+              </button>
+              </>
+            )}
 
             {/* EN / TR Switcher */}
             <div
@@ -194,18 +236,33 @@ export function Navbar({ locale, dict }: NavbarProps) {
               <Search className="h-4 w-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={locale === "tr" ? "Temayı değiştir" : "Toggle theme"}
-              className="neu-pressable inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--neu-ink)]"
-            >
-              {theme === "clay" ? (
-                <Moon className="h-4 w-4 text-[var(--neu-ink)]" />
-              ) : (
-                <Sun className="h-4 w-4 text-amber-300" />
-              )}
-            </button>
+            {isSquishy ? (
+              <button
+                type="button"
+                onClick={exitSquishyWorld}
+                aria-label={locale === "tr" ? "Orijinal temaya dön" : "Return to Original theme"}
+                className="neu-pressable inline-flex h-10 items-center gap-1 rounded-full px-3 font-mono text-[11px] font-semibold text-[#7ef9e2]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>{locale === "tr" ? "Çıkış" : "Exit"}</span>
+              </button>
+            ) : (
+              <>
+                <SquishyNavOrb locale={locale} sizeClass="h-9 w-9" />
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={locale === "tr" ? "Temayı değiştir" : "Toggle theme"}
+                  className="neu-pressable inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--neu-ink)]"
+                >
+                  {theme === "clay" ? (
+                    <Moon className="h-4 w-4 text-[var(--neu-ink)]" />
+                  ) : (
+                    <Sun className="h-4 w-4 text-amber-300" />
+                  )}
+                </button>
+              </>
+            )}
 
             <Link
               href={targetLocaleHref}

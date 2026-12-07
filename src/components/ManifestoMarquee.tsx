@@ -1,16 +1,34 @@
 "use client";
 
+import { useState } from "react";
+import { motion } from "motion/react";
+import { squishyAudio } from "@/lib/squishy/audioEngine";
+import { useSiteTheme } from "./SiteThemeProvider";
+
 interface ManifestoMarqueeProps {
   items: string[];
 }
 
 export function ManifestoMarquee({ items }: ManifestoMarqueeProps) {
+  const { world, activeMaterial } = useSiteTheme();
+  const [squished, setSquished] = useState(false);
   const track = [...items, ...items, ...items];
+  const isSquishy = world === "squishy";
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
-      className="relative overflow-hidden border-y border-[var(--neu-hairline)] bg-[var(--neu-surface)] py-3.5"
+      onPointerDown={() => {
+        if (!isSquishy) return;
+        setSquished(true);
+        void squishyAudio.unlock();
+        squishyAudio.triggerUiSquish(activeMaterial, 0.4);
+      }}
+      onPointerUp={() => setSquished(false)}
+      onPointerLeave={() => setSquished(false)}
+      animate={squished ? { scaleY: 0.86, scaleX: 1.01 } : { scaleY: 1, scaleX: 1 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
+      className="relative overflow-hidden border-y border-[var(--neu-hairline)] bg-[var(--neu-surface)] py-3.5 backdrop-blur-md"
     >
       <div className="animate-marquee flex w-max items-center gap-8">
         {track.map((item, idx) => (
@@ -22,6 +40,6 @@ export function ManifestoMarquee({ items }: ManifestoMarqueeProps) {
           </div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }

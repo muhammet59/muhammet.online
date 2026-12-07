@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Briefcase, Cpu, Layers, Mail, User } from "lucide-react";
+import { squishyAudio } from "@/lib/squishy/audioEngine";
 import type { Dictionary } from "@/lib/i18n";
+import { useSiteTheme } from "./SiteThemeProvider";
 import { cn } from "@/lib/utils";
 
 interface MobileDockProps {
@@ -13,6 +15,7 @@ interface MobileDockProps {
 const DOCK_IDS = ["work", "skills", "about", "experience", "contact"] as const;
 
 export function MobileDock({ dict }: MobileDockProps) {
+  const { world, activeMaterial } = useSiteTheme();
   const [active, setActive] = useState<string>("work");
 
   useEffect(() => {
@@ -54,7 +57,13 @@ export function MobileDock({ dict }: MobileDockProps) {
             <a
               key={item.id}
               href={`#${item.id}`}
-              onClick={() => setActive(item.id)}
+              onClick={() => {
+                setActive(item.id);
+                if (world === "squishy") {
+                  void squishyAudio.unlock();
+                  squishyAudio.triggerUiSquish(activeMaterial, 0.35);
+                }
+              }}
               className={cn(
                 "relative flex min-h-[44px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-[10px] font-semibold transition-transform active:scale-95",
                 isActive ? "text-[var(--neu-ink)]" : "text-[var(--neu-muted)]"

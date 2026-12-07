@@ -5,6 +5,8 @@ import { ArrowDownRight, ArrowRight } from "lucide-react";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { IosProject } from "@/lib/projects";
 import { HeroShowcaseStage } from "./HeroShowcaseStage";
+import { SquishyWorldLab } from "./squishy/SquishyWorldLab";
+import { useSiteTheme } from "./SiteThemeProvider";
 import { MagneticButton } from "./ui/MagneticButton";
 import { SplitTextReveal } from "./ui/SplitTextReveal";
 
@@ -19,10 +21,14 @@ export function HeroSection({
   dict,
   onSelectProject,
 }: HeroSectionProps) {
+  const { world } = useSiteTheme();
+  const isSquishy = world === "squishy";
+  const isTr = locale === "tr";
+
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip pt-24 pb-8 sm:pt-28 lg:pt-32"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip pt-24 pb-24 sm:pt-28 md:pb-8 lg:pt-32"
     >
       <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Editorial Typography Column */}
@@ -34,7 +40,13 @@ export function HeroSection({
             className="neu-pill mb-6 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--neu-muted)] uppercase"
           >
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>{dict.hero.eyebrow}</span>
+            <span>
+              {isSquishy
+                ? isTr
+                  ? "SQUISHY WORLD · GERÇEK ZAMANLI YUMUŞAK FİZİK & SES"
+                  : "SQUISHY WORLD · REAL-TIME SOFT-BODY PHYSICS & AUDIO"
+                : dict.hero.eyebrow}
+            </span>
           </motion.div>
 
           <h1 className="text-[clamp(2.2rem,4.5vw,4.2rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-[var(--neu-ink)]">
@@ -107,14 +119,18 @@ export function HeroSection({
           </motion.div>
         </div>
 
-        {/* Right Interactive Live Showcase Stage */}
+        {/* Right Interactive Stage: Original App Showcase vs Squishy Material Lab */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-6"
         >
-          <HeroShowcaseStage locale={locale} onSelectProject={onSelectProject} />
+          {isSquishy ? (
+            <SquishyWorldLab locale={locale} />
+          ) : (
+            <HeroShowcaseStage locale={locale} onSelectProject={onSelectProject} />
+          )}
         </motion.div>
       </div>
 

@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Sparkles } from "lucide-react";
+import { useSiteTheme } from "./SiteThemeProvider";
 import {
   APP_STORE_URL,
   CONTACT_EMAIL,
@@ -22,6 +23,7 @@ interface FooterProps {
 const emptySubscribe = () => () => {};
 
 export function Footer({ locale, dict }: FooterProps) {
+  const { world, enterSquishyWorld, exitSquishyWorld } = useSiteTheme();
   const year = useSyncExternalStore(
     emptySubscribe,
     () => new Date().getFullYear(),
@@ -83,6 +85,21 @@ export function Footer({ locale, dict }: FooterProps) {
               TR
             </Link>
           </div>
+
+          <button
+            type="button"
+            onClick={() => (world === "squishy" ? exitSquishyWorld() : enterSquishyWorld())}
+            className="neu-pressable inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--neu-accent)]"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>
+              {world === "squishy"
+                ? locale === "tr"
+                  ? "Orijinal Mod"
+                  : "Original Mode"
+                : "Squishy World"}
+            </span>
+          </button>
 
           <a
             href="#top"

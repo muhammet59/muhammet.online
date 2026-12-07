@@ -2,6 +2,8 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
+import { squishyAudio } from "@/lib/squishy/audioEngine";
+import { useSiteTheme } from "../SiteThemeProvider";
 import { cn } from "@/lib/utils";
 
 interface MagneticButtonProps {
@@ -29,6 +31,8 @@ export function MagneticButton({
   cursorMode,
   strength = 0.2,
 }: MagneticButtonProps) {
+  const { world, activeMaterial } = useSiteTheme();
+  const isSquishy = world === "squishy";
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -64,8 +68,19 @@ export function MagneticButton({
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onPointerDown={() => {
+        if (isSquishy) {
+          void squishyAudio.unlock();
+          squishyAudio.triggerUiSquish(activeMaterial, 0.55);
+        }
+      }}
       style={{ x: springX, y: springY }}
-      whileTap={{ scale: 0.97 }}
+      whileTap={isSquishy ? { scaleX: 1.07, scaleY: 0.9 } : { scale: 0.97 }}
+      transition={
+        isSquishy
+          ? { type: "spring", stiffness: 420, damping: 16 }
+          : undefined
+      }
       className="inline-block"
     >
       {href ? (

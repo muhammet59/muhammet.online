@@ -46,6 +46,139 @@ html[data-theme="obsidian"] {
   color-scheme: dark;
 }
 
+/* ============================================================
+   SQUISHY WORLD — Glossy Silicone, Translucent Gel & Iridescent Studio
+   ============================================================ */
+html[data-world="squishy"] {
+  --neu-bg: #080512;
+  --neu-surface: rgba(24, 17, 46, 0.72);
+  --neu-surface-alt: rgba(34, 24, 62, 0.86);
+  --neu-ink: #fbf9ff;
+  --neu-muted: #cec5e8;
+  --neu-subtle: #9e91c4;
+  --neu-accent: #7ef9e2;
+  --neu-accent-soft: rgba(126, 249, 226, 0.16);
+  --neu-border: rgba(255, 255, 255, 0.17);
+  --neu-hairline: rgba(255, 255, 255, 0.11);
+  --neu-shadow-out:
+    0 22px 48px rgba(4, 2, 14, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -12px 28px rgba(168, 85, 247, 0.12);
+  --neu-shadow-sm:
+    0 10px 24px rgba(4, 2, 14, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --neu-shadow-in:
+    inset 0 4px 12px rgba(3, 1, 10, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --neu-modal-shadow:
+    0 32px 84px rgba(2, 1, 8, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --neu-btn-primary-bg: #7ef9e2;
+  --neu-btn-primary-ink: #080512;
+  color-scheme: dark;
+}
+
+html[data-world="squishy"] .neu-card,
+html[data-world="squishy"] .neu-pill,
+html[data-world="squishy"] .neu-modal,
+.sq-panel {
+  background: linear-gradient(155deg, rgba(46, 32, 82, 0.78), rgba(18, 13, 36, 0.86));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 46px rgba(3, 1, 12, 0.58),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -10px 24px rgba(255, 79, 139, 0.08);
+}
+
+html[data-world="squishy"] .neu-pressable,
+.sq-pressable {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 8px 18px rgba(4, 2, 14, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+html[data-world="squishy"] .neu-pressable:hover,
+.sq-pressable:hover {
+  border-color: rgba(126, 249, 226, 0.42);
+  transform: translateY(-1px) scale(1.02);
+}
+
+html[data-world="squishy"] .neu-pressable:active,
+.sq-pressable:active {
+  transform: scaleX(1.06) scaleY(0.91);
+  box-shadow:
+    inset 0 4px 12px rgba(4, 2, 14, 0.65),
+    0 2px 8px rgba(4, 2, 14, 0.35);
+}
+
+html[data-world="squishy"] .neu-chip,
+.sq-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-world="squishy"] .text-luminous-gradient {
+  background: linear-gradient(110deg, #ffffff 0%, #ff6b9d 32%, #a855f7 62%, #7ef9e2 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-world="squishy"] h1,
+html[data-world="squishy"] h2,
+html[data-world="squishy"] h3 {
+  letter-spacing: -0.032em;
+  text-shadow: 0 2px 18px rgba(168, 85, 247, 0.22);
+}
+
+html[data-world="squishy"] button,
+html[data-world="squishy"] a,
+html[data-world="squishy"] .neu-chip,
+html[data-world="squishy"] dl > div,
+html[data-world="squishy"] blockquote {
+  cursor: grab;
+  transition:
+    transform 0.36s cubic-bezier(0.34, 1.65, 0.64, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+html[data-world="squishy"] button:active,
+html[data-world="squishy"] a:active,
+html[data-world="squishy"] .neu-chip:active,
+html[data-world="squishy"] dl > div:active,
+html[data-world="squishy"] blockquote:active {
+  cursor: grabbing;
+}
+
+html[data-world="squishy"] button:hover,
+html[data-world="squishy"] .neu-chip:hover,
+html[data-world="squishy"] dl > div:hover {
+  transform: scale(1.03, 0.97);
+}
+
+html[data-world="squishy"] .neu-chip {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.11), rgba(168, 85, 247, 0.09));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 8px rgba(4, 2, 14, 0.35),
+    0 6px 14px rgba(3, 1, 12, 0.32);
+}
+
+html[data-world="squishy"] section {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
 @theme inline {
   --color-background: var(--neu-bg);
   --color-foreground: var(--neu-ink);
