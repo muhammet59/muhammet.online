@@ -35,7 +35,7 @@ export function buildLocaleMetadata(locale: Locale): Metadata {
             "Fovex",
             "Bütçem",
             "Moiré",
-            "Blockrix",
+            "TRIVELO",
             "Test Automation",
           ]
         : [
@@ -49,7 +49,7 @@ export function buildLocaleMetadata(locale: Locale): Metadata {
             "Fovex",
             "Bütçem",
             "Moiré",
-            "Blockrix",
+            "TRIVELO",
             "Test Otomasyonu",
           ],
     alternates: {

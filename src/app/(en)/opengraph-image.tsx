@@ -101,7 +101,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>iOS · SwiftUI · TypeScript · Next.js · QA Automation</span>
-          <span>Fovex · Bütçem · Moiré · Blockrix</span>
+          <span>Fovex · Bütçem · Moiré · TRIVELO</span>
         </div>
       </div>
     ),

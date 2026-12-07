@@ -14,7 +14,7 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = "rgba(255, 255, 255, 0.09)",
+  spotlightColor = "rgba(199, 123, 22, 0.1)",
   onClick,
   cursorMode,
 }: SpotlightCardProps) {
@@ -42,17 +42,16 @@ export function SpotlightCard({
       onClick={onClick}
       data-cursor={cursorMode}
       className={cn(
-        "group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0B0C10]/90 transition-colors duration-500 hover:border-white/[0.16]",
+        "neu-card group relative overflow-hidden rounded-[28px] transition-all duration-500",
         className
       )}
     >
-      {/* Pointer-following radial surface illumination */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px rounded-[inherit] transition-opacity duration-500"
         style={{
-          opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(520px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 60%)`,
+          opacity: isHovered ? 0.85 : 0,
+          background: `radial-gradient(500px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 62%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>

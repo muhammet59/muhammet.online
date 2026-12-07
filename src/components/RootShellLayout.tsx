@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { Locale } from "@/lib/i18n";
+import { SiteThemeProvider } from "@/components/SiteThemeProvider";
 import "@/app/globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -34,10 +35,12 @@ export function RootShellLayout({ locale, children }: RootShellLayoutProps) {
   return (
     <html
       lang={locale}
-      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      data-theme="clay"
+      suppressHydrationWarning
+      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#050507] text-[#F5F5F7] selection:bg-white/20 selection:text-white">
-        {children}
+      <body className="min-h-full bg-[var(--neu-bg)] text-[var(--neu-ink)] selection:bg-[var(--neu-accent-soft)]">
+        <SiteThemeProvider>{children}</SiteThemeProvider>
       </body>
     </html>
   );

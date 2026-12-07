@@ -6,8 +6,10 @@ import { buildLocaleMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildLocaleMetadata("en");
 
 export const viewport: Viewport = {
-  themeColor: "#050507",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6eaf0" },
+    { media: "(prefers-color-scheme: dark)", color: "#12141a" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

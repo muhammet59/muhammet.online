@@ -100,22 +100,24 @@ export function CustomCursor({ labels }: CustomCursorProps) {
       transition={{ duration: 0.2 }}
     >
       <motion.div
-        className="flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border backdrop-blur-md"
+        className={`flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border ${
+          hasLabel ? "backdrop-blur-md shadow-sm" : ""
+        }`}
         animate={{
-          width: hasLabel ? 76 : mode === "pointer" ? 40 : 18,
-          height: hasLabel ? 32 : mode === "pointer" ? 40 : 18,
+          width: hasLabel ? 76 : mode === "pointer" ? 28 : 14,
+          height: hasLabel ? 30 : mode === "pointer" ? 28 : 14,
           backgroundColor: hasLabel
             ? "rgba(245, 245, 247, 0.94)"
             : mode === "pointer"
-              ? "rgba(255, 255, 255, 0.08)"
-              : "rgba(255, 255, 255, 0.02)",
+              ? "rgba(217, 119, 6, 0.08)"
+              : "rgba(0, 0, 0, 0)",
           borderColor: hasLabel
             ? "rgba(255, 255, 255, 0.9)"
             : mode === "pointer"
-              ? "rgba(255, 255, 255, 0.45)"
-              : "rgba(255, 255, 255, 0.35)",
+              ? "rgba(217, 119, 6, 0.55)"
+              : "rgba(125, 133, 150, 0.45)",
         }}
-        transition={{ type: "spring", stiffness: 360, damping: 28 }}
+        transition={{ type: "spring", stiffness: 380, damping: 28 }}
       >
         {hasLabel ? (
           <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#050507]">
@@ -123,8 +125,8 @@ export function CustomCursor({ labels }: CustomCursorProps) {
           </span>
         ) : (
           <span
-            className={`h-1 w-1 rounded-full bg-white transition-opacity duration-200 ${
-              mode === "pointer" ? "opacity-0" : "opacity-80"
+            className={`h-1 w-1 rounded-full bg-[var(--neu-accent)] transition-opacity duration-200 ${
+              mode === "pointer" ? "opacity-0" : "opacity-75"
             }`}
           />
         )}

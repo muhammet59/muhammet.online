@@ -324,13 +324,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
           items: [
             {
               name: "Swift & SwiftUI",
-              detail: "Declarative native interfaces across iPhone and iPad",
-              context: "Fovex, Bütçem, Moiré, Blockrix",
+              detail: "Declarative native interfaces across iPhone, iPad, and Apple Watch",
+              context: "Fovex, Bütçem, Moiré, TRIVELO",
             },
             {
-              name: "iCloud & Cloud Sync",
-              detail: "Seamless multi-device state and level progression sync",
-              context: "Blockrix, Bütçem",
+              name: "WatchKit & HealthKit",
+              detail: "Standalone watchOS workout companion and bi-directional health sync",
+              context: "TRIVELO",
             },
             {
               name: "Face ID / Touch ID",
@@ -338,9 +338,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
               context: "Bütçem",
             },
             {
-              name: "Core Haptics & Game Center",
-              detail: "Tactile gameplay feedback and global real-time leaderboards",
-              context: "Blockrix",
+              name: "MapKit 3D & ActivityKit",
+              detail: "3D flyover route rendering, thermal pace maps, and Dynamic Island",
+              context: "TRIVELO",
             },
             {
               name: "PDF & EPUB Parsing",
@@ -348,9 +348,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
               context: "Fovex",
             },
             {
-              name: "App Localization",
-              detail: "Multi-market localization across EN, TR, DE, FR, IT, and ES",
-              context: "Bütçem",
+              name: "Global App Localization",
+              detail: "Full multi-market localization scaling up to 39 App Store locales",
+              context: "TRIVELO, Bütçem",
             },
           ],
         },
@@ -483,7 +483,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
           summary:
             "Designing, building, and maintaining native iOS and iPadOS applications published on the Apple App Store alongside modern web experiences—owning architecture, UI/UX, localization, and release management end-to-end.",
           highlights: [
-            "Shipped four universal iOS/iPadOS applications: Fovex (RSVP speed reader), Bütçem (6-language personal finance tracker), Moiré (virtual fashion studio), and Blockrix (neon block-puzzle game with Game Center).",
+            "Shipped four native Apple applications: Fovex (RSVP speed reader), Bütçem (6-language personal finance tracker), Moiré (virtual fashion studio), and TRIVELO (39-language GPS run tracker & watchOS companion).",
             "Iterated Bütçem through v2.6.1 across six markets (EN, TR, DE, FR, IT, ES) with CSV statement parsing, Face ID lock, and smart budget alerts.",
             "Built supporting web portals and muhammet.online with Next.js, TypeScript, Motion, and GSAP.",
           ],
@@ -726,13 +726,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
           items: [
             {
               name: "Swift & SwiftUI",
-              detail: "iPhone ve iPad genelinde modern deklaratif arayüzler",
-              context: "Fovex, Bütçem, Moiré, Blockrix",
+              detail: "iPhone, iPad ve Apple Watch genelinde modern deklaratif arayüzler",
+              context: "Fovex, Bütçem, Moiré, TRIVELO",
             },
             {
-              name: "iCloud & Bulut Senkronizasyonu",
-              detail: "Apple cihazları arasında kesintisiz veri ve ilerleme senkronizasyonu",
-              context: "Blockrix, Bütçem",
+              name: "WatchKit & HealthKit",
+              detail: "Bağımsız watchOS antrenman takibi ve çift yönlü sağlık verisi eşitliği",
+              context: "TRIVELO",
             },
             {
               name: "Face ID / Touch ID",
@@ -740,9 +740,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
               context: "Bütçem",
             },
             {
-              name: "Core Haptics & Game Center",
-              detail: "Dokunsal oyun geri bildirimi ve küresel anlık liderlik tabloları",
-              context: "Blockrix",
+              name: "MapKit 3D & ActivityKit",
+              detail: "3D uçuş rota videoları, termal tempo haritaları ve Dinamik Ada",
+              context: "TRIVELO",
             },
             {
               name: "PDF & EPUB İşleme",
@@ -750,9 +750,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
               context: "Fovex",
             },
             {
-              name: "Çoklu Dil Yerelleştirme",
-              detail: "EN, TR, DE, FR, IT ve ES pazarları için tam yerelleştirme",
-              context: "Bütçem",
+              name: "Küresel Yerelleştirme",
+              detail: "39 App Store diline kadar ölçeklenen tam çoklu pazar yerelleştirmesi",
+              context: "TRIVELO, Bütçem",
             },
           ],
         },
@@ -885,7 +885,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
           summary:
             "Apple App Store'da yayınlanan native iOS/iPadOS uygulamaları ile modern web deneyimlerini ürün mimarisinden UI/UX tasarımına, yerelleştirmeden yayın süreçlerine kadar uçtan uca geliştiriyorum.",
           highlights: [
-            "Dört evrensel iOS/iPadOS uygulaması yayınlandı: Fovex (RSVP hızlı okuyucu), Bütçem (6 dilli kişisel finans uygulaması), Moiré (sanal moda stüdyosu) ve Blockrix (Game Center destekli neon blok bulmaca oyunu).",
+            "Dört native Apple uygulaması yayınlandı: Fovex (RSVP hızlı okuyucu), Bütçem (6 dilli kişisel finans uygulaması), Moiré (sanal moda stüdyosu) ve TRIVELO (39 dilli GPS koşu takibi & Apple Watch uygulaması).",
             "Bütçem uygulaması CSV banka ekstresi ayrıştırma, Face ID güvenliği ve akıllı bütçe uyarılarıyla 6 dilde (TR, EN, DE, FR, IT, ES) v2.6.1 sürümüne ulaştırıldı.",
             "Next.js, TypeScript, Motion ve GSAP ile muhammet.online ve ürün destek portalları inşa edildi.",
           ],

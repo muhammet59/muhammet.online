@@ -101,7 +101,7 @@ export default function TurkishOpenGraphImage() {
           }}
         >
           <span>iOS · SwiftUI · TypeScript · Next.js · Test Otomasyonu</span>
-          <span>Fovex · Bütçem · Moiré · Blockrix</span>
+          <span>Fovex · Bütçem · Moiré · TRIVELO</span>
         </div>
       </div>
     ),

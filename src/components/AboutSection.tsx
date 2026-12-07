@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Wallet } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import { SpotlightCard } from "./ui/SpotlightCard";
 import { SplitTextReveal } from "./ui/SplitTextReveal";
@@ -36,6 +36,10 @@ export function AboutSection({ dict }: AboutSectionProps) {
   const [userPlaying, setUserPlaying] = useState<boolean | null>(null);
   const [wpm, setWpm] = useState<number>(300);
 
+  // Bütçem-inspired live savings simulation state
+  const [monthlySave, setMonthlySave] = useState(450);
+  const [months, setMonths] = useState(12);
+
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -50,7 +54,6 @@ export function AboutSection({ dict }: AboutSectionProps) {
     const timer = window.setInterval(() => {
       setWordIndex((prev) => (prev + 1) % words.length);
     }, msPerWord);
-
     return () => window.clearInterval(timer);
   }, [isPlaying, wpm, words.length]);
 
@@ -59,96 +62,76 @@ export function AboutSection({ dict }: AboutSectionProps) {
   const prefix = currentWord.slice(0, orpIdx);
   const focalChar = currentWord.charAt(orpIdx);
   const suffix = currentWord.slice(orpIdx + 1);
+  const isTr = dict.meta.localeCode === "tr_TR";
 
   return (
     <section
       id="about"
-      className="relative mx-auto max-w-7xl border-t border-white/[0.07] px-6 py-24 sm:px-10 sm:py-32"
+      className="relative mx-auto max-w-7xl border-t border-[var(--neu-hairline)] px-5 py-20 sm:px-10 sm:py-28"
     >
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
         {/* Left Editorial Column */}
         <div className="lg:col-span-7">
-          <span className="font-mono text-xs font-medium tracking-[0.22em] text-[#E5A93B] uppercase">
+          <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[var(--neu-accent)] uppercase">
             {dict.about.eyebrow}
           </span>
-          <h2 className="mt-4 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-[#F5F5F7] sm:text-5xl">
+          <h2 className="mt-3 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-[var(--neu-ink)] sm:text-5xl">
             <SplitTextReveal as="span" text={dict.about.heading} inView />
           </h2>
 
-          <p className="mt-6 text-lg leading-relaxed font-medium text-white/85 sm:text-xl">
+          <p className="mt-6 text-lg leading-relaxed font-medium text-[var(--neu-ink)] sm:text-xl">
             {dict.about.lead}
           </p>
 
-          <div className="mt-6 space-y-4 text-base leading-relaxed text-[#9898A6]">
+          <div className="mt-5 space-y-4 text-base leading-relaxed text-[var(--neu-muted)]">
             {dict.about.paragraphs.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
           </div>
 
-          {/* Authentic Dijkstra Philosophy Quote */}
-          <blockquote className="mt-8 border-l-2 border-[#E5A93B]/70 pl-5">
-            <p className="font-serif text-2xl italic tracking-tight text-white/90 sm:text-3xl">
+          <blockquote className="mt-8 border-l-2 border-[var(--neu-accent)] pl-5">
+            <p className="font-serif text-2xl italic tracking-tight text-[var(--neu-ink)] sm:text-3xl">
               &ldquo;{dict.about.quote}&rdquo;
             </p>
-            <footer className="mt-1.5 font-mono text-xs tracking-[0.14em] text-white/45 uppercase">
+            <footer className="mt-1.5 font-mono text-xs tracking-[0.14em] text-[var(--neu-subtle)] uppercase">
               — {dict.about.quoteAuthor}
             </footer>
           </blockquote>
 
-          {/* Verified Key Metrics Strip */}
+          {/* Sculpted Metrics Strip */}
           <dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {dict.about.metrics.map((metric) => (
-              <div
-                key={metric.label}
-                className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4"
-              >
-                <dt className="text-2xl font-semibold tracking-tight text-[#F5F5F7] sm:text-3xl">
+              <div key={metric.label} className="neu-card rounded-2xl p-4">
+                <dt className="text-2xl font-bold tracking-tight text-[var(--neu-ink)] sm:text-3xl">
                   {metric.value}
                 </dt>
-                <dd className="mt-1 text-xs leading-snug text-[#8E8E98]">
-                  {metric.label}
-                </dd>
+                <dd className="mt-1 text-xs leading-snug text-[var(--neu-muted)]">{metric.label}</dd>
               </div>
             ))}
           </dl>
         </div>
 
-        {/* Right Interactive Craft & Engineering Pillars Column */}
+        {/* Right Interactive Product Toys + Pillars */}
         <div className="flex flex-col gap-6 lg:col-span-5">
-          {/* Interactive Fovex-Inspired RSVP Optical Focus Micro-Engine */}
-          <SpotlightCard
-            spotlightColor="rgba(229, 169, 59, 0.16)"
-            className="p-6"
-          >
+          {/* 1. Fovex RSVP Optical Focus Reader */}
+          <SpotlightCard spotlightColor="rgba(199, 123, 22, 0.14)" className="p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] tracking-[0.14em] text-white/55 uppercase">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--neu-accent)] uppercase">
                 {dict.about.interactiveCard.badge}
               </span>
-              <span className="font-mono text-[11px] text-white/45">
+              <span className="font-mono text-[11px] text-[var(--neu-muted)]">
                 {wpm} {dict.about.interactiveCard.speedLabel}
               </span>
             </div>
 
-            <h3 className="mt-3 text-base font-semibold text-white">
-              {dict.about.interactiveCard.title}
-            </h3>
-            <p className="mt-1 text-xs text-[#8E8E98]">
-              {dict.about.interactiveCard.subtitle}
-            </p>
+            <h3 className="mt-2.5 text-base font-bold text-[var(--neu-ink)]">{dict.about.interactiveCard.title}</h3>
+            <p className="mt-1 text-xs text-[var(--neu-muted)]">{dict.about.interactiveCard.subtitle}</p>
 
-            {/* Pure AMOLED Focal Display */}
-            <div className="relative mt-5 flex h-28 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.09] bg-black px-4">
-              {/* Top & bottom optical calibration notches */}
-              <span
-                aria-hidden="true"
-                className="absolute top-0 left-1/2 h-3 w-px -translate-x-1/2 bg-[#E5A93B]/75"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 left-1/2 h-3 w-px -translate-x-1/2 bg-[#E5A93B]/75"
-              />
+            {/* Inset AMOLED Optical Display */}
+            <div className="relative mt-4 flex h-24 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#090b10] px-4 shadow-inner">
+              <span aria-hidden="true" className="absolute top-0 left-1/2 h-2.5 w-px -translate-x-1/2 bg-[#E5A93B]/80" />
+              <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-2.5 w-px -translate-x-1/2 bg-[#E5A93B]/80" />
 
-              {/* ORP-aligned typography */}
               <div
                 aria-live="off"
                 className="grid w-full grid-cols-[minmax(0,0.75fr)_auto_minmax(0,1.25fr)] items-baseline font-mono text-xl font-semibold tracking-tight sm:text-2xl"
@@ -158,17 +141,16 @@ export function AboutSection({ dict }: AboutSectionProps) {
                 <span className="text-left text-white/90">{suffix}</span>
               </div>
 
-              <span className="absolute bottom-2 right-3 font-mono text-[9px] tracking-[0.12em] text-white/30">
+              <span className="absolute right-3 bottom-2 font-mono text-[9px] text-white/35">
                 {String(wordIndex + 1).padStart(2, "0")}/{String(words.length).padStart(2, "0")}
               </span>
             </div>
 
-            {/* Interactive Controls */}
-            <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setUserPlaying(!isPlaying)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.05] px-3.5 py-1.5 font-mono text-[11px] font-medium text-white transition-colors hover:bg-white/[0.12]"
+                className="neu-pressable inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold text-[var(--neu-ink)]"
               >
                 {isPlaying ? (
                   <>
@@ -183,17 +165,17 @@ export function AboutSection({ dict }: AboutSectionProps) {
                 )}
               </button>
 
-              <div className="flex items-center gap-1 rounded-full border border-white/[0.09] bg-white/[0.02] p-0.5 font-mono text-[10px]">
-                {[240, 300, 450].map((speed) => (
+              <div className="neu-inset flex items-center gap-1 rounded-full p-1 font-mono text-[10px]">
+                {[240, 300, 450, 600].map((speed) => (
                   <button
                     key={speed}
                     type="button"
                     onClick={() => setWpm(speed)}
                     className={cn(
-                      "rounded-full px-2.5 py-1 transition-colors",
+                      "rounded-full px-2.5 py-1 transition-all",
                       wpm === speed
-                        ? "bg-[#E5A93B] font-semibold text-black"
-                        : "text-white/55 hover:text-white"
+                        ? "bg-[var(--neu-btn-primary-bg)] font-bold text-[var(--neu-btn-primary-ink)]"
+                        : "text-[var(--neu-muted)] hover:text-[var(--neu-ink)]"
                     )}
                   >
                     {speed}
@@ -201,10 +183,60 @@ export function AboutSection({ dict }: AboutSectionProps) {
                 ))}
               </div>
             </div>
+          </SpotlightCard>
 
-            <p className="mt-3 font-mono text-[10px] tracking-[0.06em] text-white/40">
-              {dict.about.interactiveCard.caption}
-            </p>
+          {/* 2. Bütçem-Inspired Savings Simulator */}
+          <SpotlightCard spotlightColor="rgba(16, 185, 129, 0.14)" className="p-6">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-emerald-600 dark:text-emerald-400 uppercase">
+                <Wallet className="h-3.5 w-3.5" />
+                {isTr ? "BÜTÇEM · BİRİKİM SİMÜLATÖRÜ" : "BÜTÇEM · SAVINGS SIMULATOR"}
+              </span>
+              <span className="font-mono text-xs font-bold text-[var(--neu-ink)]">
+                {isTr
+                  ? `₺${(monthlySave * months * 30).toLocaleString("tr-TR")}`
+                  : `$${(monthlySave * months).toLocaleString("en-US")}`}
+              </span>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <div className="mb-1 flex justify-between text-[var(--neu-muted)]">
+                  <span>{isTr ? "Aylık Birikim" : "Monthly Contribution"}</span>
+                  <span className="font-mono font-semibold text-[var(--neu-ink)]">
+                    {isTr ? `₺${(monthlySave * 30).toLocaleString("tr-TR")}` : `$${monthlySave}`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={100}
+                  max={2000}
+                  step={50}
+                  value={monthlySave}
+                  onChange={(e) => setMonthlySave(Number(e.target.value))}
+                  aria-label={isTr ? "Aylık birikim tutarı" : "Monthly contribution"}
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+              <div>
+                <div className="mb-1 flex justify-between text-[var(--neu-muted)]">
+                  <span>{isTr ? "Süre" : "Horizon"}</span>
+                  <span className="font-mono font-semibold text-[var(--neu-ink)]">
+                    {months} {isTr ? "ay" : "mo"}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={3}
+                  max={36}
+                  step={3}
+                  value={months}
+                  onChange={(e) => setMonths(Number(e.target.value))}
+                  aria-label={isTr ? "Birikim süresi" : "Savings duration"}
+                  className="w-full accent-emerald-500"
+                />
+              </div>
+            </div>
           </SpotlightCard>
 
           {/* Engineering Pillars */}
@@ -212,21 +244,17 @@ export function AboutSection({ dict }: AboutSectionProps) {
             {dict.about.pillars.map((pillar, idx) => (
               <motion.div
                 key={pillar.title}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.55, delay: idx * 0.08 }}
-                className="rounded-2xl border border-white/[0.08] bg-[#0B0C10]/80 p-5 transition-colors hover:border-white/[0.15]"
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.5, delay: idx * 0.07 }}
+                className="neu-card rounded-2xl p-5"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-[11px] text-[#E5A93B]">
-                    0{idx + 1}
-                  </span>
-                  <h3 className="text-sm font-semibold text-white">{pillar.title}</h3>
+                  <span className="font-mono text-[11px] font-bold text-[var(--neu-accent)]">0{idx + 1}</span>
+                  <h3 className="text-sm font-bold text-[var(--neu-ink)]">{pillar.title}</h3>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#9898A6]">
-                  {pillar.description}
-                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--neu-muted)]">{pillar.description}</p>
               </motion.div>
             ))}
           </div>

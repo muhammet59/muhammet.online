@@ -27,7 +27,7 @@ export function MagneticButton({
   type = "button",
   ariaLabel,
   cursorMode,
-  strength = 0.24,
+  strength = 0.2,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
@@ -52,7 +52,7 @@ export function MagneticButton({
 
   const sharedProps = {
     className: cn(
-      "inline-flex items-center justify-center gap-2.5 rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white/80",
+      "inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--neu-accent)]",
       className
     ),
     "aria-label": ariaLabel,
