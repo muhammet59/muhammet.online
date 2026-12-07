@@ -17,6 +17,7 @@ import { ProjectDetailModal } from "./ProjectDetailModal";
 import { CommandPalette } from "./CommandPalette";
 import { MobileDock } from "./MobileDock";
 import { ScrollProgress } from "./ui/ScrollProgress";
+import { SquishyBackdropSurface } from "./squishy/SquishyBackdropSurface";
 import { SquishyDomPhysics } from "./squishy/SquishyDomPhysics";
 import { SquishyTransitionOverlay } from "./squishy/SquishyTransitionOverlay";
 import { useSiteTheme } from "./SiteThemeProvider";
@@ -80,6 +81,7 @@ export function PortfolioShell({ locale, dict }: PortfolioShellProps) {
           </div>
         )}
 
+        <SquishyBackdropSurface />
         <SquishyDomPhysics />
         <SquishyTransitionOverlay />
         <ScrollProgress />
@@ -91,7 +93,7 @@ export function PortfolioShell({ locale, dict }: PortfolioShellProps) {
           onSelectProject={(project, initialSlide = 0) => setSelectedModal({ project, initialSlide })}
         />
 
-        <main>
+        <main className="relative z-10">
           <HeroSection
             locale={locale}
             dict={dict}

@@ -82,48 +82,53 @@ html[data-world="squishy"] .neu-card,
 html[data-world="squishy"] .neu-pill,
 html[data-world="squishy"] .neu-modal,
 .sq-panel {
-  background: linear-gradient(155deg, rgba(46, 32, 82, 0.78), rgba(18, 13, 36, 0.86));
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(155deg, rgba(50, 34, 92, 0.72), rgba(16, 11, 34, 0.84));
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    0 20px 46px rgba(3, 1, 12, 0.58),
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -10px 24px rgba(255, 79, 139, 0.08);
+    0 20px 48px rgba(3, 1, 14, 0.62),
+    inset 0 6px 14px rgba(255, 255, 255, 0.2),
+    inset 0 -12px 26px rgba(10, 4, 24, 0.55);
 }
 
 html[data-world="squishy"] .neu-pressable,
+html[data-world="squishy"] a.rounded-full,
+html[data-world="squishy"] button.rounded-full,
 .sq-pressable {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 48%, rgba(8, 3, 20, 0.26) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    0 8px 18px rgba(4, 2, 14, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    0 12px 24px rgba(4, 2, 14, 0.48),
+    inset 0 5px 8px rgba(255, 255, 255, 0.34),
+    inset 0 -6px 12px rgba(8, 3, 22, 0.38);
   transition:
-    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.24s ease,
     border-color 0.24s ease;
 }
 
-html[data-world="squishy"] .neu-pressable:hover,
-.sq-pressable:hover {
-  border-color: rgba(126, 249, 226, 0.42);
-  transform: translateY(-1px) scale(1.02);
+html[data-world="squishy"] .neu-pressable,
+.sq-pressable {
+  background-color: rgba(44, 30, 78, 0.75);
 }
 
-html[data-world="squishy"] .neu-pressable:active,
-.sq-pressable:active {
-  transform: scaleX(1.06) scaleY(0.91);
+html[data-world="squishy"] .neu-pressable:hover,
+.sq-pressable:hover {
+  border-color: rgba(126, 249, 226, 0.52);
   box-shadow:
-    inset 0 4px 12px rgba(4, 2, 14, 0.65),
-    0 2px 8px rgba(4, 2, 14, 0.35);
+    0 14px 28px rgba(4, 2, 14, 0.58),
+    inset 0 6px 10px rgba(255, 255, 255, 0.4),
+    inset 0 -6px 12px rgba(8, 3, 22, 0.4);
 }
 
 html[data-world="squishy"] .neu-chip,
 .sq-chip {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: linear-gradient(175deg, rgba(255, 255, 255, 0.16), rgba(34, 22, 62, 0.65));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 6px 14px rgba(3, 1, 12, 0.35),
+    inset 0 3px 5px rgba(255, 255, 255, 0.24),
+    inset 0 -4px 8px rgba(4, 2, 14, 0.4);
 }
 
 html[data-world="squishy"] .text-luminous-gradient {
@@ -138,7 +143,7 @@ html[data-world="squishy"] h1,
 html[data-world="squishy"] h2,
 html[data-world="squishy"] h3 {
   letter-spacing: -0.032em;
-  text-shadow: 0 2px 18px rgba(168, 85, 247, 0.22);
+  text-shadow: 0 2px 18px rgba(168, 85, 247, 0.26);
 }
 
 html[data-world="squishy"] button,
@@ -147,10 +152,9 @@ html[data-world="squishy"] .neu-chip,
 html[data-world="squishy"] dl > div,
 html[data-world="squishy"] blockquote {
   cursor: grab;
-  transition:
-    transform 0.36s cubic-bezier(0.34, 1.65, 0.64, 1),
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 html[data-world="squishy"] button:active,
@@ -161,18 +165,15 @@ html[data-world="squishy"] blockquote:active {
   cursor: grabbing;
 }
 
-html[data-world="squishy"] button:hover,
-html[data-world="squishy"] .neu-chip:hover,
-html[data-world="squishy"] dl > div:hover {
-  transform: scale(1.03, 0.97);
-}
-
-html[data-world="squishy"] .neu-chip {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.11), rgba(168, 85, 247, 0.09));
+html[data-world="squishy"] dl > div {
+  background: linear-gradient(165deg, rgba(46, 32, 82, 0.62), rgba(20, 14, 42, 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  padding: 0.75rem;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.22),
-    inset 0 -3px 8px rgba(4, 2, 14, 0.35),
-    0 6px 14px rgba(3, 1, 12, 0.32);
+    0 10px 20px rgba(3, 1, 12, 0.4),
+    inset 0 3px 6px rgba(255, 255, 255, 0.2),
+    inset 0 -5px 10px rgba(4, 2, 14, 0.42);
 }
 
 html[data-world="squishy"] section {

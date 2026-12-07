@@ -2,7 +2,6 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
-import { squishyAudio } from "@/lib/squishy/audioEngine";
 import { useSiteTheme } from "../SiteThemeProvider";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +30,7 @@ export function MagneticButton({
   cursorMode,
   strength = 0.2,
 }: MagneticButtonProps) {
-  const { world, activeMaterial } = useSiteTheme();
+  const { world } = useSiteTheme();
   const isSquishy = world === "squishy";
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
@@ -56,31 +55,37 @@ export function MagneticButton({
 
   const sharedProps = {
     className: cn(
-      "inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--neu-accent)]",
+      "inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--neu-accent)]",
+      !isSquishy && "transition-all duration-300",
       className
     ),
     "aria-label": ariaLabel,
     "data-cursor": cursorMode,
   };
 
+  if (isSquishy) {
+    return (
+      <div className="inline-block">
+        {href ? (
+          <a href={href} target={target} rel={rel} draggable={false} onClick={onClick} {...sharedProps}>
+            {children}
+          </a>
+        ) : (
+          <button type={type} onClick={onClick} {...sharedProps}>
+            {children}
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <motion.div
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onPointerDown={() => {
-        if (isSquishy) {
-          void squishyAudio.unlock();
-          squishyAudio.triggerUiSquish(activeMaterial, 0.55);
-        }
-      }}
       style={{ x: springX, y: springY }}
-      whileTap={isSquishy ? { scaleX: 1.07, scaleY: 0.9 } : { scale: 0.97 }}
-      transition={
-        isSquishy
-          ? { type: "spring", stiffness: 420, damping: 16 }
-          : undefined
-      }
+      whileTap={{ scale: 0.97 }}
       className="inline-block"
     >
       {href ? (
