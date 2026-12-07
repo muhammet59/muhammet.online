@@ -12,7 +12,6 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { iosProjects, type IosProject } from "@/lib/projects";
-import { AppStoreIcon } from "./ui/BrandIcons";
 import { cn } from "@/lib/utils";
 
 interface HeroShowcaseStageProps {
@@ -34,10 +33,8 @@ export function HeroShowcaseStage({
   const smoothX = useSpring(mouseX, { stiffness: 150, damping: 24, mass: 0.6 });
   const smoothY = useSpring(mouseY, { stiffness: 150, damping: 24, mass: 0.6 });
 
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
-  const badgeTranslateX = useTransform(smoothX, [-0.5, 0.5], [12, -12]);
-  const badgeTranslateY = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -74,55 +71,14 @@ export function HeroShowcaseStage({
       onPointerLeave={handlePointerLeave}
       className="relative mx-auto flex w-full max-w-[440px] flex-col items-center justify-center py-2 lg:max-w-none"
     >
-      {/* Sculpted Neumorphic Stage Pedestal */}
-      <div className="neu-card relative flex flex-col items-center rounded-[40px] px-7 py-7 sm:px-10 sm:py-9">
-        <div className="relative flex items-center justify-center [perspective:1400px]">
+      {/* Sculpted Stage Pedestal */}
+      <div className="neu-card relative flex w-full max-w-[360px] flex-col items-center rounded-[32px] px-6 py-7 sm:px-8 sm:py-8">
+        <div className="relative flex items-center justify-center [perspective:1200px]">
           <motion.div
             style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
             className="relative"
           >
-            {/* Floating App Info Pill */}
-            <motion.button
-              type="button"
-              onClick={() => onSelectProject(activeApp, 0)}
-              data-cursor="view"
-              style={{ x: badgeTranslateX, y: badgeTranslateY }}
-              className="neu-card absolute -right-10 top-10 z-30 hidden items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition-transform hover:scale-105 xl:flex"
-            >
-              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px]">
-                <Image src={activeApp.icon} alt={`${activeApp.name[locale]} icon`} fill sizes="36px" className="object-cover" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--neu-ink)]">
-                  <span>{activeApp.name[locale]}</span>
-                  <ArrowUpRight className="h-3 w-3 text-[var(--neu-accent)]" />
-                </div>
-                <div className="font-mono text-[10px] text-[var(--neu-muted)]">
-                  v{activeApp.version} · {activeApp.platform}
-                </div>
-              </div>
-            </motion.button>
-
-            {/* Floating App Store Badge */}
-            <motion.a
-              href={activeApp.appStoreUrl[locale]}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="open"
-              style={{
-                x: useTransform(badgeTranslateX, (v) => -v * 0.8),
-                y: useTransform(badgeTranslateY, (v) => -v * 0.8),
-              }}
-              className="neu-card absolute bottom-12 -left-12 z-30 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 transition-transform hover:scale-105 xl:flex"
-            >
-              <AppStoreIcon className="h-8 w-8 shrink-0" />
-              <div>
-                <div className="text-[11px] font-semibold leading-tight text-[var(--neu-ink)]">App Store</div>
-                <div className="text-[10px] leading-tight text-[var(--neu-muted)]">{activeApp.category[locale]}</div>
-              </div>
-            </motion.a>
-
-            {/* Sculpted iPhone Frame */}
+            {/* Clean iPhone Frame */}
             <button
               type="button"
               onClick={() => onSelectProject(activeApp, 0)}

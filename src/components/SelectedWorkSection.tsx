@@ -76,7 +76,7 @@ function IosShowcaseCard({
           <div className="flex flex-col justify-between lg:col-span-6">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="neu-inset rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--neu-muted)]">
+                <span className="neu-chip rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--neu-muted)]">
                   {project.index}
                 </span>
                 <span
@@ -135,7 +135,7 @@ function IosShowcaseCard({
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {project.stack[locale].map((tech) => (
-                  <span key={tech} className="neu-inset rounded-full px-3 py-1 font-mono text-[11px] text-[var(--neu-muted)]">
+                  <span key={tech} className="neu-chip rounded-full px-3 py-1 font-mono text-[11px] text-[var(--neu-muted)]">
                     {tech}
                   </span>
                 ))}
@@ -316,7 +316,7 @@ function EngineeringRunnerCard({
           <div>
             <div className="flex flex-wrap gap-1.5">
               {repo.stack[locale].map((tech) => (
-                <span key={tech} className="neu-inset rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[var(--neu-muted)]">
+                <span key={tech} className="neu-chip rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[var(--neu-muted)]">
                   {tech}
                 </span>
               ))}

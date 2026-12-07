@@ -17,7 +17,6 @@ import { ProjectDetailModal } from "./ProjectDetailModal";
 import { CommandPalette } from "./CommandPalette";
 import { MobileDock } from "./MobileDock";
 import { ScrollProgress } from "./ui/ScrollProgress";
-import { CustomCursor } from "./ui/CustomCursor";
 
 interface PortfolioShellProps {
   locale: Locale;
@@ -48,7 +47,6 @@ export function PortfolioShell({ locale, dict }: PortfolioShellProps) {
         />
 
         <ScrollProgress />
-        <CustomCursor labels={dict.cursor} />
         <Navbar locale={locale} dict={dict} />
 
         <CommandPalette

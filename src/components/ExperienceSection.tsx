@@ -69,7 +69,7 @@ export function ExperienceSection({ dict }: ExperienceSectionProps) {
               <SpotlightCard spotlightColor="rgba(199, 123, 22, 0.1)" className="p-6 sm:p-8">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   <div className="lg:col-span-4">
-                    <span className="neu-inset inline-block rounded-full px-3 py-1 font-mono text-xs font-semibold text-[var(--neu-accent)]">
+                    <span className="neu-chip inline-block rounded-full px-3 py-1 font-mono text-xs font-semibold text-[var(--neu-accent)]">
                       {entry.period}
                     </span>
                     <h3 className="mt-4 text-xl font-bold tracking-tight text-[var(--neu-ink)]">
@@ -93,7 +93,7 @@ export function ExperienceSection({ dict }: ExperienceSectionProps) {
                     </ul>
                     <div className="mt-5 flex flex-wrap gap-2">
                       {entry.tags.map((tag) => (
-                        <span key={tag} className="neu-inset rounded-full px-3 py-1 font-mono text-[11px] text-[var(--neu-muted)]">
+                        <span key={tag} className="neu-chip rounded-full px-3 py-1 font-mono text-[11px] text-[var(--neu-muted)]">
                           {tag}
                         </span>
                       ))}

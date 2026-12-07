@@ -5,19 +5,20 @@
 /* Default: Soft Sculpted Clay Neumorphism */
 :root,
 html[data-theme="clay"] {
-  --neu-bg: #e6eaf0;
-  --neu-surface: #e6eaf0;
-  --neu-surface-alt: #edf0f5;
+  --neu-bg: #ebeef3;
+  --neu-surface: #ebeef3;
+  --neu-surface-alt: #f4f6f9;
   --neu-ink: #16181f;
-  --neu-muted: #515866;
+  --neu-muted: #525968;
   --neu-subtle: #6e7687;
-  --neu-accent: #c77b16;
-  --neu-accent-soft: rgba(199, 123, 22, 0.14);
-  --neu-border: rgba(255, 255, 255, 0.65);
-  --neu-hairline: rgba(22, 24, 31, 0.08);
-  --neu-shadow-out: 10px 10px 22px #c2c7d0, -10px -10px 22px #ffffff;
-  --neu-shadow-sm: 5px 5px 12px #c2c7d0, -5px -5px 12px #ffffff;
-  --neu-shadow-in: inset 5px 5px 12px #c2c7d0, inset -5px -5px 12px #ffffff;
+  --neu-accent: #b86e0c;
+  --neu-accent-soft: rgba(184, 110, 12, 0.12);
+  --neu-border: rgba(255, 255, 255, 0.55);
+  --neu-hairline: rgba(22, 24, 31, 0.09);
+  --neu-shadow-out: 6px 6px 14px rgba(173, 182, 198, 0.34), -5px -5px 12px rgba(255, 255, 255, 0.62);
+  --neu-shadow-sm: 3px 3px 8px rgba(173, 182, 198, 0.3), -3px -3px 8px rgba(255, 255, 255, 0.58);
+  --neu-shadow-in: inset 3px 3px 7px rgba(173, 182, 198, 0.34), inset -3px -3px 7px rgba(255, 255, 255, 0.65);
+  --neu-modal-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), 0 4px 16px rgba(15, 23, 42, 0.08);
   --neu-btn-primary-bg: #16181f;
   --neu-btn-primary-ink: #f5f7fa;
   color-scheme: light;
@@ -27,18 +28,19 @@ html[data-theme="clay"] {
 html.dark,
 html[data-theme="obsidian"] {
   --neu-bg: #12141a;
-  --neu-surface: #14171f;
-  --neu-surface-alt: #181c26;
+  --neu-surface: #151821;
+  --neu-surface-alt: #1b1f2b;
   --neu-ink: #f4f5f8;
   --neu-muted: #b8becd;
   --neu-subtle: #969eb0;
   --neu-accent: #e5a93b;
   --neu-accent-soft: rgba(229, 169, 59, 0.14);
   --neu-border: rgba(255, 255, 255, 0.06);
-  --neu-hairline: rgba(255, 255, 255, 0.08);
-  --neu-shadow-out: 10px 10px 24px #08090d, -8px -8px 20px #1e222e;
-  --neu-shadow-sm: 5px 5px 12px #08090d, -4px -4px 10px #1e222e;
-  --neu-shadow-in: inset 5px 5px 12px #08090d, inset -4px -4px 10px #1e222e;
+  --neu-hairline: rgba(255, 255, 255, 0.09);
+  --neu-shadow-out: 7px 7px 16px rgba(4, 6, 12, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.025);
+  --neu-shadow-sm: 4px 4px 10px rgba(4, 6, 12, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.025);
+  --neu-shadow-in: inset 3px 3px 8px rgba(4, 6, 12, 0.55), inset -2px -2px 6px rgba(255, 255, 255, 0.025);
+  --neu-modal-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
   --neu-btn-primary-bg: #f4f5f8;
   --neu-btn-primary-ink: #12141a;
   color-scheme: dark;
@@ -98,6 +100,35 @@ body {
 .neu-pressable:active {
   box-shadow: var(--neu-shadow-in);
   transform: scale(0.98);
+}
+
+/* Clean flat chip without heavy shadow clutter */
+.neu-chip {
+  background: var(--neu-surface-alt);
+  border: 1px solid var(--neu-hairline);
+}
+
+/* Elevated modal container without glowing light shadows */
+.neu-modal {
+  background: var(--neu-surface-alt);
+  border: 1px solid var(--neu-hairline);
+  box-shadow: var(--neu-modal-shadow);
+}
+
+/* Subtle scrollbar inside rounded containers */
+.subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--neu-hairline) transparent;
+}
+.subtle-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: var(--neu-hairline);
+  border-radius: 9999px;
 }
 
 /* Editorial gradient headline accent */

@@ -59,12 +59,12 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/50 px-4 pt-20 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-4 pt-20 backdrop-blur-md"
       onClick={() => setCommandOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="neu-card w-full max-w-lg overflow-hidden rounded-[28px]"
+        className="neu-modal w-full max-w-lg overflow-hidden rounded-[24px]"
       >
         <div className="flex items-center gap-3 border-b border-[var(--neu-hairline)] px-5 py-4">
           <Search className="h-4 w-4 text-[var(--neu-muted)]" />
@@ -89,7 +89,7 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
           </button>
         </div>
 
-        <div className="max-h-80 space-y-4 overflow-y-auto p-4 text-sm">
+        <div className="subtle-scroll max-h-80 space-y-4 overflow-y-auto p-4 text-sm">
           {apps.length > 0 && (
             <div>
               <div className="px-2 pb-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--neu-subtle)] uppercase">

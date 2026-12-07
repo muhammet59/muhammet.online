@@ -81,7 +81,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
 
                 <div className="mt-5 space-y-2.5">
                   {cat.items.map((item) => (
-                    <div key={item.name} className="neu-inset rounded-2xl p-3.5">
+                    <div key={item.name} className="neu-chip rounded-2xl p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-[var(--neu-ink)]">{item.name}</span>
                         <span className="font-mono text-[10px] font-medium text-[var(--neu-accent)]">
