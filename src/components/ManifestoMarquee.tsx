@@ -1,45 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
-import { squishyAudio } from "@/lib/squishy/audioEngine";
-import { useSiteTheme } from "./SiteThemeProvider";
-
 interface ManifestoMarqueeProps {
   items: string[];
 }
 
 export function ManifestoMarquee({ items }: ManifestoMarqueeProps) {
-  const { world, activeMaterial } = useSiteTheme();
-  const [squished, setSquished] = useState(false);
-  const track = [...items, ...items, ...items];
-  const isSquishy = world === "squishy";
+  const loopItems = [...items, ...items];
 
   return (
-    <motion.div
-      aria-hidden="true"
-      onPointerDown={() => {
-        if (!isSquishy) return;
-        setSquished(true);
-        void squishyAudio.unlock();
-        squishyAudio.triggerUiSquish(activeMaterial, 0.4);
-      }}
-      onPointerUp={() => setSquished(false)}
-      onPointerLeave={() => setSquished(false)}
-      animate={squished ? { scaleY: 0.86, scaleX: 1.01 } : { scaleY: 1, scaleX: 1 }}
-      transition={{ type: "spring", stiffness: 360, damping: 16 }}
-      className="relative overflow-hidden border-y border-[var(--neu-hairline)] bg-[var(--neu-surface)] py-3.5 backdrop-blur-md"
+    <section
+      aria-label="Engineering principles"
+      className="relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface)]/55 py-4 backdrop-blur-md"
     >
-      <div className="animate-marquee flex w-max items-center gap-8">
-        {track.map((item, idx) => (
-          <div key={`${item}-${idx}`} className="flex items-center gap-8 whitespace-nowrap">
-            <span className="font-mono text-xs font-medium tracking-[0.2em] text-[var(--neu-muted)] uppercase">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[var(--background)] to-transparent sm:w-28" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[var(--background)] to-transparent sm:w-28" />
+
+      <div className="animate-marquee flex w-max items-center gap-3 whitespace-nowrap">
+        {loopItems.map((item, idx) => (
+          <div key={`${item}-${idx}`} className="flex items-center gap-3">
+            <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--muted-foreground)] uppercase">
               {item}
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--neu-accent)]" />
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-[var(--neu-accent)]/70"
+            />
           </div>
         ))}
       </div>
-    </motion.div>
+    </section>
   );
 }

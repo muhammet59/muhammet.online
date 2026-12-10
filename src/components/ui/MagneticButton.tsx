@@ -1,102 +1,89 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
-import { useSiteTheme } from "../SiteThemeProvider";
+import { useCallback, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface MagneticButtonProps {
   children: ReactNode;
   className?: string;
   href?: string;
+  onClick?: () => void;
+  ariaLabel?: string;
   target?: string;
   rel?: string;
-  onClick?: () => void;
-  type?: "button" | "submit" | "reset";
-  ariaLabel?: string;
-  cursorMode?: "view" | "open" | "copy" | "explore";
   strength?: number;
+  cursorText?: string;
 }
 
 export function MagneticButton({
   children,
   className,
   href,
+  onClick,
+  ariaLabel,
   target,
   rel,
-  onClick,
-  type = "button",
-  ariaLabel,
-  cursorMode,
-  strength = 0.2,
+  strength = 0.24,
+  cursorText,
 }: MagneticButtonProps) {
-  const { world } = useSiteTheme();
-  const isSquishy = world === "squishy";
   const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
 
-  const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.35 });
-  const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.35 });
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== "mouse") return;
+      const node = ref.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const x = (e.clientX - (rect.left + rect.width / 2)) * strength;
+      const y = (e.clientY - (rect.top + rect.height / 2)) * strength;
+      node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    },
+    [strength]
+  );
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const offsetX = e.clientX - (rect.left + rect.width / 2);
-    const offsetY = e.clientY - (rect.top + rect.height / 2);
-    x.set(offsetX * strength);
-    y.set(offsetY * strength);
-  };
+  const handlePointerLeave = useCallback(() => {
+    const node = ref.current;
+    if (!node) return;
+    node.style.transform = "translate3d(0, 0, 0)";
+  }, []);
 
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  const sharedClasses = cn(
+    "press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full transition-transform duration-300",
+    className
+  );
 
-  const sharedProps = {
-    className: cn(
-      "inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--neu-accent)]",
-      !isSquishy && "transition-all duration-300",
-      className
-    ),
-    "aria-label": ariaLabel,
-    "data-cursor": cursorMode,
-  };
-
-  if (isSquishy) {
-    return (
-      <div className="inline-block">
-        {href ? (
-          <a href={href} target={target} rel={rel} draggable={false} onClick={onClick} {...sharedProps}>
-            {children}
-          </a>
-        ) : (
-          <button type={type} onClick={onClick} {...sharedProps}>
-            {children}
-          </button>
-        )}
-      </div>
-    );
-  }
+  const content = href ? (
+    <a
+      href={href}
+      target={target}
+      rel={rel}
+      aria-label={ariaLabel}
+      data-cursor={cursorText}
+      onClick={onClick}
+      className={sharedClasses}
+    >
+      {children}
+    </a>
+  ) : (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      data-cursor={cursorText}
+      className={sharedClasses}
+    >
+      {children}
+    </button>
+  );
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ x: springX, y: springY }}
-      whileTap={{ scale: 0.97 }}
-      className="inline-block"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="inline-block will-change-transform transition-transform duration-300 ease-out"
     >
-      {href ? (
-        <a href={href} target={target} rel={rel} onClick={onClick} {...sharedProps}>
-          {children}
-        </a>
-      ) : (
-        <button type={type} onClick={onClick} {...sharedProps}>
-          {children}
-        </button>
-      )}
-    </motion.div>
+      {content}
+    </div>
   );
 }

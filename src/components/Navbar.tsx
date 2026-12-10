@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Menu, Moon, Search, Sun, Volume2, VolumeX, X } from "lucide-react";
-import { squishyAudio } from "@/lib/squishy/audioEngine";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { SquishyNavOrb } from "./squishy/SquishyNavOrb";
 import { useSiteTheme } from "./SiteThemeProvider";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
@@ -16,23 +17,16 @@ interface NavbarProps {
 }
 
 const NAV_IDS = ["work", "skills", "about", "experience", "contact"] as const;
+type NavId = (typeof NAV_IDS)[number];
 
 export function Navbar({ locale, dict }: NavbarProps) {
-  const {
-    theme,
-    toggleTheme,
-    world,
-    exitSquishyWorld,
-    audioSettings,
-    updateAudioSettings,
-    setCommandOpen,
-  } = useSiteTheme();
-  const isSquishy = world === "squishy";
+  const { theme, toggleTheme, setCommandOpen } = useSiteTheme();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("");
+  const [activeSection, setActiveSection] = useState<NavId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navItems = [
+  const navItems: { id: NavId; label: string; href: string }[] = [
     { id: "work", label: dict.nav.work, href: "#work" },
     { id: "skills", label: dict.nav.skills, href: "#skills" },
     { id: "about", label: dict.nav.about, href: "#about" },
@@ -41,21 +35,33 @@ export function Navbar({ locale, dict }: NavbarProps) {
   ];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 64;
+      if (nearBottom) {
+        setActiveSection("contact");
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const sections = NAV_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const sections = NAV_IDS.map((id) => document.getElementById(id)).filter(
+      Boolean
+    ) as HTMLElement[];
     if (!sections.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id as NavId);
+        }
       },
       { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] }
     );
@@ -65,12 +71,26 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [mobileOpen]);
 
   const targetLocaleHref = locale === "en" ? "/tr" : "/";
+
+  const handleSelectNav = (id: NavId) => {
+    setActiveSection(id);
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <>
@@ -81,241 +101,194 @@ export function Navbar({ locale, dict }: NavbarProps) {
         {dict.nav.skipToContent}
       </a>
 
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
+      <header
+        data-sweep-above=""
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4"
+      >
         <motion.nav
           aria-label={dict.nav.primaryNavLabel}
-          initial={{ y: -16, opacity: 0 }}
+          initial={{ y: -14, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
-            "mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2 transition-all duration-300 sm:px-6",
-            scrolled ? "neu-card" : "neu-pill"
+            "mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border px-3 py-1.5 backdrop-blur-xl transition-colors duration-200 sm:gap-3 sm:px-4",
+            scrolled
+              ? "border-[var(--border-strong)] bg-[var(--surface)]/92 shadow-[0_14px_38px_rgba(15,23,42,0.1)] dark:bg-[#0e121c]/92 dark:shadow-[0_18px_46px_rgba(0,0,0,0.55)]"
+              : "border-[var(--border)] bg-[var(--surface)]/82 shadow-[0_6px_22px_rgba(15,23,42,0.06)] dark:bg-[#0e121c]/82"
           )}
         >
           {/* Wordmark */}
           <a
             href="#top"
-            className="inline-flex min-h-[40px] items-center text-sm font-bold tracking-[0.14em] text-[var(--neu-ink)] transition-opacity hover:opacity-80"
+            className="inline-flex min-h-[40px] shrink-0 items-center pl-2 text-sm font-bold tracking-[0.14em] text-[var(--foreground)] transition-opacity hover:opacity-80"
           >
             <span>MUHAMMET</span>
             <span className="text-[var(--neu-accent)]">.</span>
           </a>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden items-center gap-1 md:flex">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className={cn(
-                    "relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-300",
-                    isActive ? "text-[var(--neu-ink)] font-semibold" : "text-[var(--neu-muted)] hover:text-[var(--neu-ink)]"
-                  )}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                      className="neu-inset absolute inset-0 -z-10 rounded-full"
-                    />
-                  )}
-                  {item.label}
-                </a>
-              );
-            })}
-
-            <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-[var(--neu-hairline)]" />
-
-            {/* Command Search */}
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              aria-label={locale === "tr" ? "Komut aramasını aç" : "Open command search"}
-              className="neu-pressable inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] text-[var(--neu-muted)] hover:text-[var(--neu-ink)]"
-            >
-              <Search className="h-3 w-3" />
-              <span>⌘K</span>
-            </button>
-
-            {isSquishy ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !audioSettings.enabled;
-                    if (next) void squishyAudio.unlock();
-                    updateAudioSettings({ enabled: next });
-                  }}
-                  aria-label={locale === "tr" ? "Sesi aç veya kapat" : "Toggle Squishy sound"}
-                  className="neu-pressable inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--neu-ink)]"
-                >
-                  {audioSettings.enabled ? (
-                    <Volume2 className="h-3.5 w-3.5 text-[#7ef9e2]" />
-                  ) : (
-                    <VolumeX className="h-3.5 w-3.5 text-rose-400" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={exitSquishyWorld}
-                  className="neu-pressable inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-semibold text-[#7ef9e2]"
-                >
-                  <ArrowLeft className="h-3 w-3" />
-                  <span>{locale === "tr" ? "Orijinal" : "Original"}</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <SquishyNavOrb locale={locale} sizeClass="h-9 w-9" />
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                aria-label={
-                  locale === "tr"
-                    ? theme === "clay"
-                      ? "Obsidian Koyu temaya geç"
-                      : "Soft Clay açık temaya geç"
-                    : theme === "clay"
-                      ? "Switch to Obsidian Dark"
-                      : "Switch to Soft Clay"
-                }
-                className="neu-pressable inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--neu-ink)]"
-              >
-                {theme === "clay" ? (
-                  <Moon className="h-3.5 w-3.5 text-[var(--neu-ink)]" />
-                ) : (
-                  <Sun className="h-3.5 w-3.5 text-amber-300" />
-                )}
-              </button>
-              </>
-            )}
-
-            {/* EN / TR Switcher */}
-            <div
-              role="group"
-              aria-label={dict.nav.switchLanguageLabel}
-              className="neu-inset inline-flex items-center rounded-full p-0.5 font-mono text-[11px]"
-            >
-              <Link
-                href="/"
-                hrefLang="en"
-                className={cn(
-                  "rounded-full px-2.5 py-1 transition-all duration-300",
-                  locale === "en"
-                    ? "bg-[var(--neu-btn-primary-bg)] font-semibold text-[var(--neu-btn-primary-ink)]"
-                    : "text-[var(--neu-muted)] hover:text-[var(--neu-ink)]"
-                )}
-              >
-                EN
-              </Link>
-              <Link
-                href="/tr"
-                hrefLang="tr"
-                className={cn(
-                  "rounded-full px-2.5 py-1 transition-all duration-300",
-                  locale === "tr"
-                    ? "bg-[var(--neu-btn-primary-bg)] font-semibold text-[var(--neu-btn-primary-ink)]"
-                    : "text-[var(--neu-muted)] hover:text-[var(--neu-ink)]"
-                )}
-              >
-                TR
-              </Link>
-            </div>
+          {/* Center Draggable Liquid Glass Navigation Lens (Desktop) */}
+          <div className="hidden md:flex">
+            <GlassTabs<NavId>
+              size="md"
+              aria-label={dict.nav.primaryNavLabel}
+              value={activeSection}
+              onValueChange={handleSelectNav}
+              options={navItems.map((item) => ({
+                value: item.id,
+                label: item.label,
+              }))}
+            />
           </div>
 
-          {/* Mobile Top Bar Controls (Minimum 44px touch targets!) */}
-          <div className="flex items-center gap-2 md:hidden">
-            <button
-              type="button"
+          {/* Desktop Action Controls (8px gap, uniform 40px `md` row height) */}
+          <div className="hidden items-center gap-2 md:flex">
+            <GlassButton
+              size="md"
+              material="clear"
               onClick={() => setCommandOpen(true)}
-              aria-label={locale === "tr" ? "Ara" : "Search"}
-              className="neu-pressable inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--neu-ink)]"
+              aria-label={
+                locale === "tr" ? "Komut aramasını aç" : "Open command search"
+              }
+              icon={<Search className="h-3.5 w-3.5" />}
+              className="font-mono text-xs"
             >
-              <Search className="h-4 w-4" />
-            </button>
+              Search
+            </GlassButton>
 
-            {isSquishy ? (
-              <button
-                type="button"
-                onClick={exitSquishyWorld}
-                aria-label={locale === "tr" ? "Orijinal temaya dön" : "Return to Original theme"}
-                className="neu-pressable inline-flex h-10 items-center gap-1 rounded-full px-3 font-mono text-[11px] font-semibold text-[#7ef9e2]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{locale === "tr" ? "Çıkış" : "Exit"}</span>
-              </button>
-            ) : (
-              <>
-                <SquishyNavOrb locale={locale} sizeClass="h-9 w-9" />
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={locale === "tr" ? "Temayı değiştir" : "Toggle theme"}
-                  className="neu-pressable inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--neu-ink)]"
-                >
-                  {theme === "clay" ? (
-                    <Moon className="h-4 w-4 text-[var(--neu-ink)]" />
-                  ) : (
-                    <Sun className="h-4 w-4 text-amber-300" />
-                  )}
-                </button>
-              </>
-            )}
-
-            <Link
-              href={targetLocaleHref}
-              hrefLang={locale === "en" ? "tr" : "en"}
+            <GlassTabs<Locale>
+              size="md"
               aria-label={dict.nav.switchLanguageLabel}
-              className="neu-pressable inline-flex h-10 items-center justify-center rounded-full px-3 font-mono text-xs font-semibold text-[var(--neu-ink)]"
-            >
-              {locale === "en" ? "TR" : "EN"}
-            </Link>
+              value={locale}
+              onValueChange={(nextLocale) => {
+                if (nextLocale !== locale) {
+                  router.push(nextLocale === "tr" ? "/tr" : "/");
+                }
+              }}
+              options={[
+                { value: "en", label: "EN" },
+                { value: "tr", label: "TR" },
+              ]}
+            />
 
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
-              className="neu-pressable inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--neu-ink)]"
+            <GlassButton
+              size="md"
+              material="clear"
+              onClick={(e) => toggleTheme(e.currentTarget)}
+              aria-label={
+                locale === "tr"
+                  ? theme === "light"
+                    ? "Koyu Liquid Glass temaya geç"
+                    : "Açık Liquid Glass temaya geç"
+                  : theme === "light"
+                    ? "Switch to Dark Liquid Glass"
+                    : "Switch to Light Liquid Glass"
+              }
+              icon={
+                theme === "light" ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Sun className="h-4 w-4 text-amber-400" />
+                )
+              }
+            />
+          </div>
+
+          {/* Mobile Controls (Fits comfortably inside 390px viewport with 8px gaps) */}
+          <div className="flex shrink-0 items-center gap-2 md:hidden">
+            <GlassButton
+              size="md"
+              material="clear"
+              asChild
+              aria-label={dict.nav.switchLanguageLabel}
+              className="px-3.5!"
             >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
+              <Link href={targetLocaleHref}>{locale === "en" ? "TR" : "EN"}</Link>
+            </GlassButton>
+
+            <GlassButton
+              size="md"
+              material="clear"
+              onClick={(e) => toggleTheme(e.currentTarget)}
+              aria-label={
+                locale === "tr" ? "Tema değiştir" : "Toggle color theme"
+              }
+              className="px-3!"
+              icon={
+                theme === "light" ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Sun className="h-4 w-4 text-amber-400" />
+                )
+              }
+            />
+
+            <GlassButton
+              size="md"
+              material="clear"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+              aria-expanded={mobileOpen}
+              className="px-3!"
+              icon={
+                mobileOpen ? (
+                  <X className="h-4 w-4" />
+                ) : (
+                  <Menu className="h-4 w-4" />
+                )
+              }
+            />
           </div>
         </motion.nav>
-      </header>
 
-      {/* Mobile Full-Screen Sculpted Sheet Menu */}
-      <AnimatePresence>
+        {/* Mobile Dropdown Navigation Drawer */}
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[var(--neu-bg)] px-6 pt-24 pb-24 md:hidden"
-          >
-            <nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col gap-3">
-              {navItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="neu-pressable flex min-h-[54px] items-center justify-between rounded-2xl px-5 text-lg font-semibold text-[var(--neu-ink)]"
-                >
-                  <span>{item.label}</span>
-                  <span className="text-[var(--neu-accent)]">→</span>
-                </a>
-              ))}
-            </nav>
+          <div className="neu-modal mx-auto mt-2.5 max-w-6xl rounded-[28px] p-4 backdrop-blur-xl md:hidden">
+            <div className="flex flex-col gap-1.5">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setActiveSection(item.id);
+                    }}
+                    className={cn(
+                      "press flex min-h-[46px] items-center justify-between rounded-2xl px-4 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-[var(--neu-accent-soft)] font-semibold text-[var(--foreground)]"
+                        : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)]"
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-60">
+                      #{item.id}
+                    </span>
+                  </a>
+                );
+              })}
 
-            <div className="neu-inset rounded-2xl p-4 text-center font-mono text-xs text-[var(--neu-muted)]">
-              {dict.nav.availableStatus}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setCommandOpen(true);
+                }}
+                className="press mt-1 flex min-h-[46px] items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)]/75 px-4 text-sm font-medium text-[var(--foreground)]"
+              >
+                <span className="flex items-center gap-2">
+                  <Search className="h-4 w-4 text-[var(--neu-accent)]" />
+                  <span>
+                    {locale === "tr" ? "Komut Paleti & Ara" : "Command Search"}
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] opacity-60">⌘K</span>
+              </button>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </header>
     </>
   );
 }

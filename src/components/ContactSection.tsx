@@ -1,215 +1,257 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import { AppStoreIcon, GitHubIcon, LinkedInIcon } from "./ui/BrandIcons";
+import {
+  ArrowUpRight,
+  Briefcase,
+  Clock,
+  GitBranch,
+  Mail,
+  Send,
+  Smartphone,
+} from "lucide-react";
 import {
   APP_STORE_URL,
   CONTACT_EMAIL,
   GITHUB_URL,
   LINKEDIN_URL,
   type Dictionary,
+  type Locale,
 } from "@/lib/i18n";
-import { MagneticButton } from "./ui/MagneticButton";
 import { SpotlightCard } from "./ui/SpotlightCard";
-import { SplitTextReveal } from "./ui/SplitTextReveal";
-import { cn } from "@/lib/utils";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { GlassSlideToConfirm } from "@/components/liquid-glass/glass-slide-to-confirm";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import {
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverDescription,
+  GlassPopoverTitle,
+  GlassPopoverTrigger,
+} from "@/components/liquid-glass/glass-popover";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 interface ContactSectionProps {
+  locale?: Locale;
   dict: Dictionary;
 }
 
-export function ContactSection({ dict }: ContactSectionProps) {
-  const [copied, setCopied] = useState(false);
-  const [topic, setTopic] = useState<"ios" | "web" | "collab">("ios");
+export function ContactSection({
+  locale = "en",
+  dict,
+}: ContactSectionProps) {
+  const [topic, setTopic] = useState("ios");
 
-  const isTr = dict.meta.localeCode === "tr_TR";
-  const topics = isTr
-    ? [
-        { id: "ios" as const, label: "iOS Uygulama", subject: "iOS Uygulama Projesi Hakkında" },
-        { id: "web" as const, label: "Web & Arayüz", subject: "Web & Tasarım İş Birliği" },
-        { id: "collab" as const, label: "Genel İletişim", subject: "Merhaba Muhammet" },
-      ]
-    : [
-        { id: "ios" as const, label: "iOS App", subject: "iOS Product Collaboration" },
-        { id: "web" as const, label: "Web & UI", subject: "Web Architecture & Design Inquiry" },
-        { id: "collab" as const, label: "General", subject: "Hello Muhammet" },
-      ];
+  const topics =
+    locale === "tr"
+      ? [
+          { value: "ios", label: "iOS & SwiftUI" },
+          { value: "qa", label: "QA Otomasyon" },
+          { value: "design", label: "Ürün Tasarımı" },
+          { value: "general", label: "Genel İletişim" },
+        ]
+      : [
+          { value: "ios", label: "iOS & SwiftUI" },
+          { value: "qa", label: "QA Automation" },
+          { value: "design", label: "Product Design" },
+          { value: "general", label: "General Inquiry" },
+        ];
 
-  const activeSubject = topics.find((t) => t.id === topic)?.subject ?? "Hello";
-  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(activeSubject)}`;
+  const selectedTopicLabel =
+    topics.find((t) => t.value === topic)?.label ?? topics[0].label;
 
-  const handleCopyEmail = async () => {
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    `[muhammet.online] ${selectedTopicLabel}`
+  )}`;
+
+  const handleSlideCopy = async () => {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
     } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = CONTACT_EMAIL;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      // Clipboard may be restricted; still confirm cleanly
     }
+    toast.success(
+      locale === "tr"
+        ? `${CONTACT_EMAIL} kopyalandı (${selectedTopicLabel})`
+        : `Copied ${CONTACT_EMAIL} (${selectedTopicLabel})`
+    );
   };
 
   return (
     <section
       id="contact"
-      className="relative mx-auto max-w-7xl border-t border-[var(--neu-hairline)] px-5 py-20 sm:px-10 sm:py-28"
+      className="relative border-t border-[var(--border)] py-20 sm:py-28"
     >
-      <SpotlightCard spotlightColor="rgba(199, 123, 22, 0.14)" className="relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 lg:px-16">
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[var(--neu-accent)] uppercase">
-            {dict.contact.eyebrow}
-          </span>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        {/* Structural container (`glass={false}`) so inner GlassSelect, GlassSlideToConfirm, GlassPopover, and GlassButton refract cleanly */}
+        <SpotlightCard
+          spotlightColor="rgba(56, 189, 248, 0.16)"
+          className="relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 lg:px-16"
+        >
+          {/* Ambient optical circles behind interactive glass controls */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full opacity-55"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(56, 189, 248, 0.34), rgba(99, 102, 241, 0.14) 55%, transparent 74%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full opacity-45"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(16, 185, 129, 0.28), rgba(59, 130, 246, 0.12) 55%, transparent 74%)",
+            }}
+          />
 
-          <h2 className="mt-4 text-3xl leading-[1.14] font-semibold tracking-[-0.035em] text-[var(--neu-ink)] sm:text-5xl lg:text-6xl">
-            <SplitTextReveal as="span" text={dict.contact.heading} inView />
-          </h2>
+          <div className="relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            {/* Left Copy & Interactive Topic + Slide-to-Copy */}
+            <div className="lg:col-span-7">
+              <div className="mb-3 flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[var(--neu-accent)] uppercase">
+                <Send className="h-3.5 w-3.5" />
+                <span>{dict.contact.eyebrow}</span>
+              </div>
 
-          <p className="mt-3 font-serif text-2xl italic text-[var(--neu-muted)] sm:text-3xl">
-            {dict.contact.subheading}
-          </p>
+              <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[var(--foreground)] sm:text-5xl">
+                {dict.contact.heading}
+              </h2>
 
-          {/* Topic Selector Pills */}
-          <div className="neu-inset mt-8 inline-flex flex-wrap justify-center gap-1 rounded-full p-1.5">
-            {topics.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTopic(t.id)}
-                className={cn(
-                  "min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
-                  topic === t.id ? "neu-pill text-[var(--neu-ink)]" : "text-[var(--neu-muted)] hover:text-[var(--neu-ink)]"
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+                {dict.contact.subheading}
+              </p>
 
-          <div className="mt-6 flex flex-col items-center gap-5">
-            <a
-              href={mailtoHref}
-              data-cursor="open"
-              className="neu-inset inline-flex max-w-full items-center gap-3 rounded-full px-5 py-3 text-sm font-medium text-[var(--neu-ink)] transition hover:opacity-85 sm:px-8 sm:py-4 sm:text-lg"
-            >
-              <Mail className="h-4 w-4 shrink-0 text-[var(--neu-accent)] sm:h-5 sm:w-5" />
-              <span className="break-all font-mono tracking-tight sm:break-normal">{CONTACT_EMAIL}</span>
-            </a>
+              {/* Topic Selector + Popover Availability */}
+              <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                <GlassSelect
+                  label={locale === "tr" ? "Konu Seç" : "Inquiry Topic"}
+                  value={topic}
+                  onValueChange={(next) => {
+                    if (next) setTopic(next);
+                  }}
+                  options={topics}
+                />
 
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <MagneticButton
-                href={mailtoHref}
-                cursorMode="open"
-                className="group bg-[var(--neu-btn-primary-bg)] px-7 py-3.5 text-sm font-semibold text-[var(--neu-btn-primary-ink)] shadow-md"
-              >
-                <span>{dict.contact.emailCta}</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </MagneticButton>
+                <GlassPopover>
+                  <GlassPopoverTrigger className="h-10! px-4! text-sm!">
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>
+                      {locale === "tr" ? "Uygunluk" : "Availability"}
+                    </span>
+                  </GlassPopoverTrigger>
+                  <GlassPopoverContent over="edge" side="bottom" sideOffset={10}>
+                    <GlassPopoverTitle>
+                      {locale === "tr"
+                        ? "Bağımsız Stüdyo · TR (UTC+3)"
+                        : "Independent Studio · UTC+3"}
+                    </GlassPopoverTitle>
+                    <GlassPopoverDescription>
+                      {dict.contact.responseNote}
+                    </GlassPopoverDescription>
+                    <GlassPopoverClose variant="solid">
+                      {locale === "tr" ? "Tamam" : "Got it"}
+                    </GlassPopoverClose>
+                  </GlassPopoverContent>
+                </GlassPopover>
+              </div>
 
-              <MagneticButton
-                onClick={handleCopyEmail}
-                cursorMode="copy"
-                ariaLabel={dict.contact.copyEmail}
-                className="neu-pressable min-w-[168px] px-6 py-3.5 text-sm font-semibold text-[var(--neu-ink)]"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  {copied ? (
-                    <motion.span
-                      key="copied"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      className="inline-flex items-center gap-2 text-emerald-500"
-                    >
-                      <Check className="h-4 w-4" />
-                      <span>{dict.contact.copiedEmail}</span>
-                    </motion.span>
-                  ) : (
-                    <motion.span
-                      key="copy"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      className="inline-flex items-center gap-2"
-                    >
-                      <Copy className="h-4 w-4 text-[var(--neu-muted)]" />
-                      <span>{dict.contact.copyEmail}</span>
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </MagneticButton>
+              {/* Liquid Glass Primary Row (`gap-3` > 8px, `lg` 48px row height) */}
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <GlassButton
+                  size="lg"
+                  material="tinted"
+                  asChild
+                  icon={<Mail className="h-4 w-4" />}
+                  className="bg-[#007aff]! text-white!"
+                >
+                  <a href={mailtoHref}>{dict.contact.emailCta}</a>
+                </GlassButton>
+
+                <div className="w-full sm:w-64">
+                  <GlassSlideToConfirm
+                    size="lg"
+                    fillClassName="bg-emerald-500/85 text-white"
+                    onConfirm={handleSlideCopy}
+                    pendingLabel={
+                      locale === "tr" ? "Kopyalanıyor..." : "Copying..."
+                    }
+                    successLabel={dict.contact.copiedEmail}
+                    resetAfter={2600}
+                  >
+                    {locale === "tr"
+                      ? "E-posta Kopyala →"
+                      : "Slide to Copy Email"}
+                  </GlassSlideToConfirm>
+                </div>
+              </div>
+
+              <div className="mt-5 font-mono text-xs text-[var(--faint)]">
+                {dict.contact.directLabel}:{" "}
+                <span className="font-semibold text-[var(--foreground)]">
+                  {CONTACT_EMAIL}
+                </span>
+              </div>
+            </div>
+
+            {/* Right Channels Column */}
+            <div className="space-y-3.5 lg:col-span-5">
+              {[
+                {
+                  href: GITHUB_URL,
+                  title: dict.contact.githubTitle,
+                  subtitle: dict.contact.githubSubtitle,
+                  icon: GitBranch,
+                },
+                {
+                  href: LINKEDIN_URL,
+                  title: dict.contact.linkedinTitle,
+                  subtitle: dict.contact.linkedinSubtitle,
+                  icon: Briefcase,
+                },
+                {
+                  href: APP_STORE_URL,
+                  title: dict.contact.appStoreTitle,
+                  subtitle: dict.contact.appStoreSubtitle,
+                  icon: Smartphone,
+                },
+              ].map((channel) => {
+                const Icon = channel.icon;
+                return (
+                  <a
+                    key={channel.title}
+                    href={channel.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="open"
+                    className="neu-pressable group flex min-h-[72px] items-center justify-between rounded-2xl px-5 py-4"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div className="neu-inset flex h-10 w-10 items-center justify-center rounded-xl text-[var(--neu-accent)]">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-[var(--foreground)]">
+                          {channel.title}
+                        </div>
+                        <div className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                          {channel.subtitle}
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted-foreground)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--neu-accent)]" />
+                  </a>
+                );
+              })}
+
+              <p className="pt-1 font-mono text-[11px] leading-relaxed text-[var(--faint)]">
+                {dict.contact.responseNote}
+              </p>
             </div>
           </div>
-
-          <p className="mt-5 text-xs text-[var(--neu-subtle)]">{dict.contact.responseNote}</p>
-
-          {/* Verified External Profiles */}
-          <div className="mt-10 grid grid-cols-1 gap-4 text-left md:grid-cols-3">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="neu-pressable group flex items-center justify-between gap-4 rounded-2xl p-5"
-            >
-              <div className="flex items-center gap-4">
-                <div className="neu-inset flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--neu-ink)]">
-                  <GitHubIcon className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[var(--neu-ink)]">{dict.contact.githubTitle}</div>
-                  <div className="mt-0.5 text-xs text-[var(--neu-muted)]">{dict.contact.githubSubtitle}</div>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--neu-muted)] group-hover:text-[var(--neu-ink)]" />
-            </a>
-
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="neu-pressable group flex items-center justify-between gap-4 rounded-2xl p-5"
-            >
-              <div className="flex items-center gap-4">
-                <div className="neu-inset flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sky-500">
-                  <LinkedInIcon className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[var(--neu-ink)]">{dict.contact.linkedinTitle}</div>
-                  <div className="mt-0.5 text-xs text-[var(--neu-muted)]">{dict.contact.linkedinSubtitle}</div>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--neu-muted)] group-hover:text-[var(--neu-ink)]" />
-            </a>
-
-            <a
-              href={APP_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="neu-pressable group flex items-center justify-between gap-4 rounded-2xl p-5"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center">
-                  <AppStoreIcon className="h-11 w-11" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[var(--neu-ink)]">{dict.contact.appStoreTitle}</div>
-                  <div className="mt-0.5 text-xs text-[var(--neu-muted)]">{dict.contact.appStoreSubtitle}</div>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--neu-muted)] group-hover:text-[var(--neu-ink)]" />
-            </a>
-          </div>
-        </div>
-      </SpotlightCard>
+        </SpotlightCard>
+      </div>
     </section>
   );
 }

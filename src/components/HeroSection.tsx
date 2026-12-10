@@ -1,14 +1,12 @@
 "use client";
 
+import { ArrowDownRight, ArrowUpRight, Mail } from "lucide-react";
 import { motion } from "motion/react";
-import { ArrowDownRight, ArrowRight } from "lucide-react";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { IosProject } from "@/lib/projects";
 import { HeroShowcaseStage } from "./HeroShowcaseStage";
-import { SquishyWorldLab } from "./squishy/SquishyWorldLab";
-import { useSiteTheme } from "./SiteThemeProvider";
-import { MagneticButton } from "./ui/MagneticButton";
-import { SplitTextReveal } from "./ui/SplitTextReveal";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 
 interface HeroSectionProps {
   locale: Locale;
@@ -21,148 +19,165 @@ export function HeroSection({
   dict,
   onSelectProject,
 }: HeroSectionProps) {
-  const { world } = useSiteTheme();
-  const isSquishy = world === "squishy";
-  const isTr = locale === "tr";
-
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip pt-24 pb-24 sm:pt-28 md:pb-8 lg:pt-32"
+      className="relative flex min-h-[calc(100svh-1rem)] flex-col justify-center pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20"
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left Editorial Typography Column */}
-        <div className="lg:col-span-6">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
+        {/* Left Editorial Column */}
+        <div className="lg:col-span-7">
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="neu-pill mb-6 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--neu-muted)] uppercase"
+            transition={{ duration: 0.45 }}
+            className="mb-6 flex flex-wrap items-center gap-2.5"
           >
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>
-              {isSquishy
-                ? isTr
-                  ? "SQUISHY WORLD · GERÇEK ZAMANLI YUMUŞAK FİZİK & SES"
-                  : "SQUISHY WORLD · REAL-TIME SOFT-BODY PHYSICS & AUDIO"
-                : dict.hero.eyebrow}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--foreground)] uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              iOS
+            </span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--muted-foreground)] uppercase">
+              {dict.hero.eyebrow}
             </span>
           </motion.div>
 
-          <h1 className="text-[clamp(2.2rem,4.5vw,4.2rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-[var(--neu-ink)]">
-            <SplitTextReveal
-              as="span"
-              text={dict.hero.headlineLine1}
-              delay={0.05}
-              stagger={0.04}
-              className="block"
-            />
-            <span className="mt-0.5 block">
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.65,
+              delay: 0.05,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="text-[2.3rem] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--foreground)] sm:text-6xl lg:text-[4.15rem]"
+          >
+            <span className="block">{dict.hero.headlineLine1}</span>
+            <span className="mt-1.5 block">
               {dict.hero.headlineLine2Prefix && (
-                <SplitTextReveal
-                  as="span"
-                  text={dict.hero.headlineLine2Prefix.trim()}
-                  delay={0.18}
-                  stagger={0.04}
-                />
+                <span>{dict.hero.headlineLine2Prefix} </span>
               )}
-              {dict.hero.headlineLine2Prefix ? " " : ""}
-              <motion.span
-                initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="text-luminous-gradient -mx-1.5 inline-block px-1.5 pb-1 font-serif text-[1.14em] font-normal italic tracking-[-0.01em]"
-              >
+              <span className="font-serif italic font-normal text-luminous-gradient">
                 {dict.hero.headlineAccent}
-              </motion.span>{" "}
-              <SplitTextReveal
-                as="span"
-                text={dict.hero.headlineLine2Suffix.trim()}
-                delay={0.3}
-                stagger={0.04}
-              />
+              </span>
+              {dict.hero.headlineLine2Suffix && (
+                <span> {dict.hero.headlineLine2Suffix}</span>
+              )}
             </span>
-          </h1>
+          </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 max-w-lg text-base leading-relaxed text-[var(--neu-muted)] sm:text-lg"
+            transition={{ duration: 0.6, delay: 0.14 }}
+            className="mt-6 max-w-xl text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg"
           >
             {dict.hero.supporting}
           </motion.p>
 
+          {/* Liquid Glass Primary CTAs (8px+ spacing, uniform `lg` 48px row height) */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-wrap items-center gap-4"
+            transition={{ duration: 0.55, delay: 0.22 }}
+            className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <MagneticButton
-              href="#work"
-              cursorMode="explore"
-              className="group bg-[var(--neu-btn-primary-bg)] px-7 py-3.5 text-sm font-semibold text-[var(--neu-btn-primary-ink)] shadow-lg"
+            <GlassButton
+              size="lg"
+              material="tinted"
+              asChild
+              icon={<ArrowUpRight className="h-4 w-4" />}
+              iconPosition="end"
+              className="bg-[#007aff]! text-white!"
             >
-              <span>{dict.hero.primaryCta}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </MagneticButton>
+              <a href="#work">{dict.hero.primaryCta}</a>
+            </GlassButton>
 
-            <MagneticButton
-              href="#contact"
-              cursorMode="open"
-              className="neu-pressable px-7 py-3.5 text-sm font-semibold text-[var(--neu-ink)]"
+            <GlassButton
+              size="lg"
+              material="clear"
+              asChild
+              icon={<Mail className="h-4 w-4" />}
             >
-              <span>{dict.hero.secondaryCta}</span>
-              <ArrowDownRight className="h-4 w-4 text-[var(--neu-accent)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-            </MagneticButton>
+              <a href="#contact">{dict.hero.secondaryCta}</a>
+            </GlassButton>
+          </motion.div>
+
+          {/* Refractive Glass Telemetry Panel (plain text inside GlassCard, zero nested GlassButtons) */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.3 }}
+            className="mt-9"
+          >
+            <GlassCard
+              material="clear"
+              tint={0.54}
+              className="rounded-2xl border border-[var(--border)] p-4 sm:p-5"
+            >
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
+                    {locale === "tr" ? "ROL" : "ROLE"}
+                  </dt>
+                  <dd className="mt-1 text-xs font-medium text-[var(--foreground)] sm:text-[13px]">
+                    {dict.hero.telemetryRole}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
+                    {locale === "tr" ? "ODAK" : "FOCUS"}
+                  </dt>
+                  <dd className="mt-1 text-xs font-medium text-[var(--foreground)] sm:text-[13px]">
+                    {dict.hero.telemetryFocus}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
+                    {locale === "tr" ? "TEKNOLOJİ" : "STACK"}
+                  </dt>
+                  <dd className="mt-1 text-xs font-medium text-[var(--foreground)] sm:text-[13px]">
+                    {dict.hero.telemetryPlatforms}
+                  </dd>
+                </div>
+              </dl>
+            </GlassCard>
           </motion.div>
         </div>
 
-        {/* Right Interactive Stage: Original App Showcase vs Squishy Material Lab */}
+        {/* Right Interactive Liquid Glass Stage */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-6"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.75, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-5"
         >
-          {isSquishy ? (
-            <SquishyWorldLab locale={locale} />
-          ) : (
-            <HeroShowcaseStage locale={locale} onSelectProject={onSelectProject} />
-          )}
+          <HeroShowcaseStage
+            locale={locale}
+            onSelectProject={onSelectProject}
+          />
+          <p className="mt-3 text-center font-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
+            {dict.hero.interactiveHint}
+          </p>
         </motion.div>
       </div>
 
-      {/* Tactile Bottom Bar */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.6 }}
-        className="relative z-10 mx-auto mt-8 w-full max-w-7xl px-5 sm:px-10"
-      >
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-[var(--neu-hairline)] pt-5 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--neu-muted)]">
-            <span className="font-medium text-[var(--neu-ink)]">{dict.hero.telemetryPlatforms}</span>
-            <span aria-hidden="true" className="hidden opacity-40 sm:inline">/</span>
-            <span className="hidden sm:inline">{dict.hero.telemetryFocus}</span>
-          </div>
-
-          <a
-            href="#work"
-            className="hidden items-center gap-2.5 text-xs font-medium tracking-[0.06em] text-[var(--neu-muted)] transition-colors hover:text-[var(--neu-ink)] sm:inline-flex"
-          >
-            <span>{dict.hero.scrollPrompt}</span>
-            <span className="neu-inset relative flex h-6 w-4 items-start justify-center rounded-full p-1">
-              <motion.span
-                animate={{ y: [0, 7, 0], opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut" }}
-                className="h-1.5 w-1 rounded-full bg-[var(--neu-accent)]"
-              />
-            </span>
-          </a>
+      {/* Scroll Indicator */}
+      <div className="mx-auto mt-10 flex w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+        <GlassButton
+          size="sm"
+          material="clear"
+          asChild
+          icon={<ArrowDownRight className="h-3.5 w-3.5" />}
+          iconPosition="end"
+          className="font-mono text-[11px] uppercase tracking-[0.16em]"
+        >
+          <a href="#work">{dict.hero.scrollPrompt}</a>
+        </GlassButton>
+        <div className="hidden font-mono text-[11px] tracking-[0.16em] text-[var(--faint)] sm:block">
+          ⌘K · COMMAND SEARCH
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

@@ -17,10 +17,7 @@ import { ProjectDetailModal } from "./ProjectDetailModal";
 import { CommandPalette } from "./CommandPalette";
 import { MobileDock } from "./MobileDock";
 import { ScrollProgress } from "./ui/ScrollProgress";
-import { SquishyBackdropSurface } from "./squishy/SquishyBackdropSurface";
-import { SquishyDomPhysics } from "./squishy/SquishyDomPhysics";
-import { SquishyTransitionOverlay } from "./squishy/SquishyTransitionOverlay";
-import { useSiteTheme } from "./SiteThemeProvider";
+import { GlassToaster } from "@/components/liquid-glass/glass-toast";
 
 interface PortfolioShellProps {
   locale: Locale;
@@ -28,7 +25,6 @@ interface PortfolioShellProps {
 }
 
 export function PortfolioShell({ locale, dict }: PortfolioShellProps) {
-  const { world } = useSiteTheme();
   const [selectedModal, setSelectedModal] = useState<{
     project: IosProject;
     initialSlide: number;
@@ -45,77 +41,86 @@ export function PortfolioShell({ locale, dict }: PortfolioShellProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[var(--neu-bg)] text-[var(--neu-ink)] transition-colors duration-500">
+      <div className="relative min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
+        {/*
+          Clean Apple-inspired ambient backdrop: soft atmospheric washes without any grid/Jarvis patterns
+          so Liquid Glass refracts natural tonal depth while keeping the canvas minimalist.
+        */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        >
+          <div
+            className="absolute -left-32 -top-28 h-[520px] w-[520px] rounded-full opacity-35 dark:opacity-25"
+            style={{
+              background:
+                "radial-gradient(circle at 40% 40%, rgba(56, 189, 248, 0.24), transparent 70%)",
+            }}
+          />
+          <div
+            className="absolute -right-24 top-20 h-[460px] w-[460px] rounded-full opacity-30 dark:opacity-20"
+            style={{
+              background:
+                "radial-gradient(circle at 60% 42%, rgba(99, 102, 241, 0.2), transparent 70%)",
+            }}
+          />
+          <div
+            className="absolute bottom-[-140px] left-1/3 h-[420px] w-[520px] rounded-full opacity-25 dark:opacity-18"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.16), transparent 72%)",
+            }}
+          />
+        </div>
+
         <div
           aria-hidden="true"
           className="bg-grain pointer-events-none fixed inset-0 z-[70] opacity-[0.025] mix-blend-overlay"
         />
 
-        {/* Atmospheric Liquid Silicone Backdrop in Squishy World */}
-        {world === "squishy" && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-          >
-            <div
-              className="absolute -top-40 -left-24 h-[520px] w-[520px] rounded-full opacity-35 blur-[120px]"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(255, 79, 139, 0.55), rgba(168, 85, 247, 0.25) 60%, transparent)",
-              }}
-            />
-            <div
-              className="absolute top-1/3 -right-24 h-[560px] w-[560px] rounded-full opacity-30 blur-[130px]"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(45, 212, 191, 0.45), rgba(56, 189, 248, 0.2) 60%, transparent)",
-              }}
-            />
-            <div
-              className="absolute bottom-0 left-1/3 h-[440px] w-[440px] rounded-full opacity-25 blur-[120px]"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(168, 85, 247, 0.5), rgba(244, 114, 182, 0.2) 60%, transparent)",
-              }}
-            />
-          </div>
-        )}
-
-        <SquishyBackdropSurface />
-        <SquishyDomPhysics />
-        <SquishyTransitionOverlay />
         <ScrollProgress />
         <Navbar locale={locale} dict={dict} />
 
         <CommandPalette
           locale={locale}
           dict={dict}
-          onSelectProject={(project, initialSlide = 0) => setSelectedModal({ project, initialSlide })}
+          onSelectProject={(project, initialSlide = 0) =>
+            setSelectedModal({ project, initialSlide })
+          }
         />
 
-        <main className="relative z-10">
+        <main id="main-content" className="relative z-10">
           <HeroSection
             locale={locale}
             dict={dict}
-            onSelectProject={(project, initialSlide = 0) => setSelectedModal({ project, initialSlide })}
+            onSelectProject={(project, initialSlide = 0) =>
+              setSelectedModal({ project, initialSlide })
+            }
           />
           <ManifestoMarquee items={dict.marquee} />
           <SelectedWorkSection
             locale={locale}
             dict={dict}
-            onSelectProject={(project, initialSlide = 0) => setSelectedModal({ project, initialSlide })}
+            onSelectProject={(project, initialSlide = 0) =>
+              setSelectedModal({ project, initialSlide })
+            }
           />
-          <SkillsSection dict={dict} />
-          <AboutSection dict={dict} />
-          <ExperienceSection dict={dict} />
-          <ContactSection dict={dict} />
+          <SkillsSection locale={locale} dict={dict} />
+          <AboutSection locale={locale} dict={dict} />
+          <ExperienceSection locale={locale} dict={dict} />
+          <ContactSection locale={locale} dict={dict} />
         </main>
 
         <Footer locale={locale} dict={dict} />
         <MobileDock dict={dict} />
+        <GlassToaster side="bottom" align="end" offset={20} />
 
         <ProjectDetailModal
-          key={selectedModal ? `${selectedModal.project.id}-${selectedModal.initialSlide}` : "closed"}
+          key={
+            selectedModal
+              ? `${selectedModal.project.id}-${selectedModal.initialSlide}`
+              : "closed"
+          }
           project={selectedModal?.project ?? null}
           initialSlide={selectedModal?.initialSlide ?? 0}
           onClose={() => setSelectedModal(null)}

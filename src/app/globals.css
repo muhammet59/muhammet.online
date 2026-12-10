@@ -1,203 +1,110 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
-/* Default: Soft Sculpted Clay Neumorphism */
+/* ============================================================
+   Apple Liquid Glass Design System — Light & Dark Surfaces
+   ============================================================ */
 :root,
-html[data-theme="clay"] {
-  --neu-bg: #ebeef3;
-  --neu-surface: #ebeef3;
-  --neu-surface-alt: #f4f6f9;
-  --neu-ink: #16181f;
-  --neu-muted: #525968;
-  --neu-subtle: #6e7687;
-  --neu-accent: #b86e0c;
-  --neu-accent-soft: rgba(184, 110, 12, 0.12);
-  --neu-border: rgba(255, 255, 255, 0.55);
-  --neu-hairline: rgba(22, 24, 31, 0.09);
-  --neu-shadow-out: 6px 6px 14px rgba(173, 182, 198, 0.34), -5px -5px 12px rgba(255, 255, 255, 0.62);
-  --neu-shadow-sm: 3px 3px 8px rgba(173, 182, 198, 0.3), -3px -3px 8px rgba(255, 255, 255, 0.58);
-  --neu-shadow-in: inset 3px 3px 7px rgba(173, 182, 198, 0.34), inset -3px -3px 7px rgba(255, 255, 255, 0.65);
-  --neu-modal-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), 0 4px 16px rgba(15, 23, 42, 0.08);
-  --neu-btn-primary-bg: #16181f;
-  --neu-btn-primary-ink: #f5f7fa;
+html[data-theme="light"] {
+  --background: #f2f4f8;
+  --foreground: #0b0d12;
+  --muted: #e6eaf2;
+  --muted-foreground: #555c6e;
+  --faint: #6c7385;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --stage: #e9edf5;
+  --surface: #ffffff;
+  --glass-surface: var(--stage);
+  --brand: #3291ff;
+  --ring: #2788f5;
+
+  /* Compatibility & Semantic Surface Tokens */
+  --neu-bg: var(--background);
+  --neu-surface: rgba(255, 255, 255, 0.72);
+  --neu-surface-alt: rgba(255, 255, 255, 0.88);
+  --neu-ink: var(--foreground);
+  --neu-muted: var(--muted-foreground);
+  --neu-subtle: var(--faint);
+  --neu-accent: #0a84ff;
+  --neu-accent-soft: rgba(10, 132, 255, 0.12);
+  --neu-border: rgba(255, 255, 255, 0.78);
+  --neu-hairline: rgba(15, 23, 42, 0.09);
+  --neu-shadow-out: 0 14px 36px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --neu-shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --neu-shadow-in: inset 0 2px 5px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.75);
+  --neu-modal-shadow: 0 28px 72px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --neu-btn-primary-bg: #0b0d12;
+  --neu-btn-primary-ink: #f8fafc;
+
+  /* Liquid Glass Motion Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-css: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  interpolate-size: allow-keywords;
   color-scheme: light;
 }
 
-/* Sculpted Dark Obsidian Neumorphism */
 html.dark,
-html[data-theme="obsidian"] {
-  --neu-bg: #12141a;
-  --neu-surface: #151821;
-  --neu-surface-alt: #1b1f2b;
-  --neu-ink: #f4f5f8;
-  --neu-muted: #b8becd;
-  --neu-subtle: #969eb0;
-  --neu-accent: #e5a93b;
-  --neu-accent-soft: rgba(229, 169, 59, 0.14);
-  --neu-border: rgba(255, 255, 255, 0.06);
-  --neu-hairline: rgba(255, 255, 255, 0.09);
-  --neu-shadow-out: 7px 7px 16px rgba(4, 6, 12, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.025);
-  --neu-shadow-sm: 4px 4px 10px rgba(4, 6, 12, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.025);
-  --neu-shadow-in: inset 3px 3px 8px rgba(4, 6, 12, 0.55), inset -2px -2px 6px rgba(255, 255, 255, 0.025);
-  --neu-modal-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
-  --neu-btn-primary-bg: #f4f5f8;
-  --neu-btn-primary-ink: #12141a;
+html[data-theme="dark"] {
+  --background: #07090f;
+  --foreground: #f4f6fb;
+  --muted: #121622;
+  --muted-foreground: #9ba3b8;
+  --faint: #7c8499;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --stage: #0e121b;
+  --surface: #121724;
+  --glass-surface: var(--stage);
+  --brand: #3b9eff;
+  --ring: #3b9eff;
+
+  --neu-bg: var(--background);
+  --neu-surface: rgba(20, 25, 38, 0.72);
+  --neu-surface-alt: rgba(26, 33, 50, 0.88);
+  --neu-ink: var(--foreground);
+  --neu-muted: var(--muted-foreground);
+  --neu-subtle: var(--faint);
+  --neu-accent: #5ac8fa;
+  --neu-accent-soft: rgba(90, 200, 250, 0.14);
+  --neu-border: rgba(255, 255, 255, 0.12);
+  --neu-hairline: rgba(255, 255, 255, 0.1);
+  --neu-shadow-out: 0 20px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --neu-shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --neu-shadow-in: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --neu-modal-shadow: 0 32px 84px rgba(0, 0, 0, 0.72);
+  --neu-btn-primary-bg: #f4f6fb;
+  --neu-btn-primary-ink: #07090f;
+
   color-scheme: dark;
-}
-
-/* ============================================================
-   SQUISHY WORLD — Glossy Silicone, Translucent Gel & Iridescent Studio
-   ============================================================ */
-html[data-world="squishy"] {
-  --neu-bg: #080512;
-  --neu-surface: rgba(24, 17, 46, 0.72);
-  --neu-surface-alt: rgba(34, 24, 62, 0.86);
-  --neu-ink: #fbf9ff;
-  --neu-muted: #cec5e8;
-  --neu-subtle: #9e91c4;
-  --neu-accent: #7ef9e2;
-  --neu-accent-soft: rgba(126, 249, 226, 0.16);
-  --neu-border: rgba(255, 255, 255, 0.17);
-  --neu-hairline: rgba(255, 255, 255, 0.11);
-  --neu-shadow-out:
-    0 22px 48px rgba(4, 2, 14, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -12px 28px rgba(168, 85, 247, 0.12);
-  --neu-shadow-sm:
-    0 10px 24px rgba(4, 2, 14, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  --neu-shadow-in:
-    inset 0 4px 12px rgba(3, 1, 10, 0.7),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  --neu-modal-shadow:
-    0 32px 84px rgba(2, 1, 8, 0.82),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  --neu-btn-primary-bg: #7ef9e2;
-  --neu-btn-primary-ink: #080512;
-  color-scheme: dark;
-}
-
-html[data-world="squishy"] .neu-card,
-html[data-world="squishy"] .neu-pill,
-html[data-world="squishy"] .neu-modal,
-.sq-panel {
-  background: linear-gradient(155deg, rgba(50, 34, 92, 0.72), rgba(16, 11, 34, 0.84));
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    0 20px 48px rgba(3, 1, 14, 0.62),
-    inset 0 6px 14px rgba(255, 255, 255, 0.2),
-    inset 0 -12px 26px rgba(10, 4, 24, 0.55);
-}
-
-html[data-world="squishy"] .neu-pressable,
-html[data-world="squishy"] a.rounded-full,
-html[data-world="squishy"] button.rounded-full,
-.sq-pressable {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 48%, rgba(8, 3, 20, 0.26) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow:
-    0 12px 24px rgba(4, 2, 14, 0.48),
-    inset 0 5px 8px rgba(255, 255, 255, 0.34),
-    inset 0 -6px 12px rgba(8, 3, 22, 0.38);
-  transition:
-    box-shadow 0.24s ease,
-    border-color 0.24s ease;
-}
-
-html[data-world="squishy"] .neu-pressable,
-.sq-pressable {
-  background-color: rgba(44, 30, 78, 0.75);
-}
-
-html[data-world="squishy"] .neu-pressable:hover,
-.sq-pressable:hover {
-  border-color: rgba(126, 249, 226, 0.52);
-  box-shadow:
-    0 14px 28px rgba(4, 2, 14, 0.58),
-    inset 0 6px 10px rgba(255, 255, 255, 0.4),
-    inset 0 -6px 12px rgba(8, 3, 22, 0.4);
-}
-
-html[data-world="squishy"] .neu-chip,
-.sq-chip {
-  background: linear-gradient(175deg, rgba(255, 255, 255, 0.16), rgba(34, 22, 62, 0.65));
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow:
-    0 6px 14px rgba(3, 1, 12, 0.35),
-    inset 0 3px 5px rgba(255, 255, 255, 0.24),
-    inset 0 -4px 8px rgba(4, 2, 14, 0.4);
-}
-
-html[data-world="squishy"] .text-luminous-gradient {
-  background: linear-gradient(110deg, #ffffff 0%, #ff6b9d 32%, #a855f7 62%, #7ef9e2 100%);
-  background-size: 220% 220%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-html[data-world="squishy"] h1,
-html[data-world="squishy"] h2,
-html[data-world="squishy"] h3 {
-  letter-spacing: -0.032em;
-  text-shadow: 0 2px 18px rgba(168, 85, 247, 0.26);
-}
-
-html[data-world="squishy"] button,
-html[data-world="squishy"] a,
-html[data-world="squishy"] .neu-chip,
-html[data-world="squishy"] dl > div,
-html[data-world="squishy"] blockquote {
-  cursor: grab;
-  will-change: transform;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-html[data-world="squishy"] button:active,
-html[data-world="squishy"] a:active,
-html[data-world="squishy"] .neu-chip:active,
-html[data-world="squishy"] dl > div:active,
-html[data-world="squishy"] blockquote:active {
-  cursor: grabbing;
-}
-
-html[data-world="squishy"] dl > div {
-  background: linear-gradient(165deg, rgba(46, 32, 82, 0.62), rgba(20, 14, 42, 0.78));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 20px;
-  padding: 0.75rem;
-  box-shadow:
-    0 10px 20px rgba(3, 1, 12, 0.4),
-    inset 0 3px 6px rgba(255, 255, 255, 0.2),
-    inset 0 -5px 10px rgba(4, 2, 14, 0.42);
-}
-
-html[data-world="squishy"] section {
-  border-color: rgba(255, 255, 255, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--neu-bg);
-  --color-foreground: var(--neu-ink);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   --font-serif: var(--font-instrument), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-css: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 html {
-  background-color: var(--neu-bg);
-  color: var(--neu-ink);
+  background-color: var(--background);
+  color: var(--foreground);
   scroll-behavior: smooth;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  background-color: var(--neu-bg);
-  color: var(--neu-ink);
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -205,54 +112,107 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Sculpted Clay / Obsidian Surface Primitives */
+button,
+a,
+summary,
+[role="button"],
+[role="slider"],
+[role="switch"],
+[role="tab"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Liquid Glass Kit Utilities (required by kit controls & action feedback) */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  &:not(:disabled):active {
+    scale: 0.96;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:disabled):active {
+      scale: 1;
+    }
+  }
+}
+
+.icon-swap {
+  display: grid;
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--ease-out),
+    scale 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+.icon-swap > [data-shown="false"] {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > * {
+    transition: opacity 150ms ease-out;
+  }
+  .icon-swap > [data-shown="false"] {
+    scale: 1;
+    filter: none;
+  }
+}
+
+/* Structural Surface Primitives (fallback & secondary chrome around real WebGL2 Glass) */
 .neu-card {
   background: var(--neu-surface);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: var(--neu-shadow-out);
   border: 1px solid var(--neu-border);
 }
 
 .neu-pill {
   background: var(--neu-surface);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   box-shadow: var(--neu-shadow-sm);
   border: 1px solid var(--neu-border);
 }
 
 .neu-inset {
-  background: var(--neu-surface);
+  background: color-mix(in srgb, var(--background) 68%, transparent);
   box-shadow: var(--neu-shadow-in);
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
 }
 
 .neu-pressable {
   background: var(--neu-surface);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   box-shadow: var(--neu-shadow-sm);
   border: 1px solid var(--neu-border);
-  transition: transform 0.16s ease, box-shadow 0.2s ease;
+  transition: transform 0.16s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
 
 .neu-pressable:active {
-  box-shadow: var(--neu-shadow-in);
-  transform: scale(0.98);
+  transform: scale(0.975);
 }
 
-/* Clean flat chip without heavy shadow clutter */
 .neu-chip {
   background: var(--neu-surface-alt);
   border: 1px solid var(--neu-hairline);
 }
 
-/* Elevated modal container without glowing light shadows */
 .neu-modal {
-  background: var(--neu-surface-alt);
-  border: 1px solid var(--neu-hairline);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--neu-modal-shadow);
 }
 
-/* Subtle scrollbar inside rounded containers */
+/* Subtle scrollbar inside modal content containers */
 .subtle-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--neu-hairline) transparent;
+  scrollbar-color: var(--border-strong) transparent;
 }
 .subtle-scroll::-webkit-scrollbar {
   width: 6px;
@@ -261,11 +221,11 @@ body {
   background: transparent;
 }
 .subtle-scroll::-webkit-scrollbar-thumb {
-  background: var(--neu-hairline);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
-/* Editorial gradient headline accent */
+/* Editorial iridescent text shimmer */
 @keyframes text-shimmer {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -273,7 +233,7 @@ body {
 }
 
 .text-luminous-gradient {
-  background: linear-gradient(110deg, var(--neu-ink) 0%, var(--neu-accent) 42%, #3b82f6 78%, var(--neu-ink) 100%);
+  background: linear-gradient(110deg, var(--foreground) 0%, #0a84ff 38%, #5ac8fa 68%, var(--foreground) 100%);
   background-size: 220% 220%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -295,14 +255,16 @@ body {
   animation-play-state: paused;
 }
 
-/* Fine grain overlay */
+/* Fine texture overlay for refractive depth */
 .bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
 }
 
-:focus-visible {
-  outline: 2px solid var(--neu-accent);
-  outline-offset: 3px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

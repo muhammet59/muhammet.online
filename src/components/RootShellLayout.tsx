@@ -31,15 +31,18 @@ interface RootShellLayoutProps {
   children: ReactNode;
 }
 
+const THEME_INIT_SCRIPT = `(function(){try{var k='muhammet-theme';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var t=(s==='light'||s==='dark')?s:m;var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t;}catch(e){}})();`;
+
 export function RootShellLayout({ locale, children }: RootShellLayoutProps) {
   return (
     <html
       lang={locale}
-      data-theme="clay"
+      data-theme="light"
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[var(--neu-bg)] text-[var(--neu-ink)] selection:bg-[var(--neu-accent-soft)]">
+      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--neu-accent-soft)]">
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <SiteThemeProvider>{children}</SiteThemeProvider>
       </body>
     </html>

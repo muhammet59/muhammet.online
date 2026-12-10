@@ -3,10 +3,25 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Copy, Globe, Moon, Search, Smartphone, Sparkles, Sun, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Globe,
+  Moon,
+  Search,
+  Smartphone,
+  Sun,
+} from "lucide-react";
 import { CONTACT_EMAIL, type Dictionary, type Locale } from "@/lib/i18n";
 import { iosProjects, type IosProject } from "@/lib/projects";
 import { useSiteTheme } from "./SiteThemeProvider";
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 interface CommandPaletteProps {
   locale: Locale;
@@ -14,21 +29,15 @@ interface CommandPaletteProps {
   onSelectProject: (project: IosProject, initialSlide?: number) => void;
 }
 
-export function CommandPalette({ locale, dict, onSelectProject }: CommandPaletteProps) {
-  const {
-    theme,
-    toggleTheme,
-    world,
-    enterSquishyWorld,
-    exitSquishyWorld,
-    commandOpen,
-    setCommandOpen,
-  } = useSiteTheme();
+export function CommandPalette({
+  locale,
+  dict,
+  onSelectProject,
+}: CommandPaletteProps) {
+  const { theme, toggleTheme, commandOpen, setCommandOpen } = useSiteTheme();
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const router = useRouter();
-
-  if (!commandOpen) return null;
 
   const q = query.trim().toLowerCase();
 
@@ -45,83 +54,98 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
       !q ||
       p.name[locale].toLowerCase().includes(q) ||
       p.subtitle[locale].toLowerCase().includes(q) ||
-      p.category[locale].toLowerCase().includes(q)
+      p.stack[locale].some((st) => st.toLowerCase().includes(q))
   );
 
   const jumpSection = (id: string) => {
     setCommandOpen(false);
     setQuery("");
     const el = document.getElementById(id);
-    el?.scrollIntoView({ behavior: "smooth" });
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      toast.success(
+        locale === "tr" ? "E-posta kopyalandı" : "Email copied to clipboard"
+      );
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-4 pt-20 backdrop-blur-md"
-      onClick={() => setCommandOpen(false)}
+    <GlassDialog
+      open={commandOpen}
+      onOpenChange={(open) => {
+        setCommandOpen(open);
+        if (!open) setQuery("");
+      }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="neu-modal w-full max-w-lg overflow-hidden rounded-[24px]"
-      >
-        <div className="flex items-center gap-3 border-b border-[var(--neu-hairline)] px-5 py-4">
-          <Search className="h-4 w-4 text-[var(--neu-muted)]" />
+      <GlassDialogContent className="max-w-xl! p-0!">
+        <GlassDialogTitle className="sr-only">
+          {locale === "tr" ? "Komut Paleti" : "Command Palette"}
+        </GlassDialogTitle>
+
+        {/* Search Input Header */}
+        <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4">
+          <Search className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               locale === "tr"
-                ? "Bölüm, iOS uygulaması veya hızlı eylem ara..."
-                : "Jump to section, iOS app, or quick action..."
+                ? "Uygulama, teknoloji veya bölüm ara..."
+                : "Search apps, stack, or sections..."
             }
-            className="w-full bg-transparent text-sm text-[var(--neu-ink)] outline-none placeholder:text-[var(--neu-subtle)]"
+            className="w-full bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--faint)] focus:outline-none"
           />
-          <button
-            type="button"
-            aria-label={dict.nav.closeMenu}
-            onClick={() => setCommandOpen(false)}
-            className="neu-pressable flex h-8 w-8 items-center justify-center rounded-full text-[var(--neu-muted)]"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <kbd className="rounded-lg border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted-foreground)]">
+            ESC
+          </kbd>
         </div>
 
-        <div className="subtle-scroll max-h-80 space-y-4 overflow-y-auto p-4 text-sm">
+        {/* Scrollable Content Box */}
+        <div className="subtle-scroll min-h-0 max-h-[60vh] space-y-4 overflow-y-auto p-4">
           {apps.length > 0 && (
             <div>
-              <div className="px-2 pb-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--neu-subtle)] uppercase">
-                App Store
+              <div className="px-2 pb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
+                {locale === "tr" ? "iOS Uygulamaları" : "iOS Applications"}
               </div>
               <div className="space-y-1.5">
                 {apps.map((app) => (
                   <button
                     key={app.id}
                     type="button"
+                    data-glass-pick=""
                     onClick={() => {
                       setCommandOpen(false);
                       setQuery("");
                       onSelectProject(app, 0);
                     }}
-                    className="neu-pressable flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left"
+                    className="press flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 px-3.5 py-2 text-left transition-colors hover:bg-[var(--surface)]/85"
                   >
                     <div className="flex items-center gap-3">
                       <div className="relative h-8 w-8 overflow-hidden rounded-lg">
-                        <Image src={app.icon} alt={app.name[locale]} fill sizes="32px" className="object-cover" />
+                        <Image
+                          src={app.icon}
+                          alt={app.name[locale]}
+                          fill
+                          sizes="32px"
+                          className="object-cover"
+                        />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[var(--neu-ink)]">{app.name[locale]}</div>
-                        <div className="text-[11px] text-[var(--neu-muted)]">{app.subtitle[locale]}</div>
+                        <div className="text-xs font-semibold text-[var(--foreground)]">
+                          {app.name[locale]}
+                        </div>
+                        <div className="text-[11px] text-[var(--muted-foreground)]">
+                          {app.subtitle[locale]}
+                        </div>
                       </div>
                     </div>
                     <Smartphone className="h-3.5 w-3.5 text-[var(--neu-accent)]" />
@@ -133,7 +157,7 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
 
           {sections.length > 0 && (
             <div>
-              <div className="px-2 pb-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--neu-subtle)] uppercase">
+              <div className="px-2 pb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
                 {locale === "tr" ? "Bölümler" : "Sections"}
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -141,11 +165,12 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
                   <button
                     key={s.id}
                     type="button"
+                    data-glass-pick=""
                     onClick={() => jumpSection(s.id)}
-                    className="neu-pressable flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-medium text-[var(--neu-ink)]"
+                    className="press flex min-h-[44px] items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 px-3.5 py-2 text-left text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--surface)]/85"
                   >
                     <span>{s.label}</span>
-                    <ArrowRight className="h-3 w-3 text-[var(--neu-muted)]" />
+                    <ArrowRight className="h-3 w-3 text-[var(--muted-foreground)]" />
                   </button>
                 ))}
               </div>
@@ -153,47 +178,44 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
           )}
 
           <div>
-            <div className="px-2 pb-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--neu-subtle)] uppercase">
+            <div className="px-2 pb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
               {locale === "tr" ? "Hızlı Eylemler" : "Quick Actions"}
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button
                 type="button"
-                onClick={() => {
+                data-glass-pick=""
+                onClick={(e) => {
+                  const target = e.currentTarget;
                   setCommandOpen(false);
-                  if (world === "squishy") exitSquishyWorld();
-                  else enterSquishyWorld();
+                  window.setTimeout(() => toggleTheme(target), 80);
                 }}
-                className="neu-pressable flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-medium text-[var(--neu-accent)] sm:col-span-3"
+                className="press flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 px-3 py-2 text-xs font-medium hover:bg-[var(--surface)]/85"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                {theme === "light" ? (
+                  <Moon className="h-3.5 w-3.5" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                )}
                 <span>
-                  {world === "squishy"
+                  {theme === "light"
                     ? locale === "tr"
-                      ? "Orijinal Portfolyoya Dön"
-                      : "Return to Original Mode"
+                      ? "Koyu Tema"
+                      : "Dark Glass"
                     : locale === "tr"
-                      ? "Squishy World'e Gir"
-                      : "Enter Squishy World"}
+                      ? "Açık Tema"
+                      : "Light Glass"}
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={toggleTheme}
-                className="neu-pressable flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-medium"
-              >
-                {theme === "clay" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5 text-[var(--neu-accent)]" />}
-                <span>{theme === "clay" ? "Obsidian" : "Soft Clay"}</span>
-              </button>
-
-              <button
-                type="button"
+                data-glass-pick=""
                 onClick={() => {
                   setCommandOpen(false);
                   router.push(locale === "en" ? "/tr" : "/");
                 }}
-                className="neu-pressable flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-medium"
+                className="press flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 px-3 py-2 text-xs font-medium hover:bg-[var(--surface)]/85"
               >
                 <Globe className="h-3.5 w-3.5" />
                 <span>{locale === "en" ? "Türkçe" : "English"}</span>
@@ -201,16 +223,23 @@ export function CommandPalette({ locale, dict, onSelectProject }: CommandPalette
 
               <button
                 type="button"
+                data-glass-pick=""
                 onClick={handleCopyEmail}
-                className="neu-pressable flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-medium"
+                className="press flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 px-3 py-2 text-xs font-medium hover:bg-[var(--surface)]/85"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copied ? dict.contact.copiedEmail : dict.contact.copyEmail}</span>
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {copied ? dict.contact.copiedEmail : dict.contact.copyEmail}
+                </span>
               </button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

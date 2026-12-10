@@ -12,7 +12,8 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { iosProjects, type IosProject } from "@/lib/projects";
-import { cn } from "@/lib/utils";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 
 interface HeroShowcaseStageProps {
   locale: Locale;
@@ -38,12 +39,14 @@ export function HeroShowcaseStage({
 
   useEffect(() => {
     if (isPaused) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     if (reducedMotion) return;
 
     const interval = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % iosProjects.length);
-    }, 4800);
+    }, 5200);
 
     return () => window.clearInterval(interval);
   }, [isPaused]);
@@ -71,9 +74,29 @@ export function HeroShowcaseStage({
       onPointerLeave={handlePointerLeave}
       className="relative mx-auto flex w-full max-w-[440px] flex-col items-center justify-center py-2 lg:max-w-none"
     >
-      {/* Sculpted Stage Pedestal */}
-      <div className="neu-card relative flex w-full max-w-[360px] flex-col items-center rounded-[32px] px-6 py-7 sm:px-8 sm:py-8">
-        <div className="relative flex items-center justify-center [perspective:1200px]">
+      {/* Clean Structural Pedestal (No nested GlassLayer so GlassTabs + GlassButton refract clearly) */}
+      <div className="relative flex w-full max-w-[380px] flex-col items-center overflow-hidden rounded-[34px] border border-[var(--border-strong)] bg-[var(--surface)]/92 px-5 py-6 shadow-[var(--neu-shadow-out)] sm:px-7 sm:py-7">
+        {/* Real DOM Accent Glow behind phone & controls for WebGL2 Refraction */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full opacity-55"
+          style={{
+            background: `radial-gradient(circle, ${activeApp.accentGlow}, transparent 72%)`,
+          }}
+        />
+
+        {/* Single-Word Live App Store Status Pill */}
+        <div className="relative z-10 mb-4 flex w-full items-center justify-between gap-2">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
+            v{activeApp.version}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--background)]/75 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--foreground)] uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Live
+          </span>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-center [perspective:1200px]">
           <motion.div
             style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
             className="relative"
@@ -84,9 +107,9 @@ export function HeroShowcaseStage({
               onClick={() => onSelectProject(activeApp, 0)}
               data-cursor="view"
               aria-label={`${activeApp.name[locale]} — ${activeApp.subtitle[locale]}`}
-              className="group relative block w-[214px] cursor-pointer text-left focus:outline-none sm:w-[238px] lg:w-[250px]"
+              className="group relative block w-[210px] cursor-pointer text-left focus:outline-none sm:w-[232px] lg:w-[244px]"
             >
-              <div className="relative rounded-[42px] border border-white/20 bg-gradient-to-b from-[#2A2C34] via-[#13141A] to-[#20222A] p-[6px] shadow-[0_24px_50px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-[1.01]">
+              <div className="relative rounded-[42px] border border-white/20 bg-gradient-to-b from-[#2A2C34] via-[#13141A] to-[#20222A] p-[6px] shadow-[0_24px_50px_rgba(0,0,0,0.42)] transition-transform duration-500 group-hover:scale-[1.01]">
                 <div className="relative overflow-hidden rounded-[36px] bg-black ring-1 ring-white/[0.08]">
                   <div
                     aria-hidden="true"
@@ -102,7 +125,10 @@ export function HeroShowcaseStage({
                         initial={{ opacity: 0, scale: 1.03 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.985 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{
+                          duration: 0.4,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
                         className="relative h-full w-full"
                       >
                         <Image
@@ -110,7 +136,7 @@ export function HeroShowcaseStage({
                           alt={`${activeApp.name[locale]} — ${activeApp.subtitle[locale]}`}
                           fill
                           priority
-                          sizes="(max-width: 640px) 214px, 250px"
+                          sizes="(max-width: 640px) 210px, 244px"
                           className="object-cover"
                         />
                       </motion.div>
@@ -126,41 +152,44 @@ export function HeroShowcaseStage({
           </motion.div>
         </div>
 
-        {/* Interactive Sculpted App Switcher Dock (Works cleanly on mobile & desktop!) */}
-        <div className="neu-inset mt-6 flex items-center gap-2.5 rounded-2xl p-2">
-          {iosProjects.map((app, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={app.id}
-                type="button"
-                onClick={() => {
-                  setIsPaused(true);
-                  setActiveIndex(idx);
-                }}
-                aria-label={app.name[locale]}
-                className={cn(
-                  "relative flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300",
-                  isActive ? "neu-pill scale-105 ring-2 ring-[var(--neu-accent)]" : "opacity-65 hover:opacity-100"
-                )}
-              >
-                <div className="relative h-8 w-8 overflow-hidden rounded-lg">
-                  <Image src={app.icon} alt={app.name[locale]} fill sizes="32px" className="object-cover" />
-                </div>
-              </button>
-            );
-          })}
+        {/* Liquid Glass Lens Switcher across iOS Apps */}
+        <div className="relative z-10 mt-5 flex w-full justify-center">
+          <GlassTabs<string>
+            size="md"
+            aria-label={
+              locale === "tr"
+                ? "Uygulama önizlemesi seç"
+                : "Select iOS app showcase"
+            }
+            value={activeApp.id}
+            onValueChange={(id) => {
+              const nextIdx = iosProjects.findIndex((p) => p.id === id);
+              if (nextIdx >= 0) {
+                setIsPaused(true);
+                setActiveIndex(nextIdx);
+              }
+            }}
+            options={iosProjects.map((app) => ({
+              value: app.id,
+              label: app.name[locale],
+              "aria-label": `${app.name[locale]} — ${app.subtitle[locale]}`,
+            }))}
+          />
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSelectProject(activeApp, 0)}
-          className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--neu-ink)] transition-opacity hover:opacity-75"
-        >
-          <span>{activeApp.name[locale]}</span>
-          <span className="text-[var(--neu-muted)]">· {activeApp.subtitle[locale]}</span>
-          <ArrowUpRight className="h-3.5 w-3.5 text-[var(--neu-accent)]" />
-        </button>
+        {/* Liquid Glass Inspect Trigger */}
+        <div className="relative z-10 mt-3.5 flex w-full justify-center">
+          <GlassButton
+            size="md"
+            material="clear"
+            onClick={() => onSelectProject(activeApp, 0)}
+            aria-label={`${activeApp.name[locale]} — ${activeApp.subtitle[locale]}`}
+            icon={<ArrowUpRight className="h-3.5 w-3.5" />}
+            iconPosition="end"
+          >
+            {activeApp.name[locale]}
+          </GlassButton>
+        </div>
       </div>
     </div>
   );

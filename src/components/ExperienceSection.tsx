@@ -1,156 +1,200 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useSpring } from "motion/react";
-import { Award, GraduationCap } from "lucide-react";
-import type { Dictionary } from "@/lib/i18n";
+import { motion } from "motion/react";
+import { Award, Briefcase, GraduationCap } from "lucide-react";
+import type { Dictionary, Locale } from "@/lib/i18n";
 import { SpotlightCard } from "./ui/SpotlightCard";
-import { SplitTextReveal } from "./ui/SplitTextReveal";
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from "@/components/liquid-glass/glass-accordion";
 
 interface ExperienceSectionProps {
+  locale?: Locale;
   dict: Dictionary;
 }
 
-export function ExperienceSection({ dict }: ExperienceSectionProps) {
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start 75%", "end 70%"],
-  });
-
-  const spineScale = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
-
+export function ExperienceSection({
+  locale = "en",
+  dict,
+}: ExperienceSectionProps) {
   return (
     <section
       id="experience"
-      className="relative mx-auto max-w-7xl border-t border-[var(--neu-hairline)] px-5 py-20 sm:px-10 sm:py-28"
+      className="relative border-t border-[var(--border)] py-20 sm:py-28"
     >
-      <div className="max-w-3xl">
-        <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[var(--neu-accent)] uppercase">
-          {dict.experience.eyebrow}
-        </span>
-        <h2 className="mt-3 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-[var(--neu-ink)] sm:text-5xl">
-          <SplitTextReveal as="span" text={dict.experience.heading} inView />
-        </h2>
-        <p className="mt-4 text-base leading-relaxed text-[var(--neu-muted)] sm:text-lg">
-          {dict.experience.subheading}
-        </p>
-      </div>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mb-12 max-w-2xl">
+          <div className="mb-3 flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[var(--neu-accent)] uppercase">
+            <Briefcase className="h-3.5 w-3.5" />
+            <span>{dict.experience.eyebrow}</span>
+          </div>
+          <h2 className="text-3xl font-semibold tracking-tight text-[var(--foreground)] sm:text-5xl">
+            {dict.experience.heading}
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+            {dict.experience.subheading}
+          </p>
+        </div>
 
-      {/* Tactile Vertical Timeline */}
-      <div ref={timelineRef} className="relative mt-12 pl-7 sm:pl-12">
-        <div
-          aria-hidden="true"
-          className="neu-inset absolute top-2 bottom-2 left-[7px] w-1 rounded-full sm:left-[15px]"
-        />
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleY: spineScale }}
-          className="absolute top-2 bottom-2 left-[7px] w-1 origin-top rounded-full bg-gradient-to-b from-[var(--neu-accent)] via-sky-500 to-emerald-500 sm:left-[15px]"
-        />
-
-        <div className="space-y-8">
+        {/* Career Timeline (Standalone Refractive GlassCards) */}
+        <div className="space-y-6">
           {dict.experience.entries.map((entry, idx) => (
-            <motion.article
-              key={`${entry.period}-${entry.role}`}
-              initial={{ opacity: 0, y: 20 }}
+            <motion.div
+              key={`${entry.organization}-${entry.period}`}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="relative"
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.55, delay: idx * 0.05 }}
             >
-              <span
-                aria-hidden="true"
-                className="neu-pill absolute top-7 -left-7 flex h-4 w-4 items-center justify-center rounded-full sm:-left-12 sm:ml-[8px]"
+              <SpotlightCard
+                glass
+                tint={0.56}
+                spotlightColor="rgba(56, 189, 248, 0.12)"
+                className="p-6 sm:p-8"
               >
-                <span className="h-2 w-2 rounded-full bg-[var(--neu-accent)]" />
-              </span>
-
-              <SpotlightCard spotlightColor="rgba(199, 123, 22, 0.1)" className="p-6 sm:p-8">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  <div className="lg:col-span-4">
-                    <span className="neu-chip inline-block rounded-full px-3 py-1 font-mono text-xs font-semibold text-[var(--neu-accent)]">
-                      {entry.period}
-                    </span>
-                    <h3 className="mt-4 text-xl font-bold tracking-tight text-[var(--neu-ink)]">
+                <div className="flex flex-col justify-between gap-3 border-b border-[var(--border)] pb-5 md:flex-row md:items-center">
+                  <div>
+                    <div className="font-mono text-xs font-medium text-[var(--neu-accent)]">
+                      {entry.period} · {entry.location}
+                    </div>
+                    <h3 className="mt-1.5 text-xl font-semibold text-[var(--foreground)] sm:text-2xl">
                       {entry.role}
                     </h3>
-                    <p className="mt-1 text-sm font-medium text-[var(--neu-muted)]">{entry.organization}</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-[var(--neu-subtle)] uppercase">
-                      {entry.location}
-                    </p>
-                  </div>
-
-                  <div className="lg:col-span-8">
-                    <p className="text-base leading-relaxed text-[var(--neu-ink)]">{entry.summary}</p>
-                    <ul className="mt-4 space-y-2">
-                      {entry.highlights.map((item) => (
-                        <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-[var(--neu-muted)]">
-                          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--neu-accent)]" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {entry.tags.map((tag) => (
-                        <span key={tag} className="neu-chip rounded-full px-3 py-1 font-mono text-[11px] text-[var(--neu-muted)]">
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="mt-0.5 text-sm font-medium text-[var(--muted-foreground)]">
+                      {entry.organization}
                     </div>
                   </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {entry.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="neu-chip rounded-full px-3 py-1 font-mono text-[11px] text-[var(--muted-foreground)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
+
+                <p className="mt-5 text-sm leading-relaxed text-[var(--muted-foreground)] sm:text-base">
+                  {entry.summary}
+                </p>
+
+                <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {entry.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--foreground)] sm:text-sm"
+                    >
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--neu-accent)]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </SpotlightCard>
-            </motion.article>
+            </motion.div>
           ))}
         </div>
-      </div>
 
-      {/* Education & Certifications */}
-      <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <SpotlightCard spotlightColor="rgba(199, 123, 22, 0.1)" className="p-6 sm:p-8">
-          <div className="flex items-center gap-2.5 border-b border-[var(--neu-hairline)] pb-4">
-            <GraduationCap className="h-4 w-4 text-[var(--neu-accent)]" />
-            <h3 className="font-mono text-xs font-bold tracking-[0.18em] text-[var(--neu-ink)] uppercase">
-              {dict.experience.educationHeading}
-            </h3>
-          </div>
-          <div className="mt-5 space-y-5">
-            {dict.experience.education.map((edu) => (
-              <div key={`${edu.institution}-${edu.field}`} className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                <div>
-                  <h4 className="text-base font-bold text-[var(--neu-ink)]">{edu.institution}</h4>
-                  <p className="mt-0.5 text-sm text-[var(--neu-muted)]">
-                    {edu.field} · <span>{edu.degree}</span>
+        {/* Interactive Pill Accordion Quick Index */}
+        <div className="mt-10">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--faint)]">
+            {locale === "tr"
+              ? "Rol Odak Kartları (Cam Kapsül Görünümü)"
+              : "Role Focus Pills (Interactive Glass Capsules)"}
+          </p>
+          <GlassAccordion variant="pills" className="w-full">
+            {dict.experience.entries.map((entry, idx) => (
+              <GlassAccordionItem
+                key={`pill-${entry.organization}-${idx}`}
+                value={`role-${idx}`}
+              >
+                <GlassAccordionTrigger>
+                  <span className="font-medium">
+                    {entry.organization} · {entry.period}
+                  </span>
+                </GlassAccordionTrigger>
+                <GlassAccordionContent>
+                  <p className="text-sm font-medium">{entry.role}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed opacity-80">
+                    {entry.summary}
                   </p>
-                </div>
-                <span className="shrink-0 font-mono text-[11px] font-semibold text-[var(--neu-accent)]">
-                  {edu.period}
-                </span>
-              </div>
+                </GlassAccordionContent>
+              </GlassAccordionItem>
             ))}
-          </div>
-        </SpotlightCard>
+          </GlassAccordion>
+        </div>
 
-        <SpotlightCard spotlightColor="rgba(56, 189, 248, 0.1)" className="p-6 sm:p-8">
-          <div className="flex items-center gap-2.5 border-b border-[var(--neu-hairline)] pb-4">
-            <Award className="h-4 w-4 text-sky-500" />
-            <h3 className="font-mono text-xs font-bold tracking-[0.18em] text-[var(--neu-ink)] uppercase">
-              {dict.experience.certificationsHeading}
-            </h3>
-          </div>
-          <div className="mt-5 space-y-5">
-            {dict.experience.certifications.map((cert) => (
-              <div key={cert.title} className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                <div>
-                  <h4 className="text-base font-bold text-[var(--neu-ink)]">{cert.title}</h4>
-                  <p className="mt-0.5 text-sm text-[var(--neu-muted)]">{cert.issuer}</p>
+        {/* Education & Certifications */}
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <SpotlightCard
+            glass
+            tint={0.56}
+            spotlightColor="rgba(16, 185, 129, 0.12)"
+            className="p-6 sm:p-8"
+          >
+            <div className="mb-5 flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[var(--neu-accent)] uppercase">
+              <GraduationCap className="h-4 w-4" />
+              <span>{dict.experience.educationHeading}</span>
+            </div>
+
+            <div className="space-y-4">
+              {dict.experience.education.map((edu) => (
+                <div
+                  key={`${edu.institution}-${edu.period}`}
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 p-4"
+                >
+                  <div className="font-mono text-[11px] text-[var(--faint)]">
+                    {edu.period}
+                  </div>
+                  <div className="mt-1 text-base font-semibold text-[var(--foreground)]">
+                    {edu.institution}
+                  </div>
+                  <div className="mt-0.5 text-sm text-[var(--muted-foreground)]">
+                    {edu.degree} — {edu.field}
+                  </div>
                 </div>
-                <span className="shrink-0 font-mono text-[11px] font-semibold text-sky-500">{cert.date}</span>
-              </div>
-            ))}
-          </div>
-        </SpotlightCard>
+              ))}
+            </div>
+          </SpotlightCard>
+
+          <SpotlightCard
+            glass
+            tint={0.56}
+            spotlightColor="rgba(56, 189, 248, 0.12)"
+            className="p-6 sm:p-8"
+          >
+            <div className="mb-5 flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[var(--neu-accent)] uppercase">
+              <Award className="h-4 w-4" />
+              <span>{dict.experience.certificationsHeading}</span>
+            </div>
+
+            <div className="space-y-3">
+              {dict.experience.certifications.map((cert) => (
+                <div
+                  key={cert.title}
+                  className="flex flex-col justify-between gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/55 p-4 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <div className="text-sm font-semibold text-[var(--foreground)]">
+                      {cert.title}
+                    </div>
+                    <div className="text-xs text-[var(--muted-foreground)]">
+                      {cert.issuer}
+                    </div>
+                  </div>
+                  <span className="font-mono text-[11px] text-[var(--neu-accent)]">
+                    {cert.date}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </SpotlightCard>
+        </div>
       </div>
     </section>
   );

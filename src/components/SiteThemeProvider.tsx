@@ -1,227 +1,151 @@
 "use client";
 
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from "react";
-import { squishyAudio } from "@/lib/squishy/audioEngine";
-import type {
-  MaterialPresetId,
-  SquishyAudioSettings,
-  SquishyShapeKind,
-  SquishyTransitionPhase,
-  WorldIdentity,
-} from "@/lib/squishy/types";
+import { flushSync } from "react-dom";
 
-export type SiteTheme = "clay" | "obsidian";
+export type SiteTheme = "light" | "dark";
 
 interface SiteThemeContextValue {
   theme: SiteTheme;
-  setTheme: (t: SiteTheme) => void;
-  toggleTheme: () => void;
-  world: WorldIdentity;
-  transitionPhase: SquishyTransitionPhase;
-  enterSquishyWorld: () => void;
-  exitSquishyWorld: () => void;
-  activeMaterial: MaterialPresetId;
-  setActiveMaterial: (mat: MaterialPresetId) => void;
-  activeShape: SquishyShapeKind;
-  setActiveShape: (shape: SquishyShapeKind) => void;
-  audioSettings: SquishyAudioSettings;
-  updateAudioSettings: (partial: Partial<SquishyAudioSettings>) => void;
+  setTheme: (theme: SiteTheme) => void;
+  toggleTheme: (control?: Element | null) => void;
   commandOpen: boolean;
   setCommandOpen: (open: boolean) => void;
 }
 
-const THEME_KEY = "muhammet-site-theme-v1";
-const WORLD_KEY = "muhammet-site-world-v1";
+const STORAGE_KEY = "muhammet-theme";
 
-const SiteThemeContext = createContext<SiteThemeContextValue | null>(null);
-const themeListeners = new Set<() => void>();
-const worldListeners = new Set<() => void>();
+const SiteThemeContext = createContext<SiteThemeContextValue>({
+  theme: "light",
+  setTheme: () => {},
+  toggleTheme: () => {},
+  commandOpen: false,
+  setCommandOpen: () => {},
+});
+
+const listeners = new Set<() => void>();
 
 function readStoredTheme(): SiteTheme {
-  if (typeof window === "undefined") return "clay";
+  if (typeof window === "undefined") return "light";
   try {
-    const saved = window.localStorage.getItem(THEME_KEY);
-    if (saved === "clay" || saved === "obsidian") return saved;
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // ignore storage errors
+    // Ignore storage access errors
   }
-  return "clay";
-}
-
-function readStoredWorld(): WorldIdentity {
-  if (typeof window === "undefined") return "original";
-  try {
-    const saved = window.localStorage.getItem(WORLD_KEY);
-    if (saved === "original" || saved === "squishy") return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return "original";
-}
-
-function subscribeTheme(callback: () => void) {
-  themeListeners.add(callback);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_KEY) callback();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    themeListeners.delete(callback);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function subscribeWorld(callback: () => void) {
-  worldListeners.add(callback);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === WORLD_KEY) callback();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    worldListeners.delete(callback);
-    window.removeEventListener("storage", onStorage);
-  };
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function writeStoredTheme(next: SiteTheme) {
   try {
-    window.localStorage.setItem(THEME_KEY, next);
+    window.localStorage.setItem(STORAGE_KEY, next);
   } catch {
-    // ignore
+    // Ignore storage access errors
   }
-  themeListeners.forEach((cb) => cb());
 }
 
-function writeStoredWorld(next: WorldIdentity) {
-  try {
-    window.localStorage.setItem(WORLD_KEY, next);
-  } catch {
-    // ignore
-  }
-  worldListeners.forEach((cb) => cb());
+function subscribeTheme(cb: () => void) {
+  listeners.add(cb);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) cb();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(cb);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
-export function SiteThemeProvider({ children }: { children: React.ReactNode }) {
+function applyThemeToDom(theme: SiteTheme) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.classList.toggle("dark", theme === "dark");
+  root.style.colorScheme = theme;
+}
+
+const SWEEP_PALETTES: Record<SiteTheme, readonly string[]> = {
+  light: ["#1d4ed8", "#38bdf8", "#a5f3fc", "#f8fafc"],
+  dark: ["#0f172a", "#1e3a8a", "#0284c7", "#7dd3fc"],
+};
+
+export function SiteThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore<SiteTheme>(
     subscribeTheme,
     readStoredTheme,
-    () => "clay"
-  );
-  const world = useSyncExternalStore<WorldIdentity>(
-    subscribeWorld,
-    readStoredWorld,
-    () => "original"
-  );
-
-  const [transitionPhase, setTransitionPhase] = useState<SquishyTransitionPhase>("idle");
-  const [activeMaterial, setActiveMaterial] = useState<MaterialPresetId>("silicone");
-  const [activeShape, setActiveShape] = useState<SquishyShapeKind>("sphere");
-  const [audioSettings, setAudioSettings] = useState<SquishyAudioSettings>(() =>
-    squishyAudio.getSettings()
+    () => "light"
   );
   const [commandOpen, setCommandOpen] = useState(false);
 
-  const setTheme = useCallback((next: SiteTheme) => {
-    writeStoredTheme(next);
-  }, []);
-
-  const updateAudioSettings = useCallback((partial: Partial<SquishyAudioSettings>) => {
-    squishyAudio.updateSettings(partial);
-    setAudioSettings(squishyAudio.getSettings());
-  }, []);
-
-  const enterSquishyWorld = useCallback(() => {
-    if (world === "squishy") return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    void squishyAudio.unlock().then((ok) => {
-      if (ok) squishyAudio.triggerWorldTransition("enter");
-    });
-
-    if (reduced) {
-      writeStoredWorld("squishy");
-      setTransitionPhase("idle");
-      return;
-    }
-
-    setTransitionPhase("compressing");
-    window.setTimeout(() => {
-      setTransitionPhase("morphing");
-      writeStoredWorld("squishy");
-    }, 220);
-    window.setTimeout(() => {
-      setTransitionPhase("settling");
-    }, 640);
-    window.setTimeout(() => {
-      setTransitionPhase("idle");
-    }, 1050);
-  }, [world]);
-
-  const exitSquishyWorld = useCallback(() => {
-    if (world === "original") return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    squishyAudio.triggerWorldTransition("exit");
-
-    if (reduced) {
-      writeStoredWorld("original");
-      setTransitionPhase("idle");
-      return;
-    }
-
-    setTransitionPhase("exiting");
-    window.setTimeout(() => {
-      writeStoredWorld("original");
-    }, 220);
-    window.setTimeout(() => {
-      setTransitionPhase("idle");
-    }, 620);
-  }, [world]);
+  useEffect(() => {
+    applyThemeToDom(theme);
+  }, [theme]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.dataset.world = world;
-    if (world === "squishy") {
-      root.classList.add("dark");
-      root.style.colorScheme = "dark";
-    } else if (theme === "obsidian") {
-      root.classList.add("dark");
-      root.style.colorScheme = "dark";
-    } else {
-      root.classList.remove("dark");
-      root.style.colorScheme = "light";
-    }
-  }, [theme, world]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCommandOpen((o) => !o);
-      }
-      if (e.key === "Escape") {
-        setCommandOpen(false);
+        setCommandOpen((prev) => !prev);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === "clay" ? "obsidian" : "clay");
-  }, [setTheme, theme]);
+  const commitTheme = useCallback((next: SiteTheme) => {
+    writeStoredTheme(next);
+    applyThemeToDom(next);
+    listeners.forEach((cb) => cb());
+    window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+  }, []);
+
+  const setTheme = useCallback(
+    (next: SiteTheme) => {
+      commitTheme(next);
+    },
+    [commitTheme]
+  );
+
+  const toggleTheme = useCallback(
+    (control?: Element | null) => {
+      const next: SiteTheme = theme === "light" ? "dark" : "light";
+      if (!control || typeof window === "undefined") {
+        commitTheme(next);
+        return;
+      }
+
+      void import("@/components/liquid-glass/glass-sweep")
+        .then(({ sweepFrom, sweepPage }) => {
+          const swept = sweepPage({
+            ...sweepFrom(control, "top"),
+            colors: SWEEP_PALETTES[next],
+            tune: { gather: 260, edge: 80, wake: 420 },
+            work: Promise.resolve(),
+            change: () => {
+              flushSync(() => {
+                commitTheme(next);
+              });
+            },
+          });
+          if (!swept) {
+            commitTheme(next);
+          }
+        })
+        .catch(() => {
+          commitTheme(next);
+        });
+    },
+    [theme, commitTheme]
+  );
 
   return (
     <SiteThemeContext.Provider
@@ -229,16 +153,6 @@ export function SiteThemeProvider({ children }: { children: React.ReactNode }) {
         theme,
         setTheme,
         toggleTheme,
-        world,
-        transitionPhase,
-        enterSquishyWorld,
-        exitSquishyWorld,
-        activeMaterial,
-        setActiveMaterial,
-        activeShape,
-        setActiveShape,
-        audioSettings,
-        updateAudioSettings,
         commandOpen,
         setCommandOpen,
       }}
@@ -249,7 +163,5 @@ export function SiteThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useSiteTheme() {
-  const ctx = useContext(SiteThemeContext);
-  if (!ctx) throw new Error("useSiteTheme must be used inside SiteThemeProvider");
-  return ctx;
+  return useContext(SiteThemeContext);
 }
