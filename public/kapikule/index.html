@@ -113,6 +113,137 @@
     }
     .prop-puffing { animation: cigPuffPop 0.42s ease-out; }
 
+    .prop-ringing canvas { animation: phoneRattle 0.16s infinite alternate; }
+    @keyframes phoneRattle {
+      0% { transform: translate(-2px, -1px) rotate(-3deg); filter: drop-shadow(0 0 10px rgba(224,90,90,0.85)); }
+      100% { transform: translate(2px, -2px) rotate(3deg); filter: drop-shadow(0 0 14px rgba(242,201,125,0.95)); }
+    }
+    .prop-flipping canvas { animation: calFlip 0.35s ease-out; }
+    @keyframes calFlip {
+      0% { transform: scaleY(1); }
+      45% { transform: scaleY(0.86) translateY(2px); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* Tea condensation ring marks left on the wooden desk */
+    #tea-ring-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .tea-ring {
+      position: absolute;
+      width: 64px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(225, 200, 165, 0.16);
+      box-shadow: inset 0 0 8px rgba(120, 48, 18, 0.18), 0 0 4px rgba(255, 240, 215, 0.08);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    /* Secret Organization Note on Desk */
+    .secret-note-doc {
+      width: 245px;
+      background: #2b1d1d;
+      color: #f0dfd0;
+      border: 3px solid #7d2424;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+    }
+    .secret-note-doc .doc-header {
+      background: #5c1818;
+      color: #f5c97a;
+      border-bottom: 2px solid #8a2c2c;
+    }
+    .secret-note-body {
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .secret-note-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .secret-note-actions button {
+      flex: 1;
+      border: 2px solid #14110f;
+      padding: 6px 4px;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    /* Luggage Inspection Modal */
+    .luggage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+      background: #1b1814;
+      border: 3px solid #473f34;
+      padding: 12px;
+    }
+    .luggage-item {
+      background: #2b2620;
+      border: 2px solid #594f42;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .luggage-item:hover { border-color: #d9a74a; transform: translateY(-2px); }
+    .luggage-item.inspected-clean { border-color: #4f8c5a; background: #212e24; }
+    .luggage-item.inspected-illegal { border-color: #d94141; background: #3b1c1c; animation: pulseIllegal 0.8s infinite alternate; }
+    @keyframes pulseIllegal {
+      from { box-shadow: 0 0 4px rgba(217,65,65,0.4); }
+      to { box-shadow: 0 0 14px rgba(217,65,65,0.9); }
+    }
+    .luggage-item canvas { image-rendering: pixelated; }
+    .luggage-item-name { font-size: 11px; font-weight: 700; color: #ece2cf; }
+    .luggage-item-tag { font-size: 10px; color: #b8ae9b; }
+    .luggage-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .luggage-actions button { flex: 1; }
+
+    /* Phone Call Modal */
+    .phone-caller-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1a1714;
+      border: 2px solid #4a4338;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    .phone-caller-badge {
+      width: 52px;
+      height: 52px;
+      background: #2b251e;
+      border: 2px solid #6e6352;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 22px;
+      color: #f2c97d;
+      flex-shrink: 0;
+    }
+    .booth-btn.luggage-btn {
+      background: #3d3324;
+      border-color: #8c6d3b;
+      color: #f2d399;
+    }
+    .booth-btn.luggage-btn:hover:not(:disabled) { background: #52432e; }
+
     #app { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; }
 
     /* Top HUD */
@@ -809,6 +940,7 @@
         <div id="booth-controls">
           <button id="btn-inspect" class="booth-btn">İNCELEME MODU</button>
           <button id="btn-interrogate" class="booth-btn" disabled>SORGULA</button>
+          <button id="btn-search-luggage" class="booth-btn luggage-btn" disabled>VALİZ ARA</button>
           <button id="btn-detain" class="booth-btn detain" disabled>TUTUKLA</button>
           <button id="btn-bribe" class="booth-btn bribe-btn">RÜŞVETİ AL</button>
           <button id="btn-end-shift" class="booth-btn" style="display:none;">MESAİYİ BİTİR</button>
@@ -835,23 +967,32 @@
         </div>
 
         <div id="desk-surface">
+          <div id="tea-ring-layer"></div>
           <!-- Large Physical Pixel-Art Desk Props resting directly on the wooden desk (Draggable + Interactive) -->
           <div id="canteen-tray">
-            <button class="desk-prop" id="btn-family-photo" style="right: 36px; top: 18px;" title="Aile fotoğrafına bak (Sürüklenebilir)">
-              <canvas id="photo-frame-canvas" width="38" height="44" style="width:86px; height:100px;"></canvas>
+            <button class="desk-prop" id="btn-family-photo" style="right: 28px; top: 16px;" title="Aile fotoğrafına bak (Sürüklenebilir)">
+              <canvas id="photo-frame-canvas" width="38" height="44" style="width:82px; height:96px;"></canvas>
               <span class="prop-tag">AİLE FOTOĞRAFI</span>
             </button>
-            <button class="desk-prop" id="btn-tea" style="right: 28px; bottom: 26px;" title="Tavşan kanı ince belli çay — Tıkla yudumla, sürükle taşı">
-              <canvas id="tea-canvas" width="46" height="54" style="width:115px; height:135px;"></canvas>
-              <span class="prop-tag" id="tea-label">ÇAY (3 YUDUM)</span>
+            <button class="desk-prop" id="btn-calendar" style="right: 122px; top: 18px;" title="1986 Masa Takvimi — Tıkla günün sözünü gör, sürükle taşı">
+              <canvas id="calendar-canvas" width="44" height="48" style="width:92px; height:100px;"></canvas>
+              <span class="prop-tag" id="calendar-label">1986 TAKVİM</span>
             </button>
-            <button class="desk-prop" id="btn-pogaca" style="right: 158px; bottom: 22px;" title="Kırmızı yazılı kese kağıdında sıcak poğaça — Tıkla ısır, sürükle taşı">
-              <canvas id="pogaca-canvas" width="52" height="50" style="width:130px; height:125px;"></canvas>
-              <span class="prop-tag" id="pogaca-label">POĞAÇA (2 ISIRIK)</span>
+            <button class="desk-prop" id="btn-phone" style="left: 18px; bottom: 18px;" title="Siyah Bakalit Masa Telefonu — Çalınca aç, sürükle taşı">
+              <canvas id="phone-canvas" width="48" height="48" style="width:106px; height:106px;"></canvas>
+              <span class="prop-tag" id="phone-label">MASA TELEFONU</span>
             </button>
-            <button class="desk-prop" id="btn-smoke" style="right: 302px; bottom: 20px;" title="Marlboro Red, Çakmak & Cam Küllük — Tıkla yak/çek, sürükle taşı">
-              <canvas id="smoke-canvas" width="68" height="58" style="width:170px; height:145px;"></canvas>
-              <span class="prop-tag" id="smoke-label">MARLBORO RED & KÜLLÜK</span>
+            <button class="desk-prop" id="btn-tea" style="right: 22px; bottom: 22px;" title="Tavşan kanı ince belli çay — Tıkla yudumla, sürükle taşı">
+              <canvas id="tea-canvas" width="46" height="54" style="width:110px; height:130px;"></canvas>
+              <span class="prop-tag" id="tea-label">ÇAY (3)</span>
+            </button>
+            <button class="desk-prop" id="btn-pogaca" style="right: 144px; bottom: 20px;" title="Kırmızı yazılı kese kağıdında sıcak poğaça — Tıkla ısır, sürükle taşı">
+              <canvas id="pogaca-canvas" width="52" height="50" style="width:124px; height:120px;"></canvas>
+              <span class="prop-tag" id="pogaca-label">POĞAÇA (2)</span>
+            </button>
+            <button class="desk-prop" id="btn-smoke" style="right: 278px; bottom: 18px;" title="Marlboro Red & Cam Küllük — Tıkla yak/çek, çift tık küllüğü boşalt">
+              <canvas id="smoke-canvas" width="68" height="58" style="width:162px; height:138px;"></canvas>
+              <span class="prop-tag" id="smoke-label">MARLBORO</span>
             </button>
           </div>
         </div>
@@ -967,10 +1108,51 @@
         </div>
       </div>
 
+      <div class="budget-row" id="exp-school-row" style="display:none; background:#1c1a16; border:2px solid #3f3a30; padding:8px 10px; margin-top:8px;">
+        <label class="budget-toggle"><input type="checkbox" id="exp-school" /> Can'ın Okul Defter / Önlik Masrafı</label>
+        <strong>-750 TL</strong>
+      </div>
       <div class="family-grid" id="eod-family"></div>
-      <div id="eod-status-note" style="margin-top:8px; font-size:11.5px; color:#d4c7aa; text-align:center;"></div>
+      <div id="eod-loyalty-note" style="margin-top:8px; font-size:11px; color:#c8b89a; text-align:center;"></div>
+      <div id="eod-status-note" style="margin-top:6px; font-size:11.5px; color:#d4c7aa; text-align:center;"></div>
       <div id="eod-warning" style="margin-top:6px; font-size:12px; color:#f0a8a8; text-align:center;"></div>
-      <button id="btn-next-day" class="primary-btn">ERTESİ GÜNE GEÇ</button>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button id="btn-escape-ending" class="primary-btn" style="display:none; background:#2e5b43; border-color:#7ec876;">AİLEYLE SINIRDAN KAÇ (FİNAL)</button>
+        <button id="btn-next-day" class="primary-btn" style="flex:1;">ERTESİ GÜNE GEÇ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Call Modal -->
+  <div id="modal-phone" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <h2 class="modal-title" id="phone-modal-title" style="font-size:20px;">GİŞE TELEFONU — HAT BAĞLANDI</h2>
+      <div class="phone-caller-box">
+        <div class="phone-caller-badge" id="phone-caller-icon">☎</div>
+        <div>
+          <div id="phone-caller-name" style="font-weight:700; color:#f2c97d; font-size:13px;">ANKARA MERKEZ</div>
+          <div id="phone-caller-sub" style="font-size:11px; color:#a89e8c;">Doğrudan Hat • Kapıkule Gişe #3</div>
+        </div>
+      </div>
+      <div id="phone-call-text" style="font-size:12.5px; line-height:1.55; color:#ebe2d0; background:#1c1a16; border:2px solid #3f3a30; padding:12px; margin-bottom:12px;"></div>
+      <button id="btn-close-phone" class="primary-btn">AHİZEYİ KAPAT</button>
+    </div>
+  </div>
+
+  <!-- Luggage & Contraband Inspection Modal -->
+  <div id="modal-luggage" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:540px;">
+      <h2 class="modal-title" style="font-size:21px;">GÜMRÜK BAGAJ & VALİZ ARAMASI</h2>
+      <p class="modal-sub" id="luggage-owner-sub">Yolcu eşyalarını tek tek tıklayarak incele</p>
+      <div class="luggage-grid" id="luggage-grid"></div>
+      <div id="luggage-result-bar" style="font-size:12px; color:#ded5c3; background:#1c1a16; border:2px solid #3f3a30; padding:10px; min-height:42px;">
+        Şüpheli gördüğün eşyaların üstüne tıklayarak kontrol et.
+      </div>
+      <div class="luggage-actions">
+        <button id="btn-seize-contraband" class="primary-btn" style="display:none; background:#8f2d2d;">EL KOY & TUTANAK TUT (+1.000 TL)</button>
+        <button id="btn-ignore-contraband" class="primary-btn" style="display:none; background:#4a4132;">GÖZ YUM & KAPAT</button>
+        <button id="btn-close-luggage" class="primary-btn">VALİZİ KAPAT</button>
+      </div>
     </div>
   </div>
 
@@ -1059,6 +1241,15 @@
         this.noise(0.45, 0.14, 1400, 0.12);
       },
       guardShot() { this.noise(0.09, 0.18, 1800, 0); this.tone(180, 0.06, 'sawtooth', 0.14, 0); },
+      phoneRing() {
+        for (let i = 0; i < 6; i++) {
+          this.tone(i % 2 === 0 ? 1180 : 1420, 0.055, 'triangle', 0.08, i * 0.065);
+          this.tone(i % 2 === 0 ? 860 : 980, 0.055, 'sine', 0.055, i * 0.065);
+        }
+      },
+      phonePickup() { this.tone(240, 0.06, 'square', 0.07, 0); this.tone(440, 0.12, 'sine', 0.04, 0.07); },
+      tapAshtray() { this.tone(620, 0.05, 'triangle', 0.08, 0); this.tone(540, 0.06, 'triangle', 0.07, 0.09); },
+      luggageZip() { this.noise(0.18, 0.08, 2800, 0); this.tone(320, 0.12, 'sawtooth', 0.04, 0.04); },
       speakSyllable(voice) {
         if (this.muted || !voice) return;
         this.init();
@@ -1340,7 +1531,17 @@
       cigLit: false,
       cigPuffs: 0,
       ashCount: 0,
+      buttsCount: 0,
       fogLevel: 0,
+      orgLoyalty: 0,
+      stateLoyalty: 0,
+      contrabandSeized: 0,
+      luggageChecked: false,
+      contrabandFound: false,
+      contrabandSeizedForCurrent: false,
+      secretNoteDecision: null,
+      phone: { ringing: false, pendingCall: null, callsToday: 0, ringTimer: null, tipActive: false },
+      recurringVisits: { hikmet: 0, remzi: 0, courier: 0 },
       citations: 0,
       finesToday: 0,
       bonusToday: 0,
@@ -1774,16 +1975,21 @@
       ctx.fillStyle = '#47413b';
       ctx.fillRect(36, 41, 3, 2); ctx.fillRect(61, 41, 3, 2);
 
-      // Accumulated ash & spent butt inside ashtray
-      if (G.ashCount > 0) {
-        ctx.fillStyle = '#99968f';
-        ctx.fillRect(45, 42, Math.min(10, G.ashCount + 3), 3);
-        ctx.fillStyle = '#bfbba8';
-        ctx.fillRect(47, 43, Math.min(6, G.ashCount + 1), 1);
-        if (G.ashCount >= 2) {
-          // A tiny stubbed-out cigarette butt
-          ctx.fillStyle = '#c47b2b'; ctx.fillRect(51, 43, 3, 2);
-          ctx.fillStyle = '#d9d5c8'; ctx.fillRect(49, 43, 2, 2);
+      // Accumulated ash & multiple spent cigarette butts inside ashtray
+      if (G.ashCount > 0 || G.buttsCount > 0) {
+        const ashW = Math.min(14, G.ashCount + G.buttsCount * 2 + 3);
+        ctx.fillStyle = '#8c8982';
+        ctx.fillRect(43, 41, ashW, 4);
+        ctx.fillStyle = '#bdb9ac';
+        ctx.fillRect(45, 42, Math.max(2, ashW - 3), 2);
+        const buttPositions = [
+          [51, 43], [44, 42], [48, 40], [53, 41], [46, 44], [50, 41], [43, 43], [54, 43]
+        ];
+        for (let b = 0; b < Math.min(8, G.buttsCount); b++) {
+          const [bx, by] = buttPositions[b];
+          ctx.fillStyle = '#c47b2b'; ctx.fillRect(bx, by, 3, 2);
+          ctx.fillStyle = '#e0dcd0'; ctx.fillRect(bx - 2, by, 2, 2);
+          ctx.fillStyle = '#3b3733'; ctx.fillRect(bx - 3, by, 1, 2);
         }
       }
 
@@ -1858,9 +2064,11 @@
       drawTeaProp();
       drawPogacaProp();
       drawSmokeProp();
+      drawPhoneProp();
+      drawCalendarProp();
       $('tea-label').textContent = G.teaSips > 0 ? `ÇAY (${G.teaSips})` : 'ÇAY TAZELE';
       $('pogaca-label').textContent = G.pogacaBites > 0 ? `POĞAÇA (${G.pogacaBites})` : 'YENİ POĞAÇA';
-      $('smoke-label').textContent = G.cigLit ? 'FIRT ÇEK' : 'MARLBORO';
+      $('smoke-label').textContent = G.cigLit ? 'FIRT ÇEK' : (G.buttsCount >= 4 ? 'MARLBORO (2x TEMİZLE)' : 'MARLBORO');
     }
 
     function triggerPropAnim(btnId, cls) {
@@ -1874,6 +2082,7 @@
     function drinkTea() {
       SFX.init();
       triggerPropAnim('btn-tea', 'prop-sipping');
+      leaveTeaRing();
       if (G.teaSips > 0) {
         G.teaSips--;
         SFX.sipTea();
@@ -1908,6 +2117,155 @@
       updateCanteenUI();
     }
 
+    function drawPhoneProp() {
+      const c = $('phone-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Soft cast shadow on desk wood
+      drawEllipseShadow(ctx, 25, 41, 18, 5, 0.5);
+
+      // Coiled black cord to left
+      ctx.fillStyle = '#141210';
+      ctx.fillRect(4, 34, 6, 3);
+      ctx.fillStyle = '#2e2a26';
+      ctx.fillRect(5, 34, 2, 2); ctx.fillRect(8, 35, 2, 2);
+
+      // Heavy Bakelite sloped phone base
+      ctx.fillStyle = '#12100e';
+      ctx.fillRect(10, 22, 30, 19);
+      ctx.fillStyle = '#262320';
+      ctx.fillRect(12, 24, 26, 15);
+      // Glossy Bakelite top highlight
+      ctx.fillStyle = '#47423d';
+      ctx.fillRect(13, 24, 24, 2);
+      ctx.fillRect(12, 26, 2, 11);
+
+      // Chrome cradle prongs
+      ctx.fillStyle = '#8c9499';
+      ctx.fillRect(15, 19, 3, 5);
+      ctx.fillRect(32, 19, 3, 5);
+
+      // Classic Rotary Dial (Çevirmeli Kadran)
+      ctx.fillStyle = '#141210';
+      for (let y = -6; y <= 6; y++) {
+        const w = Math.floor(6 * Math.sqrt(Math.max(0, 1 - (y * y) / 36)));
+        ctx.fillRect(25 - w, 32 + y, w * 2, 1);
+      }
+      ctx.fillStyle = '#d9d2c1'; // cream dial center plate
+      for (let y = -5; y <= 5; y++) {
+        const w = Math.floor(5 * Math.sqrt(Math.max(0, 1 - (y * y) / 25)));
+        ctx.fillRect(25 - w, 32 + y, w * 2, 1);
+      }
+      // Finger holes around dial
+      ctx.fillStyle = '#1f1c18';
+      const holes = [[25,28],[28,29],[29,32],[28,35],[25,36],[22,35],[21,32],[22,29]];
+      holes.forEach(([hx, hy]) => ctx.fillRect(hx, hy, 1, 1));
+      // Metallic finger stop
+      ctx.fillStyle = '#c4ccd1'; ctx.fillRect(29, 34, 3, 2);
+
+      // Curved Bakelite Handset (Ahize) — lifts slightly if ringing!
+      const lift = G.phone.ringing ? (Math.sin(G.anim.propPhase * 6) > 0 ? -2 : -1) : 0;
+      ctx.fillStyle = '#0f0d0c';
+      ctx.fillRect(8, 12 + lift, 34, 7);
+      ctx.fillRect(7, 15 + lift, 9, 7);
+      ctx.fillRect(34, 15 + lift, 9, 7);
+      ctx.fillStyle = '#2e2a26';
+      ctx.fillRect(10, 13 + lift, 30, 4);
+      ctx.fillRect(8, 16 + lift, 7, 5);
+      ctx.fillRect(35, 16 + lift, 7, 5);
+      // Glossy handset highlight
+      ctx.fillStyle = '#5c554e';
+      ctx.fillRect(12, 13 + lift, 26, 1);
+
+      // Ringing red/amber visual arcs above handset
+      if (G.phone.ringing) {
+        ctx.fillStyle = '#f2c97d';
+        ctx.fillRect(18, 5, 14, 2);
+        ctx.fillStyle = '#e05a5a';
+        ctx.fillRect(13, 8, 4, 2);
+        ctx.fillRect(33, 8, 4, 2);
+      }
+    }
+
+    const TURKISH_MONTHS_SHORT = ['', 'OCA', 'ŞUB', 'MAR', 'NİS', 'MAY', 'HAZ', 'TEM', 'AĞU', 'EYL', 'EKİ', 'KAS', 'ARA'];
+    const DAILY_PROVERBS = [
+      'Günün Sözü: "Acele işe şeytan karışır — mührü basmadan iki kez bak."',
+      'Günün Sözü: "Kışın soğuğunu sıcak çay, mesainin yükünü sabır eritir."',
+      'Tarihte Bugün: Edirne Kapıkule Sınır Kapısı 1953\'te resmen hizmete açıldı.',
+      'Günün Sözü: "Doğru söyleyenin yüzü ak, mührü temiz olur."',
+      'Günün Sözü: "Gurbetteki yolcunun gözü hep memleket yolundadır."',
+      'Günün Sözü: "Fırtına ne kadar sert eserse essin, sabah güneşi doğar."',
+      'Tarihte Bugün: 1986 kışında Trakya\'da rekor kar yağışı kaydedildi.',
+      'Günün Sözü: "Bir fincan kahvenin kırk yıl, bir bardak çayın bir ömür hatırı vardır."'
+    ];
+
+    function drawCalendarProp() {
+      const c = $('calendar-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Cast shadow on desk
+      drawEllipseShadow(ctx, 23, 42, 15, 4, 0.44);
+
+      // Wooden stand base
+      ctx.fillStyle = '#24170f'; ctx.fillRect(8, 37, 28, 6);
+      ctx.fillStyle = '#543724'; ctx.fillRect(9, 38, 26, 4);
+
+      // Red metal top binding clamp
+      ctx.fillStyle = '#1c1512'; ctx.fillRect(9, 7, 26, 31);
+      ctx.fillStyle = '#a82222'; ctx.fillRect(10, 8, 24, 7);
+      ctx.fillStyle = '#d94141'; ctx.fillRect(11, 9, 22, 2);
+      // Metal spiral rings
+      ctx.fillStyle = '#d6dde0';
+      ctx.fillRect(14, 6, 2, 4); ctx.fillRect(21, 6, 2, 4); ctx.fillRect(28, 6, 2, 4);
+
+      // Crisp off-white tear-off paper page
+      ctx.fillStyle = '#f2ead8'; ctx.fillRect(10, 15, 24, 22);
+      ctx.fillStyle = '#d6ccb8'; ctx.fillRect(10, 35, 24, 2); // stacked pages thickness
+      // Curled corner fold
+      ctx.fillStyle = '#bfb49f'; ctx.fillRect(30, 33, 4, 4);
+
+      // Draw month & day number cleanly in pixel font
+      ctx.fillStyle = '#fff5e6';
+      ctx.font = 'bold 6px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(TURKISH_MONTHS_SHORT[G.date.m] || 'KAS', 22, 14);
+      ctx.fillStyle = '#1f1a16';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(String(G.date.d).padStart(2, '0'), 22, 29);
+      ctx.fillStyle = '#8f2d2d';
+      ctx.font = 'bold 5px monospace';
+      ctx.fillText(String(G.date.y), 22, 35);
+    }
+
+    function leaveTeaRing() {
+      const layer = $('tea-ring-layer'), teaEl = $('btn-tea'), surf = $('desk-surface');
+      if (!layer || !teaEl || !surf) return;
+      const sr = surf.getBoundingClientRect(), tr = teaEl.getBoundingClientRect();
+      const ring = document.createElement('div');
+      ring.className = 'tea-ring';
+      ring.style.left = (tr.left - sr.left + tr.width * 0.52) + 'px';
+      ring.style.top = (tr.top - sr.top + tr.height * 0.78) + 'px';
+      layer.appendChild(ring);
+      while (layer.children.length > 5) layer.removeChild(layer.firstChild);
+    }
+
+    function emptyAshtray() {
+      if (G.ashCount === 0 && G.buttsCount === 0) return;
+      SFX.init();
+      SFX.tapAshtray();
+      G.ashCount = 0;
+      G.buttsCount = 0;
+      triggerPropAnim('btn-smoke', 'prop-puffing');
+      addLog('Cam küllüğü çöp kutusuna silkeleyip tertemiz yaptın.', 'cozy');
+      updateCanteenUI();
+    }
+
     function useSmokeProp() {
       SFX.init();
       triggerPropAnim('btn-smoke', 'prop-puffing');
@@ -1918,16 +2276,205 @@
         addLog('Kırmızı paketten bir Marlboro Red çıkarıp yaktın. Dumanı gişeye yayılıyor.', 'cozy');
       } else {
         G.cigPuffs--;
-        G.ashCount = Math.min(6, G.ashCount + 1);
+        G.ashCount = Math.min(8, G.ashCount + 1);
         SFX.puff();
         if (G.cigPuffs <= 0) {
           G.cigLit = false;
-          addLog('Son fırtı çekip sigarayı küllüğe söndürdün.', 'cozy');
+          G.buttsCount = Math.min(8, G.buttsCount + 1);
+          addLog(G.buttsCount >= 5
+            ? 'Sigarayı küllüğe söndürdün. Küllük dolmaya başladı (boşaltmak için çift tıkla).'
+            : 'Son fırtı çekip sigarayı küllüğe söndürdün.', 'cozy');
         } else {
           addLog('Derin bir fırt çektin, küllüğe külünü silktin.', 'cozy');
         }
       }
       updateCanteenUI();
+    }
+
+    /* =========================================================================
+       DESK PHONE CALL SYSTEM (Ankara Intel & Home Calls from Ayşe)
+       ========================================================================= */
+    function triggerIncomingPhoneCall() {
+      if (!G.shiftActive || G.phone.ringing || G.phone.callsToday >= 2) return;
+      G.phone.callsToday++;
+      const hasSmugglerInQueue = (G.current && G.current.hasContraband) || G.queue.some((q) => q.hasContraband);
+      let call;
+      if (hasSmugglerInQueue && Math.random() < 0.62) {
+        call = {
+          caller: 'ANKARA İSTİHBARAT (MİT)',
+          sub: 'Kriptolu Hat • Acil Uyarı',
+          icon: '★',
+          text: 'Memur, dikkatle dinle! Bugünkü kuyrukta valizinde kaçak mal (yasaklı yayın, sahte mark veya silah) saklayan bir yolcu olduğuna dair ihbar aldık. Şüpheli gördüğün yolcular için mutlaka "VALİZ ARA" düğmesini kullan!',
+          isIntel: true
+        };
+        G.phone.tipActive = true;
+      } else if (Math.random() < 0.55) {
+        const coldNote = G.event.weather === 'snow'
+          ? 'Dışarısı buz gibi, sobanın kömürü dibe vurdu. Akşam eve gelirken kömür parasını ayırmayı unutma olur mu?'
+          : 'Can bugün okulda çok başarılı olmuş, yeni defter lazım diyor. Akşam sıcak çorba yaptım, seni bekliyoruz.';
+        call = {
+          caller: 'AYŞE (EV TELEFONU)',
+          sub: 'Edirne Merkez • Aile Hattı',
+          icon: '♥',
+          text: `Alo, canım kolay gelsin... ${coldNote} Kendine dikkat et, gişede üşütme sakın.`,
+          isIntel: false
+        };
+      } else {
+        call = {
+          caller: 'BAŞMEMURLUK (KAPIKULE)',
+          sub: 'Dahili Hat #104',
+          icon: '☎',
+          text: G.event.martialLaw
+            ? 'Sıkıyönetim emri gereği pasaport arasına sıkıştırılan gizli örgüt notlarına karşı uyanık ol! Şüpheli kuryeleri derhal tutuklayıp Ankara\'ya bildir.'
+            : (G.bribesTaken >= 2
+              ? 'Gişeden bazı söylentiler kulağımıza geliyor memur... Müfettişler rüşvet konusunu yakından izliyor, ayağını denk al.'
+              : 'İyi çalışmalar memur. Bugün sıra yoğun, evrakları dikkatli kontrol et. Kolay gelsin!'),
+          isIntel: false
+        };
+      }
+      G.phone.ringing = true;
+      G.phone.pendingCall = call;
+      $('btn-phone').classList.add('prop-ringing');
+      $('phone-label').textContent = 'TELEFON ÇALIYOR!';
+      SFX.phoneRing();
+      addLog('☎ Masa telefonu çalıyor! Açmak için sol alttaki siyah telefona tıkla.', 'alert');
+      drawPhoneProp();
+    }
+
+    function usePhoneProp() {
+      SFX.init();
+      if (G.phone.ringing && G.phone.pendingCall) {
+        const call = G.phone.pendingCall;
+        G.phone.ringing = false;
+        G.phone.pendingCall = null;
+        $('btn-phone').classList.remove('prop-ringing');
+        $('phone-label').textContent = 'MASA TELEFONU';
+        SFX.phonePickup();
+        $('phone-caller-icon').textContent = call.icon;
+        $('phone-caller-name').textContent = call.caller;
+        $('phone-caller-sub').textContent = call.sub;
+        $('phone-call-text').textContent = call.text;
+        $('modal-phone').classList.remove('hidden');
+        addLog(`☎ ${call.caller}: "${call.text}"`, call.isIntel ? 'alert' : 'cozy');
+        drawPhoneProp();
+      } else {
+        SFX.phonePickup();
+        addLog('Ahizeyi kaldırdın... Hat sessiz, sadece hafif cızırtı ve çevir sesi var.', 'cozy');
+      }
+    }
+
+    function useCalendarProp() {
+      SFX.init();
+      SFX.paper();
+      triggerPropAnim('btn-calendar', 'prop-flipping');
+      const proverb = DAILY_PROVERBS[(G.day - 1) % DAILY_PROVERBS.length];
+      addLog(`📅 ${formatDate(G.date)} (Gün ${G.day}/100) — ${proverb}`, 'cozy');
+    }
+
+    /* =========================================================================
+       LUGGAGE & CONTRABAND INSPECTION SYSTEM
+       ========================================================================= */
+    const LEGAL_ITEMS = [
+      { id: 'sweater', name: 'Yün Kazak', desc: 'Kışlık temiz giysi', illegal: false, color: '#4d6b7a' },
+      { id: 'cologne', name: 'Limon Kolonyası', desc: '80 derece cam şişe', illegal: false, color: '#8ab865' },
+      { id: 'lokum', name: 'Lokum Kutusu', desc: 'Fıstıklı Türk lokumu', illegal: false, color: '#c45b68' },
+      { id: 'choco', name: 'Alman Çikolatası', desc: 'Hediye paket çikolata', illegal: false, color: '#7a4b94' },
+      { id: 'tea_pack', name: 'Rize Çayı Paketi', desc: 'Yarım kilo siyah çay', illegal: false, color: '#a83c32' },
+      { id: 'album', name: 'Fotoğraf Albümü', desc: 'Eski aile fotoğrafları', illegal: false, color: '#8f6b47' }
+    ];
+    const CONTRABAND_ITEMS = [
+      { id: 'gun', name: 'Ruhsatsız Tabanca', desc: 'KAÇAK SİLAH — Çift tabanlı gizli bölmede!', illegal: true, color: '#a62626' },
+      { id: 'fake_dm', name: 'Sahte Alman Markı', desc: 'KAÇAK DÖVİZ — 10.000 DM sahte banknot!', illegal: true, color: '#b58b28' },
+      { id: 'banned_book', name: 'Yasaklı Yayın', desc: 'YASAKLI KİTAP — Sıkıyönetim listesinde!', illegal: true, color: '#8f2424' },
+      { id: 'tape', name: 'Kaçak Teyp Kasetleri', desc: 'GÜMRÜKSÜZ KAÇAKÇILIK — 40 adet bandrolsüz kaset!', illegal: true, color: '#733482' }
+    ];
+
+    function buildTravelerLuggage(forceIllegal = false) {
+      const items = [];
+      const legalPool = [...LEGAL_ITEMS].sort(() => Math.random() - 0.5);
+      const count = 4;
+      const hasIllegal = forceIllegal || Math.random() < 0.24;
+      for (let i = 0; i < (hasIllegal ? count - 1 : count); i++) {
+        items.push({ ...legalPool[i], inspected: false });
+      }
+      if (hasIllegal) {
+        items.push({ ...pick(CONTRABAND_ITEMS), inspected: false });
+        items.sort(() => Math.random() - 0.5);
+      }
+      return { items, hasIllegal };
+    }
+
+    function drawLuggageItemCanvas(canvas, item) {
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#181512'; ctx.fillRect(2, 2, 28, 28);
+      ctx.fillStyle = item.color;
+      if (item.id === 'gun') {
+        ctx.fillStyle = '#5c6269'; ctx.fillRect(6, 10, 18, 5);
+        ctx.fillStyle = '#383d42'; ctx.fillRect(17, 15, 6, 10);
+        ctx.fillStyle = '#d94141'; ctx.fillRect(5, 9, 3, 2);
+      } else if (item.id === 'fake_dm') {
+        ctx.fillStyle = '#4e7d47'; ctx.fillRect(6, 10, 20, 12);
+        ctx.fillStyle = '#d9c472'; ctx.fillRect(11, 13, 10, 6);
+      } else if (item.id === 'banned_book') {
+        ctx.fillStyle = '#9e2626'; ctx.fillRect(8, 6, 16, 20);
+        ctx.fillStyle = '#f2d98d'; ctx.fillRect(12, 10, 8, 3);
+      } else if (item.id === 'tape') {
+        ctx.fillStyle = '#2e2a30'; ctx.fillRect(6, 10, 20, 13);
+        ctx.fillStyle = '#e0d6c3'; ctx.fillRect(8, 12, 16, 4);
+        ctx.fillStyle = '#141210'; ctx.fillRect(11, 17, 3, 3); ctx.fillRect(18, 17, 3, 3);
+      } else if (item.id === 'cologne') {
+        ctx.fillStyle = '#b5d68b'; ctx.fillRect(11, 10, 10, 16);
+        ctx.fillStyle = '#e6dec8'; ctx.fillRect(14, 6, 4, 4);
+      } else {
+        ctx.fillRect(7, 8, 18, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(9, 10, 14, 4);
+      }
+    }
+
+    function openLuggageModal() {
+      if (!G.current) return;
+      SFX.init();
+      SFX.luggageZip();
+      G.luggageChecked = true;
+      const t = G.current;
+      $('luggage-owner-sub').textContent = `${t.passport.name} — Valiz içindeki eşyalara tıklayıp kontrol et`;
+      const grid = $('luggage-grid');
+      grid.innerHTML = '';
+      $('luggage-result-bar').textContent = 'Şüpheli gördüğün eşyaların üstüne tıklayarak kontrol et.';
+      $('btn-seize-contraband').style.display = 'none';
+      $('btn-ignore-contraband').style.display = 'none';
+      $('btn-close-luggage').style.display = 'block';
+
+      t.luggage.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'luggage-item' + (item.inspected ? (item.illegal ? ' inspected-illegal' : ' inspected-clean') : '');
+        card.innerHTML = `<canvas width="32" height="32" style="width:48px;height:48px;"></canvas><div class="luggage-item-name">${item.name}</div><div class="luggage-item-tag">${item.inspected ? (item.illegal ? '⚠ YASAKLI!' : '✓ TEMİZ') : 'İncele'}</div>`;
+        drawLuggageItemCanvas(card.querySelector('canvas'), item);
+        card.addEventListener('click', () => {
+          item.inspected = true;
+          if (item.illegal) {
+            SFX.alarm();
+            G.contrabandFound = true;
+            card.className = 'luggage-item inspected-illegal';
+            card.querySelector('.luggage-item-tag').textContent = '⚠ YASAKLI!';
+            $('luggage-result-bar').innerHTML = `<strong style="color:#ff8080;">KAÇAKÇILIK TESPİTİ:</strong> ${item.name} — ${item.desc}`;
+            if (!G.contrabandSeizedForCurrent) {
+              $('btn-seize-contraband').style.display = 'block';
+              $('btn-ignore-contraband').style.display = 'block';
+              $('btn-close-luggage').style.display = 'none';
+            }
+          } else {
+            SFX.paper();
+            card.className = 'luggage-item inspected-clean';
+            card.querySelector('.luggage-item-tag').textContent = '✓ TEMİZ';
+            $('luggage-result-bar').textContent = `${item.name}: ${item.desc} — Herhangi bir sakınca yok.`;
+          }
+        });
+        grid.appendChild(card);
+      });
+      $('modal-luggage').classList.remove('hidden');
     }
 
     /* =========================================================================
@@ -2299,6 +2846,7 @@
       G.anim.propPhase += 0.08;
       if (G.teaSips > 0) drawTeaProp();
       if (G.cigLit) drawSmokeProp();
+      if (G.phone.ringing) drawPhoneProp();
 
       if (G.current) {
         G.anim.blinkTimer++;
@@ -2333,9 +2881,91 @@
         reason: 'Sahte / elle çizilmiş pasaport (Kırtasiye yapımı!)', discrepancyType: 'fake_passport',
         appearance: app, passportPhoto: app, voice: createVoiceProfile('M', 'cemil'), countryCode: 'FAKE',
         passport: { countryName: 'KAPIKULESTAN', cls: 'country-fake', name: 'Cemil Kosta', gender: 'E', dob: '01.01.1950', city: 'Kırtasiye', expiry: '99.99.1999', number: 'CEMİL-001' },
-        permit: null,
+        permit: null, luggage: buildTravelerLuggage(false).items, hasContraband: false,
         speech: 'Selamünaleyküm memur bey! Pasaportumu evde unutmuşum, köşedeki kırtasiyeden yenisini bastırdım. Vallahi geçerli!',
         interrogateReply: 'Hadi ama memur bey, üstünde adım yazıyor işte! Bir güzellik yap geçeyim, dönüşte lokum getiririm!'
+      };
+    }
+
+    function createGurbetciHikmet(day) {
+      G.recurringVisits.hikmet++;
+      const visit = G.recurringVisits.hikmet;
+      const app = createAppearance('M');
+      app.hairStyle = 'short'; app.facialHair = 'mustache'; app.glasses = true;
+      const valid = visit >= 3;
+      const lug = buildTravelerLuggage(false);
+      return {
+        isSpecial: 'hikmet', isValid: valid, isWanted: false, bribeOffer: 0,
+        reason: valid ? '' : 'Pasaportun süresi dolmuş (10.08.1986).',
+        discrepancyType: valid ? null : 'expired',
+        appearance: app, passportPhoto: app, voice: createVoiceProfile('M', 'cemil'), countryCode: 'TR',
+        passport: {
+          countryName: 'TÜRKİYE', cls: 'country-tr', name: 'Hikmet Yıldız', gender: 'E',
+          dob: '12.04.1948', city: 'Edirne', expiry: valid ? '15.05.1991' : '10.08.1986', number: 'TR-418K86'
+        },
+        permit: null,
+        luggage: lug.items, hasContraband: false,
+        speech: visit === 1
+          ? 'Selamünaleyküm memur kardeşim! Münih\'ten minibüsle geldim, bagajda çocuklar için Alman çikolatası var. Pasaportum biraz eski ama idare et be!'
+          : (valid
+            ? 'Bak memur kardeşim, sonunda konsolosluktan pasaportu yeniledim! Bu sefer evrakım tertemiz, sana da fındıklı çikolata getirdim!'
+            : 'Yine ben Hikmet Abi! Valla bu sefer yenileyecektim ama otobanda kar bastırdı, bir güzellik yap geçeyim!'),
+        interrogateReply: valid ? 'Her şey tamam memur bey, gözünü seveyim!' : 'Haklısın kardeşim, tarih geçmiş... Bir dahaki sefere yenileyip geleceğim!'
+      };
+    }
+
+    function createTirciRemzi(day) {
+      G.recurringVisits.remzi++;
+      const visit = G.recurringVisits.remzi;
+      const app = createAppearance('M');
+      app.hairStyle = 'hat'; app.facialHair = 'mustache'; app.glasses = false;
+      const lug = buildTravelerLuggage(visit === 2);
+      const valid = !lug.hasIllegal;
+      return {
+        isSpecial: 'remzi', isValid: valid, isWanted: false, bribeOffer: 0,
+        reason: valid ? '' : 'Bagajda kaçak mal taşınıyor!',
+        discrepancyType: valid ? null : 'contraband',
+        appearance: app, passportPhoto: app, voice: createVoiceProfile('M'), countryCode: 'TR',
+        passport: {
+          countryName: 'TÜRKİYE', cls: 'country-tr', name: 'Kaptan Remzi', gender: 'E',
+          dob: '03.09.1944', city: 'İstanbul', expiry: '20.11.1990', number: 'TR-902T84'
+        },
+        permit: null,
+        luggage: lug.items, hasContraband: lug.hasIllegal,
+        speech: visit === 1
+          ? 'Kolay gelsin aslanım, Kaptan Remzi ben! Sofya yolundan geliyorum, dışarısı fena. Sana termostan taze demli çay getirdim!'
+          : (lug.hasIllegal
+            ? 'Selam memur bey, yine yollardayız. Termostan sıcak çayını tazeledim... Yalnız kabindeki kolilere pek bakmasan olur mu?'
+            : 'Merhaba dostum! Bulgaristan gümrüğü saatlerce bekletti ama bizim kapıya gelince yüzüm güldü. Çayını tazeledim, afiyet olsun!'),
+        interrogateReply: lug.hasIllegal ? 'Ekmek parası be memur bey, birkaç kaset koydum kenara...' : 'Benim evraklarım hep tamdır kardeşim, 20 yıllık şoförüm!'
+      };
+    }
+
+    function createSecretCourier(day) {
+      G.recurringVisits.courier++;
+      const app = createAppearance(pick(['M', 'F']));
+      const validSeal = getValidSealForDay(day);
+      const c = COUNTRIES['DE'];
+      const pNo = makePassportNo(c.code);
+      const name = generateUniqueName('M', 'DE');
+      const lug = buildTravelerLuggage(false);
+      return {
+        isSpecial: 'courier', isValid: false, isWanted: false, bribeOffer: 0,
+        hasSecretNote: true,
+        secretNoteText: day >= 7
+          ? 'GİZLİ ÖRGÜT NOTU: Sıkıyönetim altında bu kuryenin geçmesi şart! Onu ONAYLAYIP geçirirsen örgüt sana +1.500 TL destek sağlar ve günü geldiğinde ailenle Avrupa\'ya kaçışını hazırlar.'
+          : 'GİZLİ ÖRGÜT NOTU: Kapıkule\'deki dostumuza... Yaklaşan fırtınada yanımızda olursan seni unutmayız. Bu yolcuyu sessizce geçir.',
+        reason: 'Giriş İzninde geçersiz/sahte mühür ve gizli örgüt bağlantısı!',
+        discrepancyType: 'fake_seal',
+        appearance: app, passportPhoto: app, voice: createVoiceProfile('M'), countryCode: 'DE',
+        passport: {
+          countryName: c.name, cls: c.cls, name, gender: 'E',
+          dob: '19.06.1955', city: 'Berlin', expiry: '14.08.1990', number: pNo
+        },
+        permit: { name, number: pNo, purpose: 'Transit', duration: '15 Gün', expiry: '30.12.1987', seal: 'SAHTE #00', sealValid: false },
+        luggage: lug.items, hasContraband: false,
+        speech: '(Fısıldayarak) İyi günler memur bey... Pasaportun arasında sizin için çok önemli bir not var. Lütfen kimse görmeden okuyun.',
+        interrogateReply: 'Sessiz olun... Notu okuyun ve tarafınızı seçin.'
       };
     }
 
@@ -2362,6 +2992,7 @@
             number: pNo
           },
           permit: w.nat !== 'TR' ? { name: w.name, number: pNo, purpose: purpose.key, duration: dur, expiry: '28.12.1987', seal: validSeal, sealValid: true } : null,
+          luggage: buildTravelerLuggage(true).items, hasContraband: true,
           speech: `İyi günler. ${pick(purpose.speech)} ${dur} kalacağım.`,
           interrogateReply: 'Bir yanlışlık olmalı memur bey, ben sıradan bir vatandaşım! Çabuk olun!'
         };
@@ -2459,7 +3090,8 @@
         speech += ` (Alçak sesle: Memur bey, masaya bir zarf bıraktım... ${formatTL(bribeOffer)} nakit, çocuklara harçlık olsun.)`;
       }
 
-      return { isValid, isWanted: false, bribeOffer, reason, discrepancyType, appearance: app, passportPhoto, voice, countryCode: nat, passport, permit, speech, interrogateReply };
+      const lugObj = buildTravelerLuggage(false);
+      return { isValid, isWanted: false, bribeOffer, reason, discrepancyType, appearance: app, passportPhoto, voice, countryCode: nat, passport, permit, luggage: lugObj.items, hasContraband: lugObj.hasIllegal, speech, interrogateReply };
     }
 
     function buildDayQueue(day) {
@@ -2467,6 +3099,9 @@
       const q = [];
       for (let i = 0; i < count; i++) q.push(generateTraveler(day, false));
       if (day === 1 || day === 15 || day === 49) q.splice(2, 0, createCemilKosta());
+      if (day === 2 || day === 5 || day % 6 === 2) q.splice(1, 0, createGurbetciHikmet(day));
+      if (day === 3 || day === 6 || day % 7 === 3) q.splice(Math.min(3, q.length), 0, createTirciRemzi(day));
+      if (day === 4 || day === 7 || day === 12 || (day >= 8 && day % 8 === 0)) q.splice(Math.min(2, q.length), 0, createSecretCourier(day));
       if (day >= 4 && G.wantedList.length > 0) q.splice(randInt(1, q.length - 1), 0, generateTraveler(day, true));
       return q;
     }
@@ -2568,7 +3203,7 @@
     }
 
     function renderTravelerDocs() {
-      ['doc-passport', 'doc-permit', 'doc-bribe'].forEach((id) => { const n = $(id); if (n) n.remove(); });
+      ['doc-passport', 'doc-permit', 'doc-bribe', 'doc-secret-note'].forEach((id) => { const n = $(id); if (n) n.remove(); });
       const t = G.current;
       if (!t) { $('tab-permit').style.display = 'none'; return; }
 
@@ -2637,6 +3272,41 @@
         $('env-reject').addEventListener('click', (e) => {
           e.stopPropagation(); bEl.remove(); $('btn-bribe').style.display = 'none';
           speakLine('Bana rüşvet teklif etmeyin! Evraklarınızı kurala göre inceleyeceğim.', OFFICER_VOICE, 'officer', false);
+        });
+      }
+
+      if (t.hasSecretNote) {
+        const sEl = document.createElement('div');
+        sEl.id = 'doc-secret-note'; sEl.className = 'doc-card secret-note-doc';
+        sEl.style.left = Math.max(18, passX - 50) + 'px'; sEl.style.top = '145px'; bringToFront(sEl);
+        sEl.innerHTML = `
+          <div class="doc-header"><span>GİZLİ ÖRGÜT NOTU</span><span>★</span></div>
+          <div class="secret-note-body">
+            <div>${t.secretNoteText}</div>
+            <div class="secret-note-actions">
+              <button id="note-help-org" style="background:#2e6b43; color:#fff;">ÖRGÜTE YARDIM ET</button>
+              <button id="note-report-state" style="background:#8f2d2d; color:#fff;">ANKARA'YA BİLDİR</button>
+            </div>
+          </div>
+        `;
+        $('desk-surface').appendChild(sEl); makeDraggable(sEl);
+        $('note-help-org').addEventListener('click', (e) => {
+          e.stopPropagation();
+          G.secretNoteDecision = 'org';
+          G.orgLoyalty++;
+          G.bonusToday += 1500;
+          SFX.coin();
+          sEl.remove();
+          addLog('Gizli notu cebe attın (+1.500 TL örgüt desteği). Kuryeyi ONAYLA ve geçir!', 'bribe');
+        });
+        $('note-report-state').addEventListener('click', (e) => {
+          e.stopPropagation();
+          G.secretNoteDecision = 'state';
+          G.stateLoyalty++;
+          G.bonusToday += 1000;
+          SFX.alarm();
+          sEl.remove();
+          addLog('Notu Ankara\'ya ihbar ettin (+1.000 TL devlet primi). Şimdi kuryeyi TUTUKLA!', 'alert');
         });
       }
     }
@@ -2740,7 +3410,7 @@
 
       $('booth-shutter').classList.add('closed');
       $('speaker-btn').disabled = false;
-      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = true;
+      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = true; $('btn-search-luggage').disabled = true;
       $('btn-bribe').style.display = 'none'; $('btn-end-shift').style.display = 'none';
       $('stamp-approve').disabled = true; $('stamp-deny').disabled = true;
       $('stamp-bar').classList.remove('open'); $('citation-tray').innerHTML = '';
@@ -2748,6 +3418,12 @@
       renderTravelerDocs(); renderRulebook(); renderNewspaperDoc();
       updateRadioDisplay(); updateCanteenUI(); updateFogUI(); updateHUD();
       openNewspaperModal();
+
+      G.phone.ringing = false; G.phone.pendingCall = null; G.phone.callsToday = 0; G.phone.tipActive = false;
+      $('btn-phone').classList.remove('prop-ringing');
+      $('phone-label').textContent = 'MASA TELEFONU';
+      drawCalendarProp();
+      drawPhoneProp();
 
       if (G.clockInterval) clearInterval(G.clockInterval);
       G.clockInterval = setInterval(() => {
@@ -2763,6 +3439,14 @@
         if (!G.attack.triggeredToday && !G.attack.active && G.processedToday >= 1 && G.event.attackChance > 0) {
           if (Math.random() < G.event.attackChance * 0.06) {
             triggerBorderAttack();
+          }
+        }
+
+        // Trigger an atmospheric desk phone call mid-shift (around 09:30 or 13:30)
+        if (G.shiftActive && !G.phone.ringing && G.phone.callsToday < 2) {
+          if ((G.timeMinutes >= 9 * 60 + 20 && G.phone.callsToday === 0 && Math.random() < 0.14) ||
+              (G.timeMinutes >= 13 * 60 + 30 && G.phone.callsToday === 1 && Math.random() < 0.08)) {
+            triggerIncomingPhoneCall();
           }
         }
 
@@ -2785,10 +3469,19 @@
       G.current = G.queue.shift();
       G.passportStamped = null; G.stampingBusy = false; G.detained = false;
       G.bribeAcceptedForCurrent = false; G.foundDiscrepancy = false; G.interrogated = false;
+      G.luggageChecked = false; G.contrabandFound = false; G.contrabandSeizedForCurrent = false; G.secretNoteDecision = null;
 
       $('speaker-btn').disabled = true;
       $('booth-shutter').classList.remove('closed');
       $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = false;
+      $('btn-search-luggage').disabled = false;
+
+      if (G.current.isSpecial === 'remzi') {
+        G.teaSips = 3;
+        SFX.pourTea();
+        updateCanteenUI();
+        addLog('Kaptan Remzi termosundan sıcak demli çayını tazeledi!', 'cozy');
+      }
       $('btn-bribe').style.display = G.current.bribeOffer > 0 ? 'block' : 'none';
       $('btn-bribe').disabled = false;
       $('stamp-approve').disabled = false; $('stamp-deny').disabled = false;
@@ -2841,8 +3534,14 @@
       let isCorrect = false, violationMsg = '';
 
       if (t.isWanted && playerApproved) { isCorrect = false; violationMsg = `Aranan suçlu ülkeye alındı! (${t.passport.name})`; }
-      else if (playerApproved && t.isValid) isCorrect = true;
-      else if (!playerApproved && !t.isValid) isCorrect = true;
+      else if (t.hasSecretNote && G.secretNoteDecision === 'org' && playerApproved) {
+        isCorrect = true;
+        addLog('Örgüt kuryesi sorunsuz geçti. Müfettiş kayıtlarda bir şey fark etmedi.', 'bribe');
+      } else if (playerApproved && t.hasContraband && !G.contrabandSeizedForCurrent) {
+        if (Math.random() < 0.65) { isCorrect = false; violationMsg = 'Valizinde kaçak mal taşıyan yolcuya onay verildi!'; }
+        else { isCorrect = true; addLog('Yolcu geçti ama gümrükte şüpheli bir bagaj gözden kaçmış olabilir...', 'system'); }
+      } else if (playerApproved && t.isValid) isCorrect = true;
+      else if (!playerApproved && (!t.isValid || t.hasContraband)) isCorrect = true;
       else if (playerApproved && !t.isValid) {
         if (G.bribeAcceptedForCurrent && Math.random() < 0.55) { isCorrect = true; addLog('Müfettiş bu geçişi fark etmedi... Zarf cebinde kaldı.', 'system'); }
         else { isCorrect = false; violationMsg = G.bribeAcceptedForCurrent ? `Rüşvetli kaçak geçiş yakalandı! (${t.reason})` : t.reason; }
@@ -2860,8 +3559,8 @@
       const t = G.current;
       SFX.alarm(); addLog('GÜVENLİK! Bu şahsı derhal gözaltına alın!', 'alert');
       G.anim.walkerState = 'leaving_no';
-      if (t.isWanted) { G.bonusToday += 1500; addLog('TEBRİKLER! Aranan kaçakçı yakalandı. (+1.500 TL prim)', 'system'); evaluateOutcome(true, '', true); }
-      else if (!t.isValid) evaluateOutcome(true, '', true);
+      if (t.isWanted) { G.bonusToday += 1500; G.stateLoyalty++; addLog('TEBRİKLER! Aranan kaçakçı yakalandı. (+1.500 TL prim)', 'system'); evaluateOutcome(true, '', true); }
+      else if (G.contrabandSeizedForCurrent || t.hasContraband || !t.isValid) evaluateOutcome(true, '', true);
       else evaluateOutcome(false, 'Suçsuz ve belgeleri tam bir yolcu haksız yere tutuklandı!', true);
     }
 
@@ -2878,7 +3577,7 @@
 
       G.current = null; G.passportStamped = null; toggleInspectMode(false);
       $('booth-shutter').classList.add('closed');
-      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = true;
+      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = true; $('btn-search-luggage').disabled = true;
       $('btn-bribe').style.display = 'none'; $('stamp-approve').disabled = true; $('stamp-deny').disabled = true;
       renderTravelerDocs(); updateHUD();
 
@@ -2936,8 +3635,12 @@
       else $('eod-bonus-row').style.display = 'none';
 
       const anySick = G.family.some((f) => f.sick);
+      const schoolDue = (G.day % 4 === 0);
       $('exp-med-row').style.display = anySick ? 'flex' : 'none';
-      $('exp-food').checked = true; $('exp-heat').checked = true; $('exp-med').checked = anySick;
+      $('exp-school-row').style.display = schoolDue ? 'flex' : 'none';
+      $('exp-food').checked = true; $('exp-heat').checked = true; $('exp-med').checked = anySick; $('exp-school').checked = false;
+      $('btn-escape-ending').style.display = (G.orgLoyalty >= 3 && G.money >= 3000) ? 'block' : 'none';
+      $('eod-loyalty-note').textContent = `Ankara Güven: ${G.stateLoyalty} | Gizli Örgüt: ${G.orgLoyalty} | Yakalanan Kaçak Mal: ${G.contrabandSeized}`;
       $('btn-next-day').textContent = G.day >= 100 ? '100. GÜN KARARINI GÖR' : 'ERTESİ GÜNE GEÇ';
 
       $('eod-status-note').textContent = G.day === 6
@@ -2954,6 +3657,7 @@
       if ($('exp-food').checked) expenses += ev.foodCost;
       if ($('exp-heat').checked) expenses += ev.heatCost;
       if (anySick && $('exp-med').checked) expenses += 1000;
+      if ($('exp-school-row').style.display !== 'none' && $('exp-school').checked) expenses += 750;
       const net = G.money + salary + G.bonusToday - G.finesToday - expenses;
       $('eod-net').textContent = formatTL(net);
       $('eod-net').style.color = net < 0 ? '#e05a5a' : 'var(--amber)';
@@ -2989,12 +3693,19 @@
         return triggerEnding(false, 'GÖREVDEN ALINDIN', 'Ailen soğuk ve açlığa dayanamadı.');
 
       if (G.day >= 100) {
-        const endingTitle = G.bribesTaken >= 5
-          ? '100. GÜN FİNALİ: ZENGİN RÜŞVETÇİ'
-          : (G.attacksStopped >= 2 ? '100. GÜN FİNALİ: KAPIKULE KAHRAMANI' : '100. GÜN FİNALİ: ONURLU BAŞMEMUR');
-        const endingDesc = G.bribesTaken >= 5
-          ? '100 günü büyük servetle tamamladın ama müfettiş dosyası hâlâ masada...'
-          : 'Darbe, kar tipisi ve saldırılar arasında 100 gün boyunca Kapıkule\'yi ayakta tuttun. Başmemurluğa terfi ettin!';
+        let endingTitle = '100. GÜN FİNALİ: HUZURLU EMEKLİLİK';
+        let endingDesc = '100 günlük zorlu görevi alnının akıyla tamamladın. Ayşe, Can ve annenle Edirne\'de bahçeli küçük bir eve geçip sıcak çay eşliğinde huzurlu bir hayata başladın.';
+        if (G.orgLoyalty >= 3) {
+          endingTitle = '100. GÜN FİNALİ: SINIRDAN KAÇIŞ (AVRUPA)';
+          endingDesc = 'Sıkıyönetim günlerinde yardım ettiğin gizli örgüt sözünü tuttu! Ailenle birlikte yeni pasaportlarla gece yarısı Kapıkule\'den geçip Avrupa\'da özgür bir hayat kurdun.';
+        } else if (G.bribesTaken >= 5 || G.citations >= 12) {
+          endingTitle = '100. GÜN FİNALİ: DOĞU HUDUDUNA SÜRGÜN';
+          endingDesc = 'Ankara müfettişleri rüşvet ve ihtar dosyalarını önüne koydu. Kapıkule\'deki görevinden alınıp uzak bir hudut karakoluna sürgün edildin...';
+          return triggerEnding(false, endingTitle, endingDesc);
+        } else if (G.stateLoyalty >= 2 || G.attacksStopped >= 2 || G.contrabandSeized >= 3) {
+          endingTitle = '100. GÜN FİNALİ: ANKARA\'YA TERFİ (BAŞMÜFETTİŞ)';
+          endingDesc = 'Darbe, kaçakçılar ve sınır saldırılarına karşı gösterdiğin üstün başarıyla T.C. İçişleri Bakanlığı tarafından Başmüfettişliğe terfi ettirildin!';
+        }
         return triggerEnding(true, endingTitle, endingDesc);
       }
 
@@ -3009,7 +3720,8 @@
         <div>Tamamlanan Gün: <strong>${G.day} / 100</strong></div>
         <div>Toplam Doğru İşlem: <strong>${G.totalCorrect}</strong></div>
         <div>Durdurulan Saldırı: <strong>${G.attacksStopped}</strong> | Patlayan Bomba: <strong>${G.attacksHit}</strong></div>
-        <div>Alınan Rüşvet Sayısı: <strong>${G.bribesTaken}</strong></div>
+        <div>Yakalanan Kaçak Mal: <strong>${G.contrabandSeized}</strong> | Alınan Rüşvet: <strong>${G.bribesTaken}</strong></div>
+        <div>Ankara Güven: <strong>${G.stateLoyalty}</strong> | Gizli Örgüt: <strong>${G.orgLoyalty}</strong></div>
         <div>Son Bakiye: <strong>${formatTL(G.money)}</strong></div>
       `;
       $('modal-gameover').classList.remove('hidden');
@@ -3086,11 +3798,38 @@
       }
 
       makeInteractiveDeskProp($('btn-tea'), drinkTea);
+      $('btn-tea').addEventListener('pointerup', () => { leaveTeaRing(); });
       makeInteractiveDeskProp($('btn-pogaca'), eatPogaca);
       makeInteractiveDeskProp($('btn-smoke'), useSmokeProp);
+      $('btn-smoke').addEventListener('dblclick', (e) => { e.preventDefault(); emptyAshtray(); });
+      $('btn-smoke').addEventListener('contextmenu', (e) => { e.preventDefault(); emptyAshtray(); });
+      makeInteractiveDeskProp($('btn-phone'), usePhoneProp);
+      makeInteractiveDeskProp($('btn-calendar'), useCalendarProp);
       makeInteractiveDeskProp($('btn-family-photo'), () => {
         SFX.chime();
         addLog('Ayşe ve Can\'ın fotoğrafına baktın. "Akşam sobayı yakıp seni bekliyoruz."', 'cozy');
+      });
+
+      $('btn-close-phone').addEventListener('click', () => { $('modal-phone').classList.add('hidden'); SFX.phonePickup(); });
+      $('btn-search-luggage').addEventListener('click', openLuggageModal);
+      $('btn-close-luggage').addEventListener('click', () => { $('modal-luggage').classList.add('hidden'); SFX.paper(); });
+      $('btn-seize-contraband').addEventListener('click', () => {
+        if (!G.current) return;
+        G.contrabandSeizedForCurrent = true;
+        G.contrabandSeized++;
+        G.stateLoyalty++;
+        G.bonusToday += 1000;
+        SFX.chime();
+        $('modal-luggage').classList.add('hidden');
+        addLog('Kaçak mala el konuldu ve tutanak tutuldu (+1.000 TL prim)! Yolcuyu TUTUKLA veya REDDET.', 'alert');
+      });
+      $('btn-ignore-contraband').addEventListener('click', () => {
+        $('modal-luggage').classList.add('hidden');
+        addLog('Kaçak mala göz yumup valizi kapattın... Riskli bir karar.', 'bribe');
+      });
+      $('btn-escape-ending').addEventListener('click', () => {
+        $('modal-eod').classList.add('hidden');
+        triggerEnding(true, 'GİZLİ FİNAL: SINIRDAN KAÇIŞ (AVRUPA)', 'Örgütün hazırladığı yeni pasaportlarla gece yarısı Ayşe, Can ve annenle Kapıkule\'den geçip Avrupa\'ya ulaştın!');
       });
       $('btn-wipe-glass').addEventListener('click', () => {
         G.fogLevel = 0; SFX.wipeGlass(); updateFogUI();
@@ -3114,12 +3853,14 @@
       $('tab-newspaper').addEventListener('click', () => { const el = $('doc-newspaper'); if (el) { bringToFront(el); SFX.paper(); } });
       $('tab-rules').addEventListener('click', () => { const el = $('doc-rulebook'); if (el) { bringToFront(el); SFX.paper(); } });
 
-      ['exp-food', 'exp-heat', 'exp-med'].forEach((id) => $(id).addEventListener('change', updateBudgetCalc));
+      ['exp-food', 'exp-heat', 'exp-med', 'exp-school'].forEach((id) => $(id).addEventListener('change', updateBudgetCalc));
       $('btn-next-day').addEventListener('click', commitEndOfDay);
 
       $('btn-restart').addEventListener('click', () => {
         G.money = 2500; G.totalCorrect = 0; G.totalDays = 0; G.bribesTaken = 0;
         G.attacksStopped = 0; G.attacksHit = 0; G.usedNames.clear();
+        G.orgLoyalty = 0; G.stateLoyalty = 0; G.contrabandSeized = 0; G.buttsCount = 0; G.ashCount = 0;
+        G.recurringVisits = { hikmet: 0, remzi: 0, courier: 0 };
         G.family = [
           { name: 'Ayşe (Eş)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
           { name: 'Can (Oğul)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
