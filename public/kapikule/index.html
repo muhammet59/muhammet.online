@@ -741,6 +741,43 @@
     .permit-doc .doc-header { background: #2f4f3e; color: #eaf5ed; }
     .seal-box { margin-top: 8px; padding: 5px; border: 2px solid #486353; display: flex; align-items: center; justify-content: space-between; background: #cedbd0; font-size: 10px; }
 
+    .manifest-doc { width: 276px; background: #e6dfd0; }
+    .manifest-doc .doc-header { background: #5c4324; color: #f7ebd2; }
+    .manifest-doc .seal-box { border-color: #6e5230; background: #dcd0ba; }
+
+    .vaccine-doc { width: 266px; background: #e8efe9; }
+    .vaccine-doc .doc-header { background: #245963; color: #e6f7fa; }
+
+    .diplomatic-doc { width: 278px; background: #e3e5ef; border-color: #b8933d; }
+    .diplomatic-doc .doc-header { background: #1e2c52; color: #f2cf72; border-bottom-color: #b8933d; }
+    .diplomatic-doc .seal-box { border-color: #2f4378; background: #d4d9eb; }
+
+    .save-resume-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: #1d241b;
+      border: 2px solid #4f8c5a;
+      color: #dcebd9;
+      font-size: 11.5px;
+    }
+    .save-resume-box.visible { display: block; }
+    .save-resume-title { font-weight: 700; color: #9bd694; margin-bottom: 4px; font-size: 12px; }
+    .save-resume-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .save-resume-actions button {
+      flex: 1;
+      border: 2px solid #14120f;
+      padding: 8px 6px;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-continue-btn { background: #2d7a46; color: #f2fff5; box-shadow: inset 0 2px 0 #52ad6e; }
+    .save-continue-btn:hover { background: #368f53; }
+    .save-clear-btn { flex: 0 0 112px !important; background: #5c2626; color: #ffd6d6; }
+    .save-clear-btn:hover { background: #753131; }
+
     .rulebook-doc { width: 288px; background: #e6d7b8; }
     .rulebook-doc .doc-header { background: #523b26; color: #f5e6c8; }
     .rule-tabs { display: flex; background: #cbb894; border-bottom: 2px solid #6b543b; }
@@ -890,6 +927,7 @@
       <div class="hud-group">
         <div class="hud-badge">KASA: <strong id="hud-money">2.500 TL</strong></div>
         <div class="hud-badge">İHTAR: <strong id="hud-citations">0</strong></div>
+        <div class="hud-badge" id="hud-save-badge" style="display:none; border-color:#4f8c5a; color:#9bd694;">KAYDEDİLDİ</div>
         <button id="btn-news-modal" class="hud-btn">GAZETE</button>
         <button id="btn-sound" class="hud-btn" title="Sesi Aç/Kapat">SES: AÇIK</button>
         <button id="btn-help" class="hud-btn">YARDIM</button>
@@ -956,6 +994,9 @@
           <div class="desk-tabs">
             <button class="doc-tab" id="tab-passport">PASAPORT</button>
             <button class="doc-tab" id="tab-permit" style="display:none;">GİRİŞ İZNİ</button>
+            <button class="doc-tab" id="tab-manifest" style="display:none;">TIR MANİFESTOSU</button>
+            <button class="doc-tab" id="tab-vaccine" style="display:none;">AŞI KARTI</button>
+            <button class="doc-tab" id="tab-diplomatic" style="display:none;">DİPLOMATİK</button>
             <button class="doc-tab" id="tab-newspaper">GAZETE</button>
             <button class="doc-tab highlight" id="tab-rules">MEVZUAT DEFTERİ</button>
           </div>
@@ -1022,6 +1063,14 @@
           <li><strong>1987 Mühür Değişimi:</strong> 49. günde yeni yıla (1987) girilir ve geçerli resmi mühür <strong>#87</strong> olur.</li>
         </ul>
       </div>
+      <div id="save-resume-box" class="save-resume-box">
+        <div class="save-resume-title">KAYITLI GÖREV BULUNDU</div>
+        <div id="save-resume-info"></div>
+        <div class="save-resume-actions">
+          <button id="btn-continue-game" class="save-continue-btn">KALDIĞIN YERDEN DEVAM ET</button>
+          <button id="btn-clear-save" class="save-clear-btn">KAYDI SİL</button>
+        </div>
+      </div>
       <div class="day-select-row">
         <span>Başlangıç Günü:</span>
         <select id="start-day-select">
@@ -1029,7 +1078,11 @@
           <option value="4">Gün 4 — İlk Kar Tipisi & Arananlar</option>
           <option value="7">Gün 7 — ASKERİ DARBE & SIKIYÖNETİM</option>
           <option value="12">Gün 12 — Sınırda Bombalı Saldırı Alarmı</option>
+          <option value="15">Gün 15 — TIR Yük Manifestosu Zorunlu</option>
+          <option value="28">Gün 28 — Salgın Alarmı & Aşı Kartı</option>
+          <option value="40">Gün 40 — Diplomatik Dokunulmazlık</option>
           <option value="49">Gün 49 — 1987 Yeni Yıl & #87 Mühür</option>
+          <option value="70">Gün 70 — 1987 Büyük Gümrük Denetimi</option>
           <option value="100">Gün 100 — Büyük Final Günü</option>
         </select>
       </div>
@@ -1065,6 +1118,8 @@
       <div style="font-size:12px; line-height:1.55; color:#ded5c3;">
         <p><strong>Masa Eşyaları (Tamamen Keyif):</strong> Dumanı tüten <strong>çayı</strong> yudumlayabilir, kese kağıdındaki <strong>poğaçadan</strong> ısırabilir, <strong>Marlboro Red & küllükten</strong> sigara yakıp dumanını izleyebilirsin. Hiçbiri oyun zorluğunu veya bütçeni olumsuz etkilemez.</p>
         <p><strong>Bombalı Saldırılar:</strong> Sınır kapısına doğru koşan bir saldırgan belirip siren çaldığında üstteki kırmızı <strong>SALDIRGANI DURDUR!</strong> düğmesine hızla bas; yetişemezsen patlama olur ve mesai acil kilitlenir.</p>
+        <p><strong>Otomatik Kayıt:</strong> Her yeni gün başladığında ilerlemen (gün, kasa, aile durumu, sadakat puanları ve tekrar eden karakter ziyaretleri) tarayıcıya (<code>localStorage</code>) otomatik kaydedilir. Giriş ekranından kaldığın yerden devam edebilirsin.</p>
+        <p><strong>Orta Oyun Belgeleri:</strong> Gün 15+ Transit tırlarda <strong>TIR Yük Manifestosu</strong> (max 24 Ton, yasaklı yük yok, geçerli mühür), Gün 28+ yabancılarda <strong>Aşı Kartı</strong> (Tifo + Kolera, 1986–1987), Gün 40+ <strong>Diplomatik Dokunulmazlık</strong> (geçerli ise Giriş İzni ve Aşı Kartı yerine geçer; Türkiye yetkisi şart).</p>
         <p><strong>Kısayollar:</strong> <kbd>Space</kbd> Sıradaki &nbsp;|&nbsp; <kbd>I</kbd> İnceleme &nbsp;|&nbsp; <kbd>M</kbd> Mühür &nbsp;|&nbsp; <kbd>R</kbd> Radyo &nbsp;|&nbsp; <kbd>C</kbd> Çay</p>
       </div>
       <button id="btn-close-help" class="primary-btn">ANLAŞILDI</button>
@@ -1422,6 +1477,39 @@
         radioPolice: ['TELSİZ [KIRMIZI ALARM]: Gözünüz sınır kamerasında olsun! Saldırgan bariyere ulaşmadan durdurun!']
       };
 
+      if (day === 15) return {
+        id: 'tir_manifest_intro', weather: 'snow', weatherLabel: 'KARLI -4°C ❄', isCoup: true, martialLaw: true, attackChance: 0.25,
+        headline: 'KAPIKULE\'DE TIR KONVOYU: YÜK MANİFESTOSU ZORUNLU!',
+        col1: 'Balkanlardan Ortadoğu\'ya uzanan dev tır konvoyu sınır kapısında birikti. Gümrük Müsteşarlığı, bugünden itibaren Transit geçiş yapan tüm yabancı tır şoförlerinden resmi TIR Yük Manifestosu isteneceğini açıkladı.',
+        col2: '24 Ton ağırlık sınırını aşan, yasaklı/tehlikeli yük taşıyan, sürücü adı uyuşmayan veya geçersiz mühürlü manifestolar derhal reddedilecek.',
+        effect: 'YENİ BELGE (GÜN 15+): Transit yabancı şoförlerde TIR YÜK MANİFESTOSU zorunlu (max 24 Ton, yasaklı yük yok, mühür ' + sealCode + '). BG & IR YASAK.',
+        wage: 1400, foodCost: 1900, heatCost: 1500, rentCost: 2500, bannedCountries: ['BG', 'IR'],
+        radioNews: ['TRT-1 HABER: Kapıkule\'de tır trafiği için yeni Yük Manifestosu uygulaması başladı.'],
+        radioPolice: ['TELSİZ [GÜMRÜK]: Transit yabancı şoförlerin TIR Manifestosu ağırlığını (max 24 Ton) ve yükünü kontrol edin!']
+      };
+
+      if (day === 28) return {
+        id: 'quarantine_vaccine_intro', weather: 'snow', weatherLabel: 'KARLI -5°C ❄', isCoup: false, martialLaw: false, attackChance: 0.18,
+        headline: 'BALKANLAR\'DA SALGIN ALARMI: AŞI KARTI ZORUNLU!',
+        col1: 'Komşu ülkelerde görülen bulaşıcı hastalık vakaları üzerine Sağlık Bakanlığı hudut kapılarında karantina tedbiri başlattı. Tüm yabancı yolculardan Uluslararası Aşı Kartı talep edilecek.',
+        col2: 'T.C. vatandaşları ve geçerli diplomatik belgesi olanlar muaf tutulurken, 1986–1987 tarihli "Tifo + Kolera" aşısı olmayanların girişi engellenecek.',
+        effect: 'YENİ BELGE (GÜN 28+): Yabancı yolcularda AŞI KARTI zorunlu ("Tifo + Kolera", 1986/1987 tarihli, eşleşen pasaport no). TIR Manifestosu sürüyor.',
+        wage: 1400, foodCost: 2000, heatCost: 1500, rentCost: 2500, bannedCountries: [],
+        radioNews: ['TRT-1 SAĞLIK: Sınır kapılarında Tifo ve Kolera aşı kartı zorunluluğu yürürlüğe girdi.'],
+        radioPolice: ['TELSİZ [SAĞLIK]: Eksik, eski tarihli veya sadece grip/tetanos yazılı aşı kartlarını reddedin!']
+      };
+
+      if (day === 40) return {
+        id: 'diplomatic_protocol_intro', weather: 'rain', weatherLabel: 'YAĞMURLU 3°C', isCoup: false, martialLaw: false, attackChance: 0.18,
+        headline: 'AVRUPA DİPLOMATİK HEYETLERİ KAPIKULE\'DE!',
+        col1: 'Ankara\'da başlayacak Balkan ticaret zirvesi öncesinde diplomatik heyetler Kapıkule\'ye ulaşmaya başladı. Geçerli Diplomatik Dokunulmazlık Belgesi sahipleri Giriş İzni ve Aşı Kartından muaftır.',
+        col2: 'Yetkili ülkeler listesinde "Türkiye" yer almayan, eski mühürlü veya isim/numara uyuşmazlığı bulunan sahte diplomatlar istisnasız reddedilecektir.',
+        effect: 'YENİ BELGE (GÜN 40+): DİPLOMATİK DOKUNULMAZLIK devrede! Geçerli ise Giriş İzni & Aşı Kartı yerine geçer. GR & IR YASAK.',
+        wage: 1450, foodCost: 2000, heatCost: 1400, rentCost: 2500, bannedCountries: ['GR', 'IR'],
+        radioNews: ['TRT-1 DIŞ POLİTİKA: Avrupa diplomatik heyetleri bugün Kapıkule üzerinden Ankara\'ya giriş yapıyor.'],
+        radioPolice: ['TELSİZ [PROTOKOL]: Diplomatik belgelerde "Türkiye" yetkisini ve ' + sealCode + ' mührü mutlaka doğrulayın!']
+      };
+
       if (day === 49) return {
         id: 'new_year_1987', weather: 'snow', weatherLabel: 'YILBAŞI KARI -7°C ❄', isCoup: false, martialLaw: false, attackChance: 0.25,
         headline: '1987\'YE KAR ALTINDA GİRDİK: YENİ #87 MÜHÜR ZORUNLU!',
@@ -1431,6 +1519,17 @@
         wage: 1400, foodCost: 2100, heatCost: 1600, rentCost: 2600, bannedCountries: ['IR'],
         radioNews: ['TRT-1: Tüm ulusumuzun 1987 yeni yılı kutlu olsun. Sınır kapılarında #87 mühür dönemi başladı.'],
         radioPolice: ['TELSİZ [KAPIKULE]: Eski 1986 (#86) mühürlü giriş izinlerini artık kesinlikle kabul etmeyin!']
+      };
+
+      if (day === 70) return {
+        id: 'grand_audit_day', weather: 'snow', weatherLabel: 'KARLI -3°C ❄', isCoup: false, martialLaw: false, attackChance: 0.28,
+        headline: '1987 BÜYÜK GÜMRÜK DENETİMİ: TÜM BELGELER DEVREDE!',
+        col1: 'Maliye ve İçişleri ortak müfettiş heyeti Kapıkule\'deki tüm gişelerde kapsamlı belge denetimine başladı. Pasaport, Giriş İzni, TIR Manifestosu, Aşı Kartı ve Diplomatik belgeler tek tek çapraz kontrol edilecek.',
+        col2: 'Eksiksiz işlem yapan memurlara yüksek maaş verilirken, sahte evrak ve rüşvet vakalarına ağır cezalar uygulanacak.',
+        effect: 'BÜYÜK DENETİM (GÜN 70): Tüm belge türleri (TIR, Aşı, Diplomatik) ve #87 mühür aktif! İran (IR) YASAK. Maaş: 1.450 TL.',
+        wage: 1450, foodCost: 2100, heatCost: 1600, rentCost: 2600, bannedCountries: ['IR'],
+        radioNews: ['TRT-1 HABER: Kapıkule\'de 1987 büyük gümrük denetimi başladı. Tüm belgeler eksiksiz kontrol ediliyor.'],
+        radioPolice: ['TELSİZ [MÜFETTİŞ]: Bugün tüm evrak tipleri devrede! Mühür #87, TIR Manifestosu, Aşı Kartı ve Diplomatik belgeleri dikkatle inceleyin.']
       };
 
       if (day === 100) return {
@@ -1488,6 +1587,12 @@
       const hl = headlines[day % headlines.length];
       const attackChance = isMartialEra ? 0.28 : (isTransitionEra ? 0.26 : 0.16);
 
+      const activeDocs = [];
+      if (day >= 15) activeDocs.push('TIR Manifestosu');
+      if (day >= 28) activeDocs.push('Aşı Kartı');
+      if (day >= 40) activeDocs.push('Diplomatik');
+      const docsText = activeDocs.length ? ` Aktif: ${activeDocs.join(', ')}.` : '';
+
       return {
         id: `era_day_${day}`,
         weather, weatherLabel,
@@ -1500,8 +1605,8 @@
           : (isMartialEra
               ? 'Sıkıyönetim komutanlığı sınır kapılarındaki askeri denetimleri sürdürüyor. İzinsiz geçişlere ve rüşvete kesinlikle tolerans gösterilmiyor.'
               : 'Kapıkule\'de kış şartları ve siyasi gelişmeler sınır trafiğini doğrudan etkiliyor. Memurların güncel mevzuata harfiyen uyması istendi.'),
-        col2: `Bugün geçerli resmi mühür "${sealCode}" olarak kontrol edilecek. ${banned.length ? bannedText + 'Pasaportları dikkatle inceleyin.' : 'Aranan şahısları tutuklayanlara +1.500 TL prim verilecek.'}`,
-        effect: `${isMartialEra ? 'SIKIYÖNETİM: ' : 'GÜNLÜK TALİMAT: '}${bannedText}Yabancılarda Giriş İzni (${sealCode}) zorunlu. Maaş: ${isMartialEra ? '1.350' : '1.250'} TL.`,
+        col2: `Bugün geçerli resmi mühür "${sealCode}" olarak kontrol edilecek. ${banned.length ? bannedText + 'Pasaportları dikkatle inceleyin.' : 'Aranan şahısları tutuklayanlara +1.500 TL prim verilecek.'}${docsText}`,
+        effect: `${isMartialEra ? 'SIKIYÖNETİM: ' : 'GÜNLÜK TALİMAT: '}${bannedText}Yabancılarda Giriş İzni (${sealCode}) zorunlu.${docsText} Maaş: ${isMartialEra ? '1.350' : (day >= 49 ? '1.350' : '1.250')} TL.`,
         wage: isMartialEra ? 1350 : (day >= 49 ? 1350 : 1250),
         foodCost: day >= 25 ? 2000 : 1800,
         heatCost: weather === 'snow' ? 1500 : 1200,
@@ -1512,7 +1617,7 @@
           `TRT-1 HAVA: Kapıkule ve çevresinde hava ${weatherLabel}.`
         ],
         radioPolice: [
-          `TELSİZ [KAPIKULE]: Geçerli mühür ${sealCode}. ${bannedText || 'Tüm evrakları dikkatle kontrol edin.'}`,
+          `TELSİZ [KAPIKULE]: Geçerli mühür ${sealCode}.${docsText} ${bannedText || 'Tüm evrakları dikkatle kontrol edin.'}`,
           'TELSİZ [ACİL]: Sınır hattında şüpheli hareketlilik görürseniz saldırı alarmına hazır olun!'
         ]
       };
@@ -2860,6 +2965,145 @@
     /* =========================================================================
        TRAVELER GENERATOR (Unique every run across 100 Days!)
        ========================================================================= */
+    const SAVE_KEY = 'kapikule1986_save_v1';
+    const VALID_CARGOS = ['Tekstil Kumaşı', 'Oto Yedek Parça', 'Sanayi Makinesi', 'Taze Meyve', 'İnşaat Demiri'];
+    const ILLEGAL_CARGOS = ['Kayıtsız Kimyasal', 'Askeri Mühimmat', 'Kaçak Elektronik'];
+    const TIR_ROUTES = ['Kapıkule → İstanbul', 'Kapıkule → Ankara', 'Kapıkule → Habur', 'Kapıkule → İzmir'];
+    const DIPLOMATIC_MISSIONS = ['Ankara Büyükelçiliği', 'İstanbul Başkonsolosluğu', 'Avrupa Konseyi Heyeti', 'Balkan Ticaret Ataşeliği'];
+
+    function makePlate(code) {
+      return `${code}-${randInt(100, 999)}-${String.fromCharCode(65 + randInt(0, 25))}${String.fromCharCode(65 + randInt(0, 25))}`;
+    }
+
+    function createValidVaccine(day, name, pNo) {
+      return {
+        name,
+        number: pNo,
+        vaccine: 'Tifo + Kolera',
+        date: day >= 49 ? '12.01.1987' : '18.10.1986',
+        clinic: 'WHO / Sağlık Müd.'
+      };
+    }
+
+    function createValidManifest(day, name, code) {
+      return {
+        name,
+        plate: makePlate(code),
+        cargo: pick(VALID_CARGOS),
+        weight: `${pick([12, 16, 18, 21, 24])} Ton`,
+        route: pick(TIR_ROUTES),
+        seal: getValidSealForDay(day),
+        sealValid: true
+      };
+    }
+
+    let saveBadgeTimer = null;
+
+    function resetCampaignState() {
+      G.money = 2500; G.totalCorrect = 0; G.totalDays = 0; G.bribesTaken = 0;
+      G.attacksStopped = 0; G.attacksHit = 0; G.lastDayBombed = false;
+      G.orgLoyalty = 0; G.stateLoyalty = 0; G.contrabandSeized = 0;
+      G.buttsCount = 0; G.ashCount = 0;
+      G.usedNames.clear();
+      G.recurringVisits = { hikmet: 0, remzi: 0, courier: 0 };
+      G.family = [
+        { name: 'Ayşe (Eş)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
+        { name: 'Can (Oğul)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
+        { name: 'Fatma (Anne)', status: 'İYİ', hungry: 0, cold: 0, sick: false }
+      ];
+    }
+
+    function saveGameProgress() {
+      try {
+        const payload = {
+          version: 1,
+          savedAt: Date.now(),
+          day: G.day,
+          money: G.money,
+          totalCorrect: G.totalCorrect,
+          totalDays: G.totalDays,
+          bribesTaken: G.bribesTaken,
+          attacksStopped: G.attacksStopped,
+          attacksHit: G.attacksHit,
+          lastDayBombed: G.lastDayBombed,
+          orgLoyalty: G.orgLoyalty,
+          stateLoyalty: G.stateLoyalty,
+          contrabandSeized: G.contrabandSeized,
+          buttsCount: G.buttsCount,
+          ashCount: G.ashCount,
+          recurringVisits: { ...G.recurringVisits },
+          family: G.family.map((f) => ({ ...f })),
+          usedNames: Array.from(G.usedNames).slice(-400)
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        const badge = $('hud-save-badge');
+        if (badge) {
+          badge.textContent = `GÜN ${G.day} KAYDEDİLDİ`;
+          badge.style.display = 'flex';
+          if (saveBadgeTimer) clearTimeout(saveBadgeTimer);
+          saveBadgeTimer = setTimeout(() => { badge.style.display = 'none'; }, 2600);
+        }
+      } catch (_) {}
+    }
+
+    function loadGameProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return null;
+        if (!Number.isInteger(data.day) || data.day < 1 || data.day > 100) return null;
+        if (typeof data.money !== 'number' || !Number.isFinite(data.money)) return null;
+        if (!Array.isArray(data.family) || data.family.length !== 3) return null;
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function clearGameProgress() {
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (_) {}
+      refreshStartModalSaveUI();
+    }
+
+    function applyLoadedProgress(save) {
+      G.money = save.money;
+      G.totalCorrect = Number.isFinite(save.totalCorrect) ? save.totalCorrect : 0;
+      G.totalDays = Number.isFinite(save.totalDays) ? save.totalDays : 0;
+      G.bribesTaken = Number.isFinite(save.bribesTaken) ? save.bribesTaken : 0;
+      G.attacksStopped = Number.isFinite(save.attacksStopped) ? save.attacksStopped : 0;
+      G.attacksHit = Number.isFinite(save.attacksHit) ? save.attacksHit : 0;
+      G.lastDayBombed = !!save.lastDayBombed;
+      G.orgLoyalty = Number.isFinite(save.orgLoyalty) ? save.orgLoyalty : 0;
+      G.stateLoyalty = Number.isFinite(save.stateLoyalty) ? save.stateLoyalty : 0;
+      G.contrabandSeized = Number.isFinite(save.contrabandSeized) ? save.contrabandSeized : 0;
+      G.buttsCount = Number.isFinite(save.buttsCount) ? save.buttsCount : 0;
+      G.ashCount = Number.isFinite(save.ashCount) ? save.ashCount : 0;
+      G.recurringVisits = {
+        hikmet: (save.recurringVisits && Number.isFinite(save.recurringVisits.hikmet)) ? save.recurringVisits.hikmet : 0,
+        remzi: (save.recurringVisits && Number.isFinite(save.recurringVisits.remzi)) ? save.recurringVisits.remzi : 0,
+        courier: (save.recurringVisits && Number.isFinite(save.recurringVisits.courier)) ? save.recurringVisits.courier : 0
+      };
+      G.family = save.family.map((f) => ({ ...f }));
+      G.usedNames = new Set(Array.isArray(save.usedNames) ? save.usedNames : []);
+    }
+
+    function refreshStartModalSaveUI() {
+      const box = $('save-resume-box');
+      if (!box) return;
+      const save = loadGameProgress();
+      if (!save) {
+        box.classList.remove('visible');
+        return;
+      }
+      const dt = getDateForDay(save.day);
+      $('save-resume-info').textContent = `Gün ${save.day}/100 (${formatDate(dt)}) • Kasa: ${formatTL(save.money)} • Doğru: ${save.totalCorrect || 0}`;
+      $('btn-continue-game').textContent = `KALDIĞIN YERDEN DEVAM ET (GÜN ${save.day})`;
+      box.classList.add('visible');
+    }
+
     function generateWantedForDay(day) {
       if (day < 4) return [];
       const gender = pick(['M', 'F']);
@@ -2881,7 +3125,7 @@
         reason: 'Sahte / elle çizilmiş pasaport (Kırtasiye yapımı!)', discrepancyType: 'fake_passport',
         appearance: app, passportPhoto: app, voice: createVoiceProfile('M', 'cemil'), countryCode: 'FAKE',
         passport: { countryName: 'KAPIKULESTAN', cls: 'country-fake', name: 'Cemil Kosta', gender: 'E', dob: '01.01.1950', city: 'Kırtasiye', expiry: '99.99.1999', number: 'CEMİL-001' },
-        permit: null, luggage: buildTravelerLuggage(false).items, hasContraband: false,
+        permit: null, manifest: null, vaccine: null, diplomatic: null, isDiplomat: false, luggage: buildTravelerLuggage(false).items, hasContraband: false,
         speech: 'Selamünaleyküm memur bey! Pasaportumu evde unutmuşum, köşedeki kırtasiyeden yenisini bastırdım. Vallahi geçerli!',
         interrogateReply: 'Hadi ama memur bey, üstünde adım yazıyor işte! Bir güzellik yap geçeyim, dönüşte lokum getiririm!'
       };
@@ -2903,7 +3147,7 @@
           countryName: 'TÜRKİYE', cls: 'country-tr', name: 'Hikmet Yıldız', gender: 'E',
           dob: '12.04.1948', city: 'Edirne', expiry: valid ? '15.05.1991' : '10.08.1986', number: 'TR-418K86'
         },
-        permit: null,
+        permit: null, manifest: null, vaccine: null, diplomatic: null, isDiplomat: false,
         luggage: lug.items, hasContraband: false,
         speech: visit === 1
           ? 'Selamünaleyküm memur kardeşim! Münih\'ten minibüsle geldim, bagajda çocuklar için Alman çikolatası var. Pasaportum biraz eski ama idare et be!'
@@ -2930,7 +3174,7 @@
           countryName: 'TÜRKİYE', cls: 'country-tr', name: 'Kaptan Remzi', gender: 'E',
           dob: '03.09.1944', city: 'İstanbul', expiry: '20.11.1990', number: 'TR-902T84'
         },
-        permit: null,
+        permit: null, manifest: null, vaccine: null, diplomatic: null, isDiplomat: false,
         luggage: lug.items, hasContraband: lug.hasIllegal,
         speech: visit === 1
           ? 'Kolay gelsin aslanım, Kaptan Remzi ben! Sofya yolundan geliyorum, dışarısı fena. Sana termostan taze demli çay getirdim!'
@@ -2963,6 +3207,10 @@
           dob: '19.06.1955', city: 'Berlin', expiry: '14.08.1990', number: pNo
         },
         permit: { name, number: pNo, purpose: 'Transit', duration: '15 Gün', expiry: '30.12.1987', seal: 'SAHTE #00', sealValid: false },
+        manifest: null,
+        vaccine: day >= 28 ? createValidVaccine(day, name, pNo) : null,
+        diplomatic: null,
+        isDiplomat: false,
         luggage: lug.items, hasContraband: false,
         speech: '(Fısıldayarak) İyi günler memur bey... Pasaportun arasında sizin için çok önemli bir not var. Lütfen kimse görmeden okuyun.',
         interrogateReply: 'Sessiz olun... Notu okuyun ve tarafınızı seçin.'
@@ -2992,6 +3240,10 @@
             number: pNo
           },
           permit: w.nat !== 'TR' ? { name: w.name, number: pNo, purpose: purpose.key, duration: dur, expiry: '28.12.1987', seal: validSeal, sealValid: true } : null,
+          manifest: (day >= 15 && w.nat !== 'TR' && purpose.key === 'Transit') ? createValidManifest(day, w.name, c.code) : null,
+          vaccine: (day >= 28 && w.nat !== 'TR') ? createValidVaccine(day, w.name, pNo) : null,
+          diplomatic: null,
+          isDiplomat: false,
           luggage: buildTravelerLuggage(true).items, hasContraband: true,
           speech: `İyi günler. ${pick(purpose.speech)} ${dur} kalacağım.`,
           interrogateReply: 'Bir yanlışlık olmalı memur bey, ben sıradan bir vatandaşım! Çabuk olun!'
@@ -3008,7 +3260,7 @@
       const pNo = makePassportNo(c.code);
       const dob = `${String(randInt(1, 28)).padStart(2, '0')}.${String(randInt(1, 12)).padStart(2, '0')}.${randInt(1940, 1968)}`;
       const validExpiry = { d: randInt(1, 28), m: randInt(1, 12), y: randInt(1988, 1992) };
-      const purpose = pick(PURPOSES);
+      const purpose = (day >= 15 && nat !== 'TR' && Math.random() < 0.32) ? PURPOSES[1] : pick(PURPOSES);
       const dur = pick(DURATIONS);
 
       const isBannedCountry = ev.bannedCountries.includes(nat);
@@ -3023,29 +3275,60 @@
         city: pick(c.cities), expiry: formatDate(validExpiry), expiryObj: validExpiry, number: pNo
       };
 
+      const isDiplomat = day >= 40 && !isBannedCountry && nat !== 'TR' && Math.random() < 0.22;
       let permit = null;
-      if (day >= 2 && nat !== 'TR') {
-        permit = { name, number: pNo, purpose: purpose.key, duration: dur, expiry: '30.12.1987', seal: validSeal, sealValid: true };
+      let manifest = null;
+      let vaccine = null;
+      let diplomatic = null;
+
+      if (isDiplomat) {
+        diplomatic = {
+          name,
+          number: pNo,
+          mission: pick(DIPLOMATIC_MISSIONS),
+          countries: `${c.name}, Türkiye, Almanya`,
+          hasTurkey: true,
+          seal: validSeal,
+          sealValid: true
+        };
+      } else {
+        if (day >= 2 && nat !== 'TR') {
+          permit = { name, number: pNo, purpose: purpose.key, duration: dur, expiry: '30.12.1987', seal: validSeal, sealValid: true };
+        }
+        if (day >= 15 && nat !== 'TR' && purpose.key === 'Transit') {
+          manifest = createValidManifest(day, name, c.code);
+        }
+        if (day >= 28 && nat !== 'TR') {
+          vaccine = createValidVaccine(day, name, pNo);
+        }
       }
 
       const snowRemark = ev.weather === 'snow' ? ' Brrr, dışarısı buz gibi, diz boyu kar var!' : '';
-      let speech = nat === 'TR'
-        ? pick([
-            `İyi günler memur bey, Almanya'dan izne geldim.${snowRemark}`,
-            `Kolay gelsin, gurbetten memlekete dönüyorum.${snowRemark}`,
-            `Merhaba memur bey, evraklarım tamam.${snowRemark}`
-          ])
-        : `Merhaba.${snowRemark} ${pick(purpose.speech)} Sürem ${dur}.`;
+      let speech = isDiplomat
+        ? `İyi günler.${snowRemark} ${diplomatic.mission} adına diplomatik görevle geliyorum.`
+        : (nat === 'TR'
+            ? pick([
+                `İyi günler memur bey, Almanya'dan izne geldim.${snowRemark}`,
+                `Kolay gelsin, gurbetten memlekete dönüyorum.${snowRemark}`,
+                `Merhaba memur bey, evraklarım tamam.${snowRemark}`
+              ])
+            : `Merhaba.${snowRemark} ${pick(purpose.speech)} Sürem ${dur}.`);
 
       let interrogateReply = isBannedCountry
         ? 'Yasağı yeni duydum memur bey! Ne olur bir istisna yapın!'
         : 'Her şeyin doğru olması lazım memur bey, bir yanlışlık yapmış olmalısınız.';
 
       if (!isValid && !isBannedCountry) {
-        const pool = ['expired', 'bad_city', 'bad_photo', 'bad_gender'];
-        if (day >= 2 && nat !== 'TR') pool.push('missing_permit', 'bad_permit_no', 'fake_seal');
-        if (day >= 4 && nat !== 'TR') pool.push('speech_mismatch');
-        discrepancyType = pick(pool);
+        if (isDiplomat) {
+          discrepancyType = pick(['diplomatic_no_turkey', 'diplomatic_fake_seal', 'diplomatic_bad_no', 'diplomatic_bad_name', 'expired', 'bad_photo']);
+        } else {
+          const pool = ['expired', 'bad_city', 'bad_photo', 'bad_gender'];
+          if (day >= 2 && nat !== 'TR') pool.push('missing_permit', 'bad_permit_no', 'fake_seal');
+          if (day >= 4 && nat !== 'TR') pool.push('speech_mismatch');
+          if (manifest) pool.push('missing_manifest', 'manifest_overweight', 'manifest_banned_cargo', 'manifest_bad_name', 'manifest_fake_seal');
+          if (vaccine) pool.push('missing_vaccine', 'vaccine_expired', 'vaccine_missing_shot', 'vaccine_bad_no');
+          discrepancyType = pick(pool);
+        }
 
         if (discrepancyType === 'expired') {
           const expObj = { d: randInt(1, 12), m: randInt(1, 10), y: 1986 };
@@ -3081,6 +3364,59 @@
           speech = `Merhaba.${snowRemark} ${pick(purpose.speech)} Sadece ${otherDur} kalacağım.`;
           reason = `Sözlü beyan (${otherDur}) ile Giriş İzni (${dur}) uyuşmuyor.`;
           interrogateReply = 'Şey... kafam karıştı, belki biraz daha uzun kalırım diye düşündüm.';
+        } else if (discrepancyType === 'missing_manifest') {
+          manifest = null;
+          reason = 'Transit şoförün TIR Yük Manifestosu eksik.';
+          interrogateReply = 'Manifestoyu garajda unutmuşum memur bey, zaten boş dorse dönüyorum...';
+        } else if (discrepancyType === 'manifest_overweight') {
+          manifest.weight = `${pick([28, 31, 34])} Ton`;
+          reason = `TIR ağırlığı yasal sınırı (24 Ton) aşıyor (${manifest.weight}).`;
+          interrogateReply = 'Kantar yanlış tartmış olabilir memur bey, fazla yük yok!';
+        } else if (discrepancyType === 'manifest_banned_cargo') {
+          manifest.cargo = pick(ILLEGAL_CARGOS);
+          reason = `TIR Manifestosunda yasaklı/tehlikeli yük bildirimi (${manifest.cargo})!`;
+          interrogateReply = 'Bana sadece mühürlü koliyi teslim et dediler, içinde ne var bilmem...';
+        } else if (discrepancyType === 'manifest_bad_name') {
+          manifest.name = generateUniqueName(gender, nat);
+          reason = 'TIR Manifestosundaki sürücü adı pasaportla uyuşmuyor.';
+          interrogateReply = 'Yedek şoförün adını yazmış olabilirler memur bey...';
+        } else if (discrepancyType === 'manifest_fake_seal') {
+          manifest.seal = pick(fakeSeals); manifest.sealValid = false;
+          reason = `TIR Manifestosunda geçersiz/eski mühür (${manifest.seal}).`;
+          interrogateReply = 'Bulgaristan çıkışında bu mührü bastılar valla!';
+        } else if (discrepancyType === 'missing_vaccine') {
+          vaccine = null;
+          reason = 'Yabancı yolcunun Uluslararası Aşı Kartı eksik.';
+          interrogateReply = 'Aşı kartı mı? Memlekette kimse salgın olduğunu söylemedi!';
+        } else if (discrepancyType === 'vaccine_expired') {
+          vaccine.date = `${String(randInt(1, 28)).padStart(2, '0')}.${String(randInt(1, 12)).padStart(2, '0')}.${pick([1982, 1983, 1984])}`;
+          reason = `Aşı Kartının tarihi geçmiş (${vaccine.date}).`;
+          interrogateReply = 'Eski kartım bu ama bağışıklığım sağlam memur bey!';
+        } else if (discrepancyType === 'vaccine_missing_shot') {
+          vaccine.vaccine = pick(['Sadece Grip', 'Tetanos (Eksik)', 'Onaysız Aşı']);
+          reason = `Zorunlu "Tifo + Kolera" aşısı eksik (${vaccine.vaccine}).`;
+          interrogateReply = 'Doktor bunun yeterli olacağını söylemişti...';
+        } else if (discrepancyType === 'vaccine_bad_no') {
+          vaccine.number = makePassportNo(c.code);
+          reason = 'Aşı Kartındaki pasaport numarası uyuşmuyor.';
+          interrogateReply = 'Eski pasaportumun numarasını geçirmiş olmalılar!';
+        } else if (discrepancyType === 'diplomatic_no_turkey') {
+          diplomatic.countries = 'Bulgaristan, Yunanistan, Yugoslavya';
+          diplomatic.hasTurkey = false;
+          reason = 'Diplomatik belgede Türkiye yetkisi bulunmuyor!';
+          interrogateReply = 'Ankara büyükelçiliği yeni listeyi fakslamayı unutmuş olabilir!';
+        } else if (discrepancyType === 'diplomatic_fake_seal') {
+          diplomatic.seal = pick(fakeSeals); diplomatic.sealValid = false;
+          reason = 'Diplomatik belgede geçersiz/eski mühür!';
+          interrogateReply = 'Bir diplomatı burada bekletmek diplomatik krize yol açar!';
+        } else if (discrepancyType === 'diplomatic_bad_no') {
+          diplomatic.number = makePassportNo(c.code);
+          reason = 'Diplomatik belgedeki pasaport numarası uyuşmuyor!';
+          interrogateReply = 'Bakanlıkta sekreter yanlış tuşa basmış olmalı...';
+        } else if (discrepancyType === 'diplomatic_bad_name') {
+          diplomatic.name = generateUniqueName(gender, nat);
+          reason = 'Diplomatik belgedeki isim pasaportla uyuşmuyor!';
+          interrogateReply = 'Görevlendirme yazısı meslektaşımın üstüne kesilmiş olabilir...';
         }
       }
 
@@ -3090,8 +3426,14 @@
         speech += ` (Alçak sesle: Memur bey, masaya bir zarf bıraktım... ${formatTL(bribeOffer)} nakit, çocuklara harçlık olsun.)`;
       }
 
-      const lugObj = buildTravelerLuggage(false);
-      return { isValid, isWanted: false, bribeOffer, reason, discrepancyType, appearance: app, passportPhoto, voice, countryCode: nat, passport, permit, luggage: lugObj.items, hasContraband: lugObj.hasIllegal, speech, interrogateReply };
+      const lugObj = isDiplomat && isValid ? { items: buildTravelerLuggage(false).items.map((it) => ({ ...it, illegal: false })), hasIllegal: false } : buildTravelerLuggage(false);
+      return {
+        isValid, isWanted: false, bribeOffer, reason, discrepancyType,
+        appearance: app, passportPhoto, voice, countryCode: nat,
+        passport, permit, manifest, vaccine, diplomatic, isDiplomat,
+        luggage: lugObj.items, hasContraband: lugObj.hasIllegal,
+        speech, interrogateReply
+      };
     }
 
     function buildDayQueue(day) {
@@ -3169,6 +3511,9 @@
       rulesList.push({ html: 'Veriliş yeri, ülkesine ait geçerli bir şehir olmalıdır.' });
       if (G.day >= 2) rulesList.push({ html: `<strong>GÜN 2+:</strong> Yabancılarda <strong>Giriş İzni</strong> ve <strong>${validSeal}</strong> zorunludur.` });
       if (G.day >= 4) rulesList.push({ html: '<strong>GÜN 4+:</strong> <strong>Arananlar</strong> sekmesindeki şahısları <strong>TUTUKLA</strong> (+1.500 TL prim).' });
+      if (G.day >= 15) rulesList.push({ html: `<strong>GÜN 15+:</strong> Transit yabancı tırlarda <strong>TIR Yük Manifestosu</strong> zorunlu (max 24 Ton, yasaklı yük yok, mühür ${validSeal}).` });
+      if (G.day >= 28) rulesList.push({ html: '<strong>GÜN 28+:</strong> Yabancı yolcularda <strong>Aşı Kartı</strong> zorunlu (<strong>Tifo + Kolera</strong>, 1986–1987 tarihli).' });
+      if (G.day >= 40) rulesList.push({ html: `<strong>GÜN 40+:</strong> Geçerli <strong>Diplomatik Belge</strong> Giriş İzni & Aşı Kartı yerine geçer (<strong>Türkiye</strong> yetkisi + mühür ${validSeal} şart).` });
 
       let tabBody = '';
       if (G.ruleTab === 'rules') tabBody = rulesList.map((r) => `<div class="rule-item ${r.martial ? 'martial' : ''}">${r.html}</div>`).join('');
@@ -3203,9 +3548,15 @@
     }
 
     function renderTravelerDocs() {
-      ['doc-passport', 'doc-permit', 'doc-bribe', 'doc-secret-note'].forEach((id) => { const n = $(id); if (n) n.remove(); });
+      ['doc-passport', 'doc-permit', 'doc-manifest', 'doc-vaccine', 'doc-diplomatic', 'doc-bribe', 'doc-secret-note'].forEach((id) => { const n = $(id); if (n) n.remove(); });
       const t = G.current;
-      if (!t) { $('tab-permit').style.display = 'none'; return; }
+      if (!t) {
+        $('tab-permit').style.display = 'none';
+        $('tab-manifest').style.display = 'none';
+        $('tab-vaccine').style.display = 'none';
+        $('tab-diplomatic').style.display = 'none';
+        return;
+      }
 
       const surf = $('desk-surface').getBoundingClientRect();
       const passX = Math.max(20, Math.min(surf.width - 310, 312));
@@ -3252,6 +3603,61 @@
         `;
         $('desk-surface').appendChild(permEl); makeDraggable(permEl); bindInspectables(permEl);
       } else $('tab-permit').style.display = 'none';
+
+      if (t.manifest) {
+        $('tab-manifest').style.display = 'inline-block';
+        const mEl = document.createElement('div');
+        mEl.id = 'doc-manifest'; mEl.className = 'doc-card manifest-doc';
+        mEl.style.left = Math.max(16, passX + 18) + 'px'; mEl.style.top = '148px'; bringToFront(mEl);
+        mEl.innerHTML = `
+          <div class="doc-header"><span>TIR YÜK MANİFESTOSU</span><span>${t.manifest.plate}</span></div>
+          <div class="passport-body">
+            <div class="field-row inspectable" data-doc="manifest" data-key="name"><span class="field-label">Sürücü</span><span class="field-val">${t.manifest.name}</span></div>
+            <div class="field-row inspectable" data-doc="manifest" data-key="plate"><span class="field-label">Plaka</span><span class="field-val">${t.manifest.plate}</span></div>
+            <div class="field-row inspectable" data-doc="manifest" data-key="cargo"><span class="field-label">Yük Türü</span><span class="field-val">${t.manifest.cargo}</span></div>
+            <div class="field-row inspectable" data-doc="manifest" data-key="weight"><span class="field-label">Ağırlık (Max 24T)</span><span class="field-val">${t.manifest.weight}</span></div>
+            <div class="field-row inspectable" data-doc="manifest" data-key="route"><span class="field-label">Güzergâh</span><span class="field-val">${t.manifest.route}</span></div>
+            <div class="seal-box inspectable" data-doc="manifest" data-key="seal"><span>GÜMRÜK MÜHÜR:</span><strong style="color:${t.manifest.sealValid ? '#2d5736' : '#7a2222'};">${t.manifest.seal}</strong></div>
+          </div>
+        `;
+        $('desk-surface').appendChild(mEl); makeDraggable(mEl); bindInspectables(mEl);
+      } else $('tab-manifest').style.display = 'none';
+
+      if (t.vaccine) {
+        $('tab-vaccine').style.display = 'inline-block';
+        const vEl = document.createElement('div');
+        vEl.id = 'doc-vaccine'; vEl.className = 'doc-card vaccine-doc';
+        vEl.style.left = Math.max(16, passX - 54) + 'px'; vEl.style.top = '226px'; bringToFront(vEl);
+        vEl.innerHTML = `
+          <div class="doc-header"><span>ULUSLARARASI AŞI KARTI</span><span>WHO</span></div>
+          <div class="passport-body">
+            <div class="field-row inspectable" data-doc="vaccine" data-key="name"><span class="field-label">Ad Soyad</span><span class="field-val">${t.vaccine.name}</span></div>
+            <div class="field-row inspectable" data-doc="vaccine" data-key="number"><span class="field-label">Pasaport No</span><span class="field-val">${t.vaccine.number}</span></div>
+            <div class="field-row inspectable" data-doc="vaccine" data-key="vaccine"><span class="field-label">Aşı</span><span class="field-val">${t.vaccine.vaccine}</span></div>
+            <div class="field-row inspectable" data-doc="vaccine" data-key="date"><span class="field-label">Tarih</span><span class="field-val">${t.vaccine.date}</span></div>
+            <div class="field-row inspectable" data-doc="vaccine" data-key="clinic" style="border-bottom:none;"><span class="field-label">Kurum</span><span class="field-val">${t.vaccine.clinic}</span></div>
+          </div>
+        `;
+        $('desk-surface').appendChild(vEl); makeDraggable(vEl); bindInspectables(vEl);
+      } else $('tab-vaccine').style.display = 'none';
+
+      if (t.diplomatic) {
+        $('tab-diplomatic').style.display = 'inline-block';
+        const dEl = document.createElement('div');
+        dEl.id = 'doc-diplomatic'; dEl.className = 'doc-card diplomatic-doc';
+        dEl.style.left = Math.max(16, passX - 18) + 'px'; dEl.style.top = '188px'; bringToFront(dEl);
+        dEl.innerHTML = `
+          <div class="doc-header"><span>DİPLOMATİK DOKUNULMAZLIK</span><span>★</span></div>
+          <div class="passport-body">
+            <div class="field-row inspectable" data-doc="diplomatic" data-key="name"><span class="field-label">Ad Soyad</span><span class="field-val">${t.diplomatic.name}</span></div>
+            <div class="field-row inspectable" data-doc="diplomatic" data-key="number"><span class="field-label">Pasaport No</span><span class="field-val">${t.diplomatic.number}</span></div>
+            <div class="field-row inspectable" data-doc="diplomatic" data-key="mission"><span class="field-label">Temsilcilik</span><span class="field-val">${t.diplomatic.mission}</span></div>
+            <div class="field-row inspectable" data-doc="diplomatic" data-key="countries"><span class="field-label">Yetkili Ülkeler</span><span class="field-val" style="font-size:10px;">${t.diplomatic.countries}</span></div>
+            <div class="seal-box inspectable" data-doc="diplomatic" data-key="seal"><span>PROTOKOL MÜHÜR:</span><strong style="color:${t.diplomatic.sealValid ? '#1e2c52' : '#7a2222'};">${t.diplomatic.seal}</strong></div>
+          </div>
+        `;
+        $('desk-surface').appendChild(dEl); makeDraggable(dEl); bindInspectables(dEl);
+      } else $('tab-diplomatic').style.display = 'none';
 
       if (t.bribeOffer > 0) {
         const bEl = document.createElement('div');
@@ -3336,6 +3742,16 @@
       if (t.discrepancyType === 'bad_city' && doc === 'passport' && key === 'city') return triggerDiscrepancyFound(`Çelişki: "${t.passport.city}" geçerli bir şehir değil!`);
       if (t.discrepancyType === 'fake_seal' && doc === 'permit' && key === 'seal') return triggerDiscrepancyFound('Çelişki: Giriş İznindeki mühür geçersiz veya eski!');
       if (t.discrepancyType === 'speech_mismatch' && doc === 'permit' && key === 'duration') return triggerDiscrepancyFound(`Çelişki: Sözlü beyan ile belgedeki (${t.permit.duration}) uyuşmuyor!`);
+      if (t.discrepancyType === 'missing_permit' && doc === 'passport' && key === 'country') return triggerDiscrepancyFound('Eksik Belge: Yabancı yolcunun Giriş İzni yok!');
+      if (t.discrepancyType === 'missing_manifest' && ((doc === 'permit' && key === 'purpose') || (doc === 'passport' && key === 'country'))) return triggerDiscrepancyFound('Eksik Belge: Transit şoförün TIR Yük Manifestosu eksik!');
+      if (t.discrepancyType === 'missing_vaccine' && ((doc === 'passport' && key === 'country') || (doc === 'permit' && key === 'purpose'))) return triggerDiscrepancyFound('Eksik Belge: Yabancı yolcunun Aşı Kartı eksik!');
+      if (t.discrepancyType === 'manifest_overweight' && doc === 'manifest' && key === 'weight') return triggerDiscrepancyFound('Çelişki: TIR ağırlığı 24 Ton yasal sınırını aşıyor!');
+      if (t.discrepancyType === 'manifest_banned_cargo' && doc === 'manifest' && key === 'cargo') return triggerDiscrepancyFound('İHLAL: Manifestoda yasaklı/tehlikeli yük bildirimi!');
+      if (t.discrepancyType === 'manifest_fake_seal' && doc === 'manifest' && key === 'seal') return triggerDiscrepancyFound('Çelişki: TIR Manifestosundaki mühür geçersiz!');
+      if (t.discrepancyType === 'vaccine_expired' && doc === 'vaccine' && key === 'date') return triggerDiscrepancyFound('Çelişki: Aşı Kartı tarihi geçmiş (1986/1987 olmalı)!');
+      if (t.discrepancyType === 'vaccine_missing_shot' && doc === 'vaccine' && key === 'vaccine') return triggerDiscrepancyFound('Çelişki: Zorunlu "Tifo + Kolera" aşısı eksik!');
+      if (t.discrepancyType === 'diplomatic_no_turkey' && doc === 'diplomatic' && key === 'countries') return triggerDiscrepancyFound('Çelişki: Diplomatik belgede Türkiye yetkisi yok!');
+      if (t.discrepancyType === 'diplomatic_fake_seal' && doc === 'diplomatic' && key === 'seal') return triggerDiscrepancyFound('Çelişki: Diplomatik belgedeki mühür geçersiz!');
 
       if (!G.selectedField) { G.selectedField = { doc, key, el }; el.classList.add('inspect-selected'); SFX.blip(300); return; }
       const a = G.selectedField, b = { doc, key, el }; clearInspectSelection();
@@ -3343,6 +3759,10 @@
       if (t.discrepancyType === 'bad_photo' && pair === 'booth:face|passport:photo') return triggerDiscrepancyFound('Çelişki: Pasaport fotoğrafı gişedeki kişiyle eşleşmiyor!');
       if (t.discrepancyType === 'bad_gender' && pair === 'booth:face|passport:gender') return triggerDiscrepancyFound('Çelişki: Cinsiyet bilgisi yolcuyla uyuşmuyor!');
       if (t.discrepancyType === 'bad_permit_no' && pair === 'passport:number|permit:number') return triggerDiscrepancyFound('Çelişki: Pasaport no ile Giriş İzni no farklı!');
+      if (t.discrepancyType === 'manifest_bad_name' && pair === 'manifest:name|passport:name') return triggerDiscrepancyFound('Çelişki: TIR Manifestosundaki sürücü adı pasaportla uyuşmuyor!');
+      if (t.discrepancyType === 'vaccine_bad_no' && pair === 'passport:number|vaccine:number') return triggerDiscrepancyFound('Çelişki: Aşı Kartındaki pasaport no uyuşmuyor!');
+      if (t.discrepancyType === 'diplomatic_bad_no' && pair === 'diplomatic:number|passport:number') return triggerDiscrepancyFound('Çelişki: Diplomatik belgedeki pasaport no uyuşmuyor!');
+      if (t.discrepancyType === 'diplomatic_bad_name' && pair === 'diplomatic:name|passport:name') return triggerDiscrepancyFound('Çelişki: Diplomatik belgedeki isim pasaportla uyuşmuyor!');
       if (t.discrepancyType === 'wanted' && pair.includes('wanted:') && (pair.includes('booth:face') || pair.includes('passport:name'))) return triggerDiscrepancyFound('EŞLEŞME! Bu kişi ARANANLAR LİSTESİNDE! "TUTUKLA" düğmesine bas!');
       SFX.blip(150); addLog('Seçilen bilgiler arasında bir çelişki bulunamadı.', 'system');
     }
@@ -3417,6 +3837,7 @@
 
       renderTravelerDocs(); renderRulebook(); renderNewspaperDoc();
       updateRadioDisplay(); updateCanteenUI(); updateFogUI(); updateHUD();
+      saveGameProgress();
       openNewspaperModal();
 
       G.phone.ringing = false; G.phone.pendingCall = null; G.phone.callsToday = 0; G.phone.tipActive = false;
@@ -3713,6 +4134,7 @@
     }
 
     function triggerEnding(isWin, title, reason) {
+      clearGameProgress();
       $('gameover-title').textContent = title;
       $('gameover-title').style.color = isWin ? '#7ec876' : '#e05a5a';
       $('gameover-reason').textContent = reason;
@@ -3734,8 +4156,24 @@
       $('btn-start-game').addEventListener('click', () => {
         SFX.init(); SFX.chime();
         const startDayVal = parseInt($('start-day-select').value, 10) || 1;
+        resetCampaignState();
+        clearGameProgress();
         $('modal-start').classList.add('hidden');
         startDay(startDayVal);
+      });
+
+      $('btn-continue-game').addEventListener('click', () => {
+        const save = loadGameProgress();
+        if (!save) { refreshStartModalSaveUI(); return; }
+        SFX.init(); SFX.chime();
+        applyLoadedProgress(save);
+        $('modal-start').classList.add('hidden');
+        startDay(save.day);
+      });
+
+      $('btn-clear-save').addEventListener('click', () => {
+        SFX.init(); SFX.paper();
+        clearGameProgress();
       });
 
       $('btn-close-news').addEventListener('click', () => { $('modal-news').classList.add('hidden'); SFX.paper(); });
@@ -3850,6 +4288,9 @@
 
       $('tab-passport').addEventListener('click', () => { const el = $('doc-passport'); if (el) { bringToFront(el); SFX.paper(); } });
       $('tab-permit').addEventListener('click', () => { const el = $('doc-permit'); if (el) { bringToFront(el); SFX.paper(); } });
+      $('tab-manifest').addEventListener('click', () => { const el = $('doc-manifest'); if (el) { bringToFront(el); SFX.paper(); } });
+      $('tab-vaccine').addEventListener('click', () => { const el = $('doc-vaccine'); if (el) { bringToFront(el); SFX.paper(); } });
+      $('tab-diplomatic').addEventListener('click', () => { const el = $('doc-diplomatic'); if (el) { bringToFront(el); SFX.paper(); } });
       $('tab-newspaper').addEventListener('click', () => { const el = $('doc-newspaper'); if (el) { bringToFront(el); SFX.paper(); } });
       $('tab-rules').addEventListener('click', () => { const el = $('doc-rulebook'); if (el) { bringToFront(el); SFX.paper(); } });
 
@@ -3857,15 +4298,9 @@
       $('btn-next-day').addEventListener('click', commitEndOfDay);
 
       $('btn-restart').addEventListener('click', () => {
-        G.money = 2500; G.totalCorrect = 0; G.totalDays = 0; G.bribesTaken = 0;
-        G.attacksStopped = 0; G.attacksHit = 0; G.usedNames.clear();
-        G.orgLoyalty = 0; G.stateLoyalty = 0; G.contrabandSeized = 0; G.buttsCount = 0; G.ashCount = 0;
-        G.recurringVisits = { hikmet: 0, remzi: 0, courier: 0 };
-        G.family = [
-          { name: 'Ayşe (Eş)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
-          { name: 'Can (Oğul)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
-          { name: 'Fatma (Anne)', status: 'İYİ', hungry: 0, cold: 0, sick: false }
-        ];
+        resetCampaignState();
+        clearGameProgress();
+        refreshStartModalSaveUI();
         $('modal-gameover').classList.add('hidden');
         $('modal-start').classList.remove('hidden');
       });
@@ -3894,6 +4329,7 @@
     window.onload = () => {
       G.event = getDayEvent(1);
       bindEvents();
+      refreshStartModalSaveUI();
       drawFamilyPhotoIcon();
       updateCanteenUI();
       renderRulebook();
