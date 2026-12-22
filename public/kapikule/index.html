@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EVRAKLAR, LÜTFEN! — Kapıkule 1986 (100 Gün)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #1b1a17;
+      --booth-wall: #3a3730;
+      --desk-wood: #4f4033;
+      --paper-cream: #e8dfc8;
+      --paper-news: #ded8c8;
+      --ink-dark: #1d1b18;
+      --ink-muted: #544d41;
+      --stamp-green: #2d7a46;
+      --stamp-red: #a82828;
+      --amber: #d99b38;
+      --olive: #6c734b;
+      --danger: #c73838;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-dark);
+      color: #e6dfd0;
+      font-family: 'IBM Plex Mono', monospace;
+      overflow: hidden;
+    }
+
+    .pixel-font {
+      font-family: 'Pixelify Sans', 'IBM Plex Mono', monospace;
+      letter-spacing: 0.5px;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 9999;
+    }
+
+    body.martial-law #top-bar { background: #241010; border-bottom-color: #6b1919; }
+    body.martial-law #hud-regime {
+      background: #7d1919;
+      border-color: #d44242;
+      color: #fff0c2;
+      animation: pulseAlert 1.6s infinite;
+    }
+
+    body.weather-snow #booth-panel { background: #30363b; }
+    body.weather-snow #desk-panel {
+      background: radial-gradient(circle at 50% 35%, #534c48 0%, #3d3835 70%, #2a2726 100%);
+    }
+
+    @keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    @keyframes deskShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 4px); }
+      45% { transform: translate(3px, -3px); }
+      70% { transform: translate(-2px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+    .shake-impact { animation: deskShake 0.24s ease-out; }
+
+    @keyframes bigBlastShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-7px, 5px); }
+      30% { transform: translate(8px, -6px); }
+      50% { transform: translate(-6px, -4px); }
+      70% { transform: translate(5px, 5px); }
+    }
+    .blast-shake { animation: bigBlastShake 0.55s ease-out; }
+
+    /* Physical Desk Prop Animations */
+    @keyframes teaSipTilt {
+      0% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-10px) rotate(-18deg) scale(1.06); }
+      70% { transform: translateY(-8px) rotate(-14deg) scale(1.04); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    .prop-sipping { animation: teaSipTilt 0.55s ease-in-out; }
+
+    @keyframes pogacaBitePop {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: translateY(-6px) scale(1.1) rotate(6deg); }
+      65% { transform: translateY(-2px) scale(0.94) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .prop-biting { animation: pogacaBitePop 0.38s ease-out; }
+
+    @keyframes cigPuffPop {
+      0% { transform: translateY(0); }
+      40% { transform: translateY(-5px) scale(1.05); }
+      100% { transform: translateY(0); }
+    }
+    .prop-puffing { animation: cigPuffPop 0.42s ease-out; }
+
+    #app { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; }
+
+    /* Top HUD */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 10px;
+      background: #171613;
+      border-bottom: 3px solid #0c0b09;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hud-badge {
+      background: #272520;
+      border: 2px solid #444037;
+      padding: 2px 7px;
+      font-size: 11px;
+      color: #dfd6c3;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hud-badge strong { color: var(--amber); }
+
+    .hud-btn {
+      background: #333029;
+      border: 2px solid #595346;
+      color: #ece4d2;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .hud-btn:hover { background: #464137; }
+    .hud-btn:active { transform: translateY(1px); }
+
+    /* Top Border Scene Strip */
+    #border-strip {
+      position: relative;
+      height: 112px;
+      min-height: 86px;
+      background: #2b302b;
+      border-bottom: 4px solid #141310;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    #border-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+    #speaker-btn {
+      position: absolute;
+      left: 12px;
+      bottom: 8px;
+      background: #8f2d2d;
+      color: #f7eedd;
+      border: 3px solid #2b1212;
+      box-shadow: inset 0 2px 0 #b84b4b, 0 3px 0 #120d0a;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 5px 13px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      z-index: 5;
+    }
+    #speaker-btn:hover:not(:disabled) { background: #a83737; }
+    #speaker-btn:disabled { background: #453f3a; color: #8c857b; box-shadow: none; cursor: not-allowed; }
+
+    #attack-stop-btn {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      background: #c91e1e;
+      color: #fff6d6;
+      border: 3px solid #2e0808;
+      box-shadow: 0 0 18px rgba(255, 45, 45, 0.85);
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 7px 16px;
+      cursor: pointer;
+      z-index: 9;
+      animation: pulseAlert 0.45s infinite;
+    }
+
+    #queue-indicator {
+      position: absolute;
+      right: 12px;
+      top: 8px;
+      background: rgba(18, 17, 14, 0.86);
+      border: 2px solid #4d483d;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: #cfc6b2;
+    }
+
+    /* Main Split Workspace */
+    #workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+
+    /* Left Column: Booth */
+    #booth-panel {
+      width: 324px;
+      min-width: 265px;
+      background: var(--booth-wall);
+      border-right: 4px solid #141310;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: relative;
+      transition: background 0.5s;
+    }
+
+    #booth-window-wrap {
+      position: relative;
+      height: 172px;
+      background: #232722;
+      border-bottom: 4px solid #1a1915;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #portrait-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer; }
+    #booth-glass-bars { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.55); border: 5px solid #2b2923; }
+
+    #booth-fog {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(210, 232, 245, 0.1) 25%, rgba(190, 220, 240, 0.65) 100%);
+      opacity: 0;
+      transition: opacity 0.6s;
+      z-index: 2;
+    }
+
+    #btn-wipe-glass {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 3;
+      background: rgba(34, 48, 58, 0.9);
+      color: #d7eefc;
+      border: 2px solid #7fb3d1;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      cursor: pointer;
+      display: none;
+    }
+
+    #booth-shutter {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, #3a3832 0px, #3a3832 10px, #2b2924 10px, #2b2924 12px);
+      transition: transform 0.35s ease;
+      transform: translateY(-100%);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8c8678;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    #booth-shutter.closed { transform: translateY(0%); }
+
+    /* Retro Desk Radio Widget */
+    #radio-unit { background: #221f1a; border-bottom: 3px solid #14120f; padding: 5px 8px; flex-shrink: 0; }
+    .radio-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .radio-brand { font-size: 10px; font-weight: 700; color: #c9b999; letter-spacing: 0.8px; display: flex; align-items: center; gap: 5px; }
+    .radio-led { width: 7px; height: 7px; border-radius: 50%; background: #4a2222; border: 1px solid #120d0a; display: inline-block; }
+    .radio-led.on { background: #6ee05c; box-shadow: 0 0 6px #6ee05c; }
+    .radio-btns { display: flex; gap: 4px; }
+    .radio-btn {
+      background: #332e26;
+      border: 1px solid #595043;
+      color: #d6cbb5;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      cursor: pointer;
+    }
+    .radio-btn.active { background: #b57b1f; color: #17120a; border-color: #f0c266; }
+    .radio-dial {
+      background: #171510;
+      border: 2px solid #3c362c;
+      padding: 4px 6px;
+      font-size: 10px;
+      color: #847c6d;
+      min-height: 26px;
+      line-height: 1.3;
+      overflow: hidden;
+    }
+    .radio-dial.on { color: #f0c76e; background: #1d1a12; box-shadow: inset 0 0 10px rgba(217, 155, 56, 0.16); }
+
+    /* Dialogue Box */
+    #dialogue-box {
+      flex: 1;
+      background: #25231e;
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      border-bottom: 3px solid #161512;
+    }
+    .msg-line { padding: 5px 7px; border-left: 3px solid #6e6759; background: #2f2c26; color: #e6decb; }
+    .msg-line.officer { border-left-color: var(--olive); background: #292d23; color: #cfe0b8; }
+    .msg-line.alert { border-left-color: var(--danger); background: #382121; color: #f5b8b8; }
+    .msg-line.system { border-left-color: var(--amber); background: #30291d; color: #f0d399; font-size: 10.5px; }
+    .msg-line.bribe { border-left-color: #52a866; background: #1f3324; color: #c8f5d1; }
+    .msg-line.cozy { border-left-color: #d98236; background: #33271d; color: #f7dab7; font-size: 10.5px; }
+
+    /* Booth Controls */
+    #booth-controls {
+      padding: 7px;
+      background: #201e1a;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .booth-btn {
+      padding: 7px 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 2px solid #4c463b;
+      background: #332f28;
+      color: #ece4d2;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .booth-btn:hover:not(:disabled) { background: #474137; }
+    .booth-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .booth-btn.active { background: #b57b1f; border-color: #f2c266; color: #17130d; }
+    .booth-btn.detain { background: #612020; border-color: #9e3838; color: #ffd6d6; }
+    .booth-btn.bribe-btn { background: #2d5939; border-color: #62b878; color: #e4ffea; display: none; }
+    .booth-btn.return-btn {
+      grid-column: span 2;
+      background: #31593c;
+      border-color: #5ca671;
+      color: #e8ffef;
+      font-size: 11.5px;
+      padding: 8px;
+    }
+
+    #citation-tray { position: absolute; left: 10px; bottom: 8px; width: 300px; z-index: 60; pointer-events: none; }
+    .citation-slip {
+      background: #f0e8d5;
+      color: #1f1c18;
+      border: 2px dashed #5e5343;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      padding: 9px 11px;
+      font-size: 11px;
+      pointer-events: auto;
+      animation: slipPrint 0.45s steps(8) forwards;
+    }
+    @keyframes slipPrint { from { transform: translateY(100%); opacity: 0.3; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Right Column: Desk */
+    #desk-panel {
+      flex: 1;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 52% 38%, rgba(255, 224, 168, 0.13) 0%, rgba(0, 0, 0, 0) 58%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.045) 0px, rgba(0,0,0,0.045) 2px, transparent 2px, transparent 16px),
+        repeating-linear-gradient(0deg, rgba(255,230,190,0.015) 0px, rgba(255,230,190,0.015) 1px, transparent 1px, transparent 9px),
+        radial-gradient(circle at 50% 42%, #685341 0%, #4a3a2d 68%, #2e231b 100%);
+      box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.6s;
+    }
+
+    #desk-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(24, 19, 15, 0.88);
+      border-bottom: 2px solid #2b2119;
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+    .desk-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .doc-tab {
+      background: #3b332a;
+      color: #e2d8c5;
+      border: 2px solid #5c5042;
+      padding: 4px 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .doc-tab:hover { background: #52463a; }
+    .doc-tab.highlight { border-color: var(--amber); color: #ffd98a; }
+
+    #inspect-banner {
+      display: none;
+      background: #b57b1f;
+      color: #1a140b;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      text-align: center;
+      border-bottom: 2px solid #593b0b;
+      z-index: 29;
+    }
+    #inspect-banner.visible { display: block; }
+
+    #desk-surface { flex: 1; position: relative; overflow: hidden; }
+
+    /* Physical Pixel-Art Desk Props resting directly on the wooden desk! */
+    #canteen-tray {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .desk-prop {
+      position: absolute;
+      pointer-events: auto;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: filter 0.15s;
+    }
+    .desk-prop:active { cursor: grabbing; }
+    .desk-prop:hover {
+      filter: brightness(1.07);
+    }
+
+    .desk-prop canvas {
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .prop-tag {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 15, 11, 0.88);
+      border: 1px solid #6b5b47;
+      color: #f0e3c7;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+      z-index: 5;
+    }
+    .desk-prop:hover .prop-tag { opacity: 1; }
+
+    /* Draggable Documents */
+    .doc-card {
+      position: absolute;
+      background: var(--paper-cream);
+      color: var(--ink-dark);
+      border: 3px solid #2a241d;
+      box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      cursor: grab;
+      min-width: 240px;
+      max-width: 315px;
+    }
+    .doc-card:active { cursor: grabbing; }
+    .doc-header {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .bribe-doc { width: 248px; background: #d8cfa8; border-color: #2f5737; }
+    .bribe-doc .doc-header { background: #2b5934; color: #e6ffea; }
+    .bribe-body { padding: 9px; font-size: 11px; line-height: 1.4; }
+    .bribe-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .bribe-actions button {
+      flex: 1;
+      padding: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      border: 2px solid #1b1a17;
+      cursor: pointer;
+    }
+
+    /* Passport Styles */
+    .passport-doc { width: 296px; background: #efe7d1; }
+    .passport-doc.country-tr .doc-header { background: #7d1b24; color: #f6e7c8; }
+    .passport-doc.country-de .doc-header { background: #3b2d22; color: #f0d98b; }
+    .passport-doc.country-bg .doc-header { background: #274a37; color: #e2f0e6; }
+    .passport-doc.country-gr .doc-header { background: #234263; color: #e1eefc; }
+    .passport-doc.country-yu .doc-header { background: #4a2d4f; color: #f2e0f5; }
+    .passport-doc.country-ir .doc-header { background: #2e4a47; color: #d9f2ee; }
+    .passport-doc.country-fake .doc-header { background: #915e2a; color: #fff4c2; }
+
+    .passport-body { padding: 10px; position: relative; }
+    .passport-top { display: flex; gap: 10px; margin-bottom: 8px; }
+    .passport-photo-wrap { width: 78px; height: 92px; border: 2px solid #3d362c; background: #c8bfa8; flex-shrink: 0; overflow: hidden; }
+    .passport-photo-wrap canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    .passport-fields { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+    .field-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; border-bottom: 1px dotted #9e937d; padding: 2px 3px; }
+    .field-label { font-size: 9px; color: var(--ink-muted); text-transform: uppercase; }
+    .field-val { font-weight: 700; font-size: 11px; color: #1c1915; text-align: right; }
+
+    .inspectable { transition: background 0.1s, outline 0.1s; }
+    body.inspect-active .inspectable { cursor: crosshair !important; outline: 1px dashed rgba(181, 123, 31, 0.7); }
+    body.inspect-active .inspectable:hover { background: rgba(217, 155, 56, 0.35); }
+    .inspect-selected { background: rgba(217, 155, 56, 0.55) !important; outline: 2px solid #a83232 !important; }
+
+    /* Mechanical Stamp Arm */
+    #stamp-press-arm {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      width: 146px;
+      height: 82px;
+      pointer-events: none;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: center bottom;
+    }
+    #stamp-press-arm.slamming { display: flex; animation: stampSlam 0.46s cubic-bezier(0.22, 0.9, 0.35, 1) forwards; }
+    .stamp-handle { width: 34px; height: 28px; background: linear-gradient(90deg, #3b2a1d 0%, #6b4e36 45%, #2b1d12 100%); border: 2px solid #17100a; border-radius: 6px 6px 2px 2px; }
+    .stamp-metal { width: 118px; height: 16px; background: linear-gradient(90deg, #4b4d4f, #8f9499, #3b3d3f); border: 2px solid #1c1d1f; }
+    .stamp-rubber { width: 126px; height: 12px; background: #2b2724; border: 2px solid #12100e; border-bottom-width: 4px; }
+    .stamp-rubber.approve-ink { border-bottom-color: var(--stamp-green); }
+    .stamp-rubber.deny-ink { border-bottom-color: var(--stamp-red); }
+
+    @keyframes stampSlam {
+      0%   { transform: translateY(-95px) scale(1.18) rotate(-4deg); opacity: 0.1; }
+      28%  { transform: translateY(-20px) scale(1.06) rotate(-7deg); opacity: 1; }
+      45%  { transform: translateY(10px) scale(0.95) rotate(-11deg); opacity: 1; }
+      62%  { transform: translateY(7px) scale(0.98) rotate(-11deg); opacity: 1; }
+      100% { transform: translateY(-110px) scale(1.12) rotate(-3deg); opacity: 0; }
+    }
+
+    .stamp-mark {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      border: 4px solid;
+      padding: 3px 8px;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      transform: rotate(-11deg);
+      opacity: 0.92;
+      pointer-events: none;
+      background: rgba(239, 231, 209, 0.72);
+      animation: inkBleed 0.25s ease-out;
+    }
+    @keyframes inkBleed {
+      0% { transform: rotate(-11deg) scale(1.16); opacity: 0.2; filter: blur(1.5px); }
+      100% { transform: rotate(-11deg) scale(1); opacity: 0.92; filter: blur(0); }
+    }
+    .stamp-mark.approved { color: var(--stamp-green); border-color: var(--stamp-green); }
+    .stamp-mark.denied { color: var(--stamp-red); border-color: var(--stamp-red); }
+
+    .permit-doc { width: 268px; background: #dce5dc; }
+    .permit-doc .doc-header { background: #2f4f3e; color: #eaf5ed; }
+    .seal-box { margin-top: 8px; padding: 5px; border: 2px solid #486353; display: flex; align-items: center; justify-content: space-between; background: #cedbd0; font-size: 10px; }
+
+    .rulebook-doc { width: 288px; background: #e6d7b8; }
+    .rulebook-doc .doc-header { background: #523b26; color: #f5e6c8; }
+    .rule-tabs { display: flex; background: #cbb894; border-bottom: 2px solid #6b543b; }
+    .rule-tab-btn { flex: 1; border: none; background: transparent; padding: 5px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 700; color: #3d2e1e; cursor: pointer; }
+    .rule-tab-btn.active { background: #e6d7b8; color: #17120c; border-bottom: 2px solid #8f2d2d; }
+    .rule-content { padding: 9px; font-size: 11px; max-height: 210px; overflow-y: auto; line-height: 1.45; }
+    .rule-item { padding: 4px 5px; margin-bottom: 4px; background: rgba(255, 255, 255, 0.35); border-left: 3px solid #6e5234; }
+    .rule-item.martial { background: rgba(168, 40, 40, 0.16); border-left-color: #a82828; color: #541212; font-weight: 600; }
+
+    .news-doc { width: 276px; background: var(--paper-news); color: #191815; }
+    .news-doc .doc-header { background: #24231f; color: #f0e8d5; font-family: 'Pixelify Sans', monospace; font-size: 13px; }
+    .news-body { padding: 9px 10px; font-size: 11px; line-height: 1.42; }
+    .news-headline { font-family: 'Pixelify Sans', monospace; font-size: 15px; line-height: 1.15; color: #14120f; border-top: 2px solid #1f1d1a; border-bottom: 2px solid #1f1d1a; padding: 4px 0; margin-bottom: 6px; text-transform: uppercase; }
+    .news-impact { margin-top: 7px; padding: 5px 6px; background: #cfc6b2; border-left: 3px solid #8f2d2d; font-size: 10px; }
+
+    .wanted-card { display: flex; gap: 8px; align-items: center; background: #d9c39e; border: 2px solid #752c2c; padding: 5px; margin-bottom: 6px; }
+    .wanted-card canvas { width: 48px; height: 56px; border: 1px solid #3a2424; image-rendering: pixelated; }
+
+    /* Slide-out Stamp Tray */
+    #stamp-bar {
+      position: absolute;
+      top: 38%;
+      right: 0;
+      transform: translateY(-50%) translateX(calc(100% - 34px));
+      transition: transform 0.22s ease;
+      display: flex;
+      align-items: stretch;
+      z-index: 45;
+    }
+    #stamp-bar.open { transform: translateY(-50%) translateX(0); }
+    #stamp-toggle {
+      width: 34px;
+      background: #2b2722;
+      color: #f0dfbe;
+      border: 3px solid #141210;
+      border-right: none;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+    }
+    #stamp-tray-body { background: #332e27; border: 3px solid #141210; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: -6px 6px 16px rgba(0, 0, 0, 0.55); }
+    .stamp-action { width: 150px; padding: 12px 10px; font-family: 'Pixelify Sans', monospace; font-size: 16px; font-weight: 700; letter-spacing: 1px; cursor: pointer; border: 3px solid #141210; color: #f7f1e3; text-align: center; }
+    .stamp-action:active:not(:disabled) { transform: scale(0.95); }
+    .stamp-action:disabled { opacity: 0.4; cursor: not-allowed; }
+    .stamp-action.approve { background: var(--stamp-green); box-shadow: inset 0 3px 0 #48a866; }
+    .stamp-action.deny { background: var(--stamp-red); box-shadow: inset 0 3px 0 #d64b4b; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 14, 11, 0.88); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-overlay.hidden { display: none; }
+    .modal-box { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: #24221d; border: 4px solid #595244; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8); padding: 20px; color: #ebe3d1; }
+
+    .newspaper-modal { background: #dfd8c4; color: #181612; border: 5px solid #2b2720; max-width: 560px; }
+    .np-masthead { text-align: center; border-bottom: 4px double #1c1a16; padding-bottom: 8px; margin-bottom: 10px; }
+    .np-masthead h2 { margin: 0; font-family: 'Pixelify Sans', monospace; font-size: 32px; letter-spacing: 2px; color: #14120f; }
+    .np-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-top: 4px; color: #4a4438; }
+    .np-main-headline { font-family: 'Pixelify Sans', monospace; font-size: 23px; line-height: 1.15; margin: 8px 0 10px 0; text-align: center; color: #12100d; text-transform: uppercase; }
+    .np-main-headline.coup { background: #8f1d1d; color: #fff3d6; padding: 8px 10px; }
+    .np-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+    .np-effect-box { background: #cfc6ae; border: 2px solid #6b2222; padding: 8px 10px; font-size: 12px; font-weight: 600; color: #2e1212; }
+
+    .modal-title { font-family: 'Pixelify Sans', monospace; font-size: 27px; color: var(--amber); margin: 0 0 6px 0; text-align: center; letter-spacing: 1.5px; }
+    .modal-sub { text-align: center; font-size: 12px; color: #b5ac9a; margin: 0 0 14px 0; }
+
+    .day-select-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1a1814;
+      border: 2px solid #443e33;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .day-select-row select {
+      background: #2e2a23;
+      color: #f2e6cf;
+      border: 2px solid #5e5546;
+      padding: 4px 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: #8f2d2d;
+      color: #faf2e1;
+      border: 3px solid #2b1010;
+      box-shadow: inset 0 2px 0 #bf4b4b;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 10px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      margin-top: 12px;
+    }
+    .primary-btn:hover { background: #a83737; }
+
+    .budget-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; border-bottom: 1px solid #3c382f; font-size: 13px; }
+    .budget-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .family-card { background: #1b1915; border: 2px solid #443e33; padding: 8px; text-align: center; font-size: 11px; }
+    .status-ok { color: #7ec876; font-weight: 700; }
+    .status-warn { color: #e6a947; font-weight: 700; }
+    .status-bad { color: #e05a5a; font-weight: 700; }
+
+    @media (max-width: 780px) {
+      #border-strip { height: 78px; min-height: 74px; }
+      #workspace { flex-direction: column; }
+      #booth-panel { width: 100%; min-width: 0; height: 45%; border-right: none; border-bottom: 4px solid #141310; flex-direction: row; flex-wrap: wrap; }
+      #booth-window-wrap { width: 38%; height: calc(100% - 86px); border-bottom: none; border-right: 3px solid #1a1915; }
+      #dialogue-box { width: 62%; height: calc(100% - 86px); border-bottom: none; }
+      #radio-unit { width: 100%; height: 40px; padding: 3px 6px; display: flex; align-items: center; gap: 6px; }
+      .radio-top { margin-bottom: 0; flex-shrink: 0; }
+      .radio-dial { flex: 1; min-height: 22px; font-size: 9px; white-space: nowrap; text-overflow: ellipsis; }
+      #booth-controls { width: 100%; height: 44px; display: flex; padding: 4px 6px; }
+      .booth-btn { flex: 1; padding: 4px; font-size: 9.5px; }
+      .booth-btn.return-btn { grid-column: auto; padding: 4px; font-size: 9.5px; }
+      .np-columns { grid-template-columns: 1fr; }
+      .desk-prop canvas { transform: scale(0.72); transform-origin: bottom right; }
+      .doc-card { transform: scale(0.9); transform-origin: top left; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <div id="top-bar">
+      <div class="hud-group">
+        <div class="hud-badge pixel-font" id="hud-regime" style="border-color:#8f2d2d; color:#f2c97d; font-size:12px;">KAPIKULE 1986</div>
+        <div class="hud-badge">GÜN <strong id="hud-day">1</strong>/100</div>
+        <div class="hud-badge">TARİH: <strong id="hud-date">14.11.1986</strong></div>
+        <div class="hud-badge">SAAT: <strong id="hud-clock">08:00</strong></div>
+        <div class="hud-badge">HAVA: <strong id="hud-weather">SİSLİ</strong></div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-badge">KASA: <strong id="hud-money">2.500 TL</strong></div>
+        <div class="hud-badge">İHTAR: <strong id="hud-citations">0</strong></div>
+        <button id="btn-news-modal" class="hud-btn">GAZETE</button>
+        <button id="btn-sound" class="hud-btn" title="Sesi Aç/Kapat">SES: AÇIK</button>
+        <button id="btn-help" class="hud-btn">YARDIM</button>
+      </div>
+    </div>
+
+    <!-- Top Border Gate Pixel Canvas -->
+    <div id="border-strip">
+      <canvas id="border-canvas"></canvas>
+      <button id="speaker-btn">SIRADAKİ!</button>
+      <button id="attack-stop-btn">⚠ SALDIRGANI DURDUR! ⚠</button>
+      <div id="queue-indicator">SIRADA BEKLEYEN: <strong id="queue-count">6</strong></div>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <div id="workspace">
+      <!-- Left: Guard Booth -->
+      <div id="booth-panel">
+        <div id="booth-window-wrap">
+          <canvas id="portrait-canvas" class="inspectable" data-doc="booth" data-key="face" title="Yolcuyu incelemek için tıkla"></canvas>
+          <div id="booth-fog"></div>
+          <button id="btn-wipe-glass" title="Buğulanan camı sil">CAMI SİL</button>
+          <div id="booth-glass-bars"></div>
+          <div id="booth-shutter" class="closed">GİŞE KAPALI</div>
+        </div>
+
+        <!-- 1986 Retro Booth Radio -->
+        <div id="radio-unit">
+          <div class="radio-top">
+            <div class="radio-brand">
+              <span class="radio-led" id="radio-led"></span>
+              <span>RADYO TRT</span>
+            </div>
+            <div class="radio-btns">
+              <button class="radio-btn" id="radio-power">AÇ</button>
+              <button class="radio-btn active" data-ch="0" id="radio-ch-0">TRT-1</button>
+              <button class="radio-btn" data-ch="1" id="radio-ch-1">MÜZİK</button>
+              <button class="radio-btn" data-ch="2" id="radio-ch-2">TELSİZ</button>
+            </div>
+          </div>
+          <div class="radio-dial" id="radio-dial">Radyo kapalı. Gündem, 80'ler müziği veya sınır telsizi için AÇ'a bas.</div>
+        </div>
+
+        <div id="dialogue-box">
+          <div class="msg-line system">T.C. İçişleri Bakanlığı — Kapıkule Hudut Kapısı. 100 Günlük Görev başladı.</div>
+        </div>
+
+        <div id="booth-controls">
+          <button id="btn-inspect" class="booth-btn">İNCELEME MODU</button>
+          <button id="btn-interrogate" class="booth-btn" disabled>SORGULA</button>
+          <button id="btn-detain" class="booth-btn detain" disabled>TUTUKLA</button>
+          <button id="btn-bribe" class="booth-btn bribe-btn">RÜŞVETİ AL</button>
+          <button id="btn-end-shift" class="booth-btn" style="display:none;">MESAİYİ BİTİR</button>
+          <button id="btn-return" class="booth-btn return-btn" disabled>PASAPORTU TESLİM ET</button>
+        </div>
+
+        <div id="citation-tray"></div>
+      </div>
+
+      <!-- Right: Officer's Desk -->
+      <div id="desk-panel">
+        <div id="desk-toolbar">
+          <div class="desk-tabs">
+            <button class="doc-tab" id="tab-passport">PASAPORT</button>
+            <button class="doc-tab" id="tab-permit" style="display:none;">GİRİŞ İZNİ</button>
+            <button class="doc-tab" id="tab-newspaper">GAZETE</button>
+            <button class="doc-tab highlight" id="tab-rules">MEVZUAT DEFTERİ</button>
+          </div>
+          <div style="font-size:10.5px; color:#cfc4b0;">Belgeleri sürükle, çay-poğaça-sigara eşliğinde damganı bas.</div>
+        </div>
+
+        <div id="inspect-banner">
+          İNCELEME MODU AKTİF — Şüpheli alana veya eşleşmeyen iki bilgiye tıkla! (Kapatmak için tekrar bas)
+        </div>
+
+        <div id="desk-surface">
+          <!-- Large Physical Pixel-Art Desk Props resting directly on the wooden desk (Draggable + Interactive) -->
+          <div id="canteen-tray">
+            <button class="desk-prop" id="btn-family-photo" style="right: 36px; top: 18px;" title="Aile fotoğrafına bak (Sürüklenebilir)">
+              <canvas id="photo-frame-canvas" width="38" height="44" style="width:86px; height:100px;"></canvas>
+              <span class="prop-tag">AİLE FOTOĞRAFI</span>
+            </button>
+            <button class="desk-prop" id="btn-tea" style="right: 28px; bottom: 26px;" title="Tavşan kanı ince belli çay — Tıkla yudumla, sürükle taşı">
+              <canvas id="tea-canvas" width="46" height="54" style="width:115px; height:135px;"></canvas>
+              <span class="prop-tag" id="tea-label">ÇAY (3 YUDUM)</span>
+            </button>
+            <button class="desk-prop" id="btn-pogaca" style="right: 158px; bottom: 22px;" title="Kırmızı yazılı kese kağıdında sıcak poğaça — Tıkla ısır, sürükle taşı">
+              <canvas id="pogaca-canvas" width="52" height="50" style="width:130px; height:125px;"></canvas>
+              <span class="prop-tag" id="pogaca-label">POĞAÇA (2 ISIRIK)</span>
+            </button>
+            <button class="desk-prop" id="btn-smoke" style="right: 302px; bottom: 20px;" title="Marlboro Red, Çakmak & Cam Küllük — Tıkla yak/çek, sürükle taşı">
+              <canvas id="smoke-canvas" width="68" height="58" style="width:170px; height:145px;"></canvas>
+              <span class="prop-tag" id="smoke-label">MARLBORO RED & KÜLLÜK</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slide-out Stamp Bar -->
+        <div id="stamp-bar">
+          <button id="stamp-toggle">MÜHÜR</button>
+          <div id="stamp-tray-body">
+            <button id="stamp-approve" class="stamp-action approve" disabled>ONAYLANDI</button>
+            <button id="stamp-deny" class="stamp-action deny" disabled>REDDEDİLDİ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start / Intro Modal -->
+  <div id="modal-start" class="modal-overlay">
+    <div class="modal-box">
+      <h1 class="modal-title">EVRAKLAR, LÜTFEN!</h1>
+      <p class="modal-sub">KAPIKULE HUDUT KAPISI — 100 GÜNLÜK GÖREV (1986–1987)</p>
+      <div style="font-size:12px; line-height:1.52; color:#ded5c3; background:#1c1a16; border:2px solid #3d382e; padding:12px;">
+        <p style="margin:0 0 8px 0;"><strong>100 Günlük Hikaye:</strong> 14 Kasım 1986'dan 21 Şubat 1987'ye uzanan 100 günlük görevde her oyun bambaşka yolcularla karşılaşırsın. Siyasi krizler, kar tipileri, <strong>askeri darbe / sıkıyönetim</strong> ve <strong>bombalı sınır saldırıları</strong> görevin akışını değiştirir.</p>
+        <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+          <li><strong>Masanın Keyfi:</strong> Sağ alttaki dumanı tüten <strong>ince belli çay</strong>, kırmızı baskılı kese kağıdında <strong>poğaça</strong> ve <strong>Marlboro Red & küllük</strong> tamamen atmosfer içindir — dilediğin an tıkla.</li>
+          <li><strong>Bombalı Saldırılar:</strong> Üstteki sınır kamerasında bir saldırgan koşmaya başladığında kırmızı <strong>SALDIRGANI DURDUR</strong> düğmesine zamanında bas!</li>
+          <li><strong>1987 Mühür Değişimi:</strong> 49. günde yeni yıla (1987) girilir ve geçerli resmi mühür <strong>#87</strong> olur.</li>
+        </ul>
+      </div>
+      <div class="day-select-row">
+        <span>Başlangıç Günü:</span>
+        <select id="start-day-select">
+          <option value="1">Gün 1 — Göreve Başlama (14.11.1986)</option>
+          <option value="4">Gün 4 — İlk Kar Tipisi & Arananlar</option>
+          <option value="7">Gün 7 — ASKERİ DARBE & SIKIYÖNETİM</option>
+          <option value="12">Gün 12 — Sınırda Bombalı Saldırı Alarmı</option>
+          <option value="49">Gün 49 — 1987 Yeni Yıl & #87 Mühür</option>
+          <option value="100">Gün 100 — Büyük Final Günü</option>
+        </select>
+      </div>
+      <button id="btn-start-game" class="primary-btn">MESAİYE BAŞLA</button>
+    </div>
+  </div>
+
+  <!-- Morning Newspaper Modal -->
+  <div id="modal-news" class="modal-overlay hidden">
+    <div class="modal-box newspaper-modal">
+      <div class="np-masthead">
+        <h2>HUDUT POSTASI</h2>
+        <div class="np-meta">
+          <span id="np-date">14 KASIM 1986</span>
+          <span id="np-weather-meta">HAVA: SİSLİ</span>
+          <span id="np-edition">GÜN 1 / 100</span>
+        </div>
+      </div>
+      <div id="np-headline" class="np-main-headline">KAPIKULE'DE GURBETÇİ YOĞUNLUĞU</div>
+      <div class="np-columns">
+        <div id="np-col-1"></div>
+        <div id="np-col-2"></div>
+      </div>
+      <div id="np-effect" class="np-effect-box"></div>
+      <button id="btn-close-news" class="primary-btn">GAZETEYİ MASAYA KOY & GÖREVE BAŞLA</button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="modal-help" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 class="modal-title" style="font-size:22px;">MEMUR EL KİTABI</h2>
+      <div style="font-size:12px; line-height:1.55; color:#ded5c3;">
+        <p><strong>Masa Eşyaları (Tamamen Keyif):</strong> Dumanı tüten <strong>çayı</strong> yudumlayabilir, kese kağıdındaki <strong>poğaçadan</strong> ısırabilir, <strong>Marlboro Red & küllükten</strong> sigara yakıp dumanını izleyebilirsin. Hiçbiri oyun zorluğunu veya bütçeni olumsuz etkilemez.</p>
+        <p><strong>Bombalı Saldırılar:</strong> Sınır kapısına doğru koşan bir saldırgan belirip siren çaldığında üstteki kırmızı <strong>SALDIRGANI DURDUR!</strong> düğmesine hızla bas; yetişemezsen patlama olur ve mesai acil kilitlenir.</p>
+        <p><strong>Kısayollar:</strong> <kbd>Space</kbd> Sıradaki &nbsp;|&nbsp; <kbd>I</kbd> İnceleme &nbsp;|&nbsp; <kbd>M</kbd> Mühür &nbsp;|&nbsp; <kbd>R</kbd> Radyo &nbsp;|&nbsp; <kbd>C</kbd> Çay</p>
+      </div>
+      <button id="btn-close-help" class="primary-btn">ANLAŞILDI</button>
+    </div>
+  </div>
+
+  <!-- End of Day Budget Modal -->
+  <div id="modal-eod" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 class="modal-title" id="eod-title" style="font-size:24px;">GÜN 1 SONU — BÜTÇE</h2>
+      <p class="modal-sub" id="eod-sub">14 Kasım 1986 — Mesai Tamamlandı</p>
+
+      <div style="background:#1c1a16; border:2px solid #3f3a30; padding:10px; margin-bottom:12px;">
+        <div class="budget-row"><span>Önceki Bakiye</span><strong id="eod-prev">2.500 TL</strong></div>
+        <div class="budget-row"><span>İşlem Maaşı (<span id="eod-count">0</span> doğru)</span><strong style="color:#7ec876;" id="eod-salary">+0 TL</strong></div>
+        <div class="budget-row" id="eod-bonus-row" style="display:none;"><span>Prim / Rüşvet Geliri</span><strong style="color:#7ec876;" id="eod-bonus">+0 TL</strong></div>
+        <div class="budget-row"><span>İhtar Cezaları</span><strong style="color:#e05a5a;" id="eod-fines">-0 TL</strong></div>
+      </div>
+
+      <div style="background:#1c1a16; border:2px solid #3f3a30; padding:10px;">
+        <div style="font-size:11px; color:#b8ae9b; margin-bottom:6px; text-transform:uppercase;">Giderler (Ödemek istediklerini seç)</div>
+        <div class="budget-row">
+          <label class="budget-toggle"><input type="checkbox" id="exp-rent" checked disabled /> Kira (Zorunlu)</label>
+          <strong id="cost-rent-label">-2.500 TL</strong>
+        </div>
+        <div class="budget-row">
+          <label class="budget-toggle"><input type="checkbox" id="exp-food" checked /> Yemek (Aile Beslenmesi)</label>
+          <strong id="cost-food-label">-1.500 TL</strong>
+        </div>
+        <div class="budget-row">
+          <label class="budget-toggle"><input type="checkbox" id="exp-heat" checked /> Kömür / Soba (Isınma)</label>
+          <strong id="cost-heat-label">-1.000 TL</strong>
+        </div>
+        <div class="budget-row" id="exp-med-row" style="display:none;">
+          <label class="budget-toggle"><input type="checkbox" id="exp-med" checked /> İlaç (Hasta Tedavisi)</label>
+          <strong>-1.000 TL</strong>
+        </div>
+        <div class="budget-row" style="border-bottom:none; padding-top:10px; font-size:14px;">
+          <span>Kalan Bakiye</span>
+          <strong id="eod-net" style="color:var(--amber);">0 TL</strong>
+        </div>
+      </div>
+
+      <div class="family-grid" id="eod-family"></div>
+      <div id="eod-status-note" style="margin-top:8px; font-size:11.5px; color:#d4c7aa; text-align:center;"></div>
+      <div id="eod-warning" style="margin-top:6px; font-size:12px; color:#f0a8a8; text-align:center;"></div>
+      <button id="btn-next-day" class="primary-btn">ERTESİ GÜNE GEÇ</button>
+    </div>
+  </div>
+
+  <!-- Game Over / 100-Day Victory Modal -->
+  <div id="modal-gameover" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 class="modal-title" id="gameover-title" style="color:#e05a5a;">GÖREVDEN ALINDIN</h2>
+      <p class="modal-sub" id="gameover-reason">Bütçe tükendi ve ailen geçinemedi.</p>
+      <div id="gameover-stats" style="background:#1c1a16; border:2px solid #443d32; padding:12px; font-size:13px; line-height:1.6;"></div>
+      <button id="btn-restart" class="primary-btn">YENİ OYUNA BAŞLA</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       WEB AUDIO SYNTHESIZER
+       ========================================================================= */
+    const SFX = {
+      ctx: null, muted: false, radioTimer: null, radioStep: 0,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'square', vol = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      noise(dur, vol = 0.06, cutoff = 1200, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const bufSize = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = cutoff;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(t);
+      },
+      speaker() { this.noise(0.06, 0.05, 1600, 0); this.tone(410, 0.08, 'sawtooth', 0.07, 0.02); this.tone(550, 0.14, 'sawtooth', 0.07, 0.11); },
+      paper() { this.noise(0.07, 0.05, 2000); },
+      stamp() {
+        this.tone(520, 0.03, 'square', 0.05, 0);
+        this.tone(120, 0.11, 'triangle', 0.22, 0.17);
+        this.tone(62, 0.14, 'sawtooth', 0.18, 0.18);
+        this.noise(0.08, 0.12, 550, 0.17);
+        this.tone(310, 0.05, 'triangle', 0.05, 0.34);
+      },
+      sipTea() { this.noise(0.2, 0.07, 1500, 0); this.tone(320, 0.08, 'sine', 0.05, 0.14); this.tone(480, 0.09, 'sine', 0.04, 0.22); },
+      pourTea() { for (let i = 0; i < 4; i++) this.tone(550 + i * 90, 0.05, 'sine', 0.045, i * 0.06); this.noise(0.24, 0.05, 2400, 0); },
+      crunch() { this.noise(0.07, 0.1, 1800, 0); this.noise(0.08, 0.09, 1100, 0.09); this.noise(0.06, 0.08, 1600, 0.18); },
+      lighter() { this.tone(920, 0.03, 'square', 0.06, 0); this.noise(0.12, 0.08, 2200, 0.03); },
+      puff() { this.noise(0.22, 0.05, 950, 0); this.noise(0.18, 0.035, 1600, 0.24); },
+      wipeGlass() { this.tone(720, 0.08, 'sine', 0.04, 0); this.noise(0.14, 0.06, 2200, 0); this.tone(860, 0.08, 'sine', 0.04, 0.1); },
+      printer() { for (let i = 0; i < 6; i++) this.tone(240 + (i % 2) * 90, 0.04, 'sawtooth', 0.06, i * 0.055); },
+      blip(pitch = 220) { this.tone(pitch + Math.random() * 35, 0.045, 'square', 0.04); },
+      explosion() {
+        this.tone(75, 0.55, 'sawtooth', 0.28, 0);
+        this.tone(45, 0.7, 'triangle', 0.26, 0.04);
+        this.noise(0.75, 0.24, 380, 0);
+        this.noise(0.45, 0.14, 1400, 0.12);
+      },
+      guardShot() { this.noise(0.09, 0.18, 1800, 0); this.tone(180, 0.06, 'sawtooth', 0.14, 0); },
+      speakSyllable(voice) {
+        if (this.muted || !voice) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        const f = voice.baseFreq + (Math.random() - 0.5) * voice.variance;
+        osc.type = voice.wave;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(60, f * (0.86 + Math.random() * 0.28)), t + 0.065);
+        filter.type = 'bandpass';
+        filter.frequency.value = voice.formant;
+        filter.Q.value = 3.2;
+        gain.gain.setValueAtTime(0.065, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.08);
+      },
+      radioStatic() { this.noise(0.14, 0.07, 2600); this.tone(180, 0.04, 'square', 0.04); },
+      alarm() { this.tone(680, 0.12, 'sawtooth', 0.1, 0); this.tone(520, 0.15, 'sawtooth', 0.1, 0.13); this.tone(680, 0.14, 'sawtooth', 0.1, 0.29); },
+      chime() { this.tone(523, 0.08, 'triangle', 0.07, 0); this.tone(659, 0.12, 'triangle', 0.07, 0.09); },
+      coin() { this.tone(880, 0.07, 'sine', 0.08, 0); this.tone(1174, 0.14, 'sine', 0.08, 0.07); },
+      startRadioMusic() {
+        this.stopRadioMusic();
+        const melody = [220, 233, 277, 293, 277, 233, 220, 0, 329, 293, 277, 233, 220, 196, 220, 0];
+        this.radioTimer = setInterval(() => {
+          if (!G.radio.on || G.radio.channel !== 1 || this.muted) return;
+          const note = melody[this.radioStep % melody.length];
+          this.radioStep++;
+          if (note > 0) {
+            this.tone(note, 0.24, 'triangle', 0.032, 0);
+            if (this.radioStep % 4 === 1) this.tone(note / 2, 0.32, 'sine', 0.025, 0);
+          }
+        }, 360);
+      },
+      stopRadioMusic() { if (this.radioTimer) { clearInterval(this.radioTimer); this.radioTimer = null; } }
+    };
+
+    /* =========================================================================
+       100-DAY CALENDAR & HISTORICAL-FICTION CAMPAIGN ENGINE (1986 -> 1987)
+       ========================================================================= */
+    const COUNTRIES = {
+      TR: { name: 'Türkiye', cls: 'country-tr', code: 'TR', cities: ['İstanbul', 'Ankara', 'İzmir', 'Edirne', 'Bursa', 'Trabzon'] },
+      DE: { name: 'Almanya', cls: 'country-de', code: 'DE', cities: ['Münih', 'Berlin', 'Köln', 'Frankfurt', 'Hamburg'] },
+      BG: { name: 'Bulgaristan', cls: 'country-bg', code: 'BG', cities: ['Sofya', 'Filibe', 'Varna', 'Burgaz'] },
+      GR: { name: 'Yunanistan', cls: 'country-gr', code: 'GR', cities: ['Atina', 'Selanik', 'Dedeağaç', 'Kavala'] },
+      YU: { name: 'Yugoslavya', cls: 'country-yu', code: 'YU', cities: ['Belgrad', 'Üsküp', 'Saraybosna', 'Zagreb'] },
+      IR: { name: 'İran', cls: 'country-ir', code: 'IR', cities: ['Tahran', 'Tebriz', 'Meşhed', 'İsfahan'] }
+    };
+
+    const FAKE_CITIES = ['Kastamonistan', 'Yeni Kapıkule', 'Trakyakent', 'Balkanabad', 'Eski Münih', 'Gümrüköy', 'Sınırşehir'];
+
+    // Combinatorial Name Pools -> 2,000+ unique people across 100 days!
+    const FIRST_NAMES = {
+      M: {
+        TR: ['Mehmet', 'Ahmet', 'Mustafa', 'Hasan', 'İbrahim', 'Hüseyin', 'Osman', 'Kemal', 'Yusuf', 'Murat', 'Orhan', 'Turgut', 'Metin', 'Necati', 'Selim', 'Kadir'],
+        DE: ['Hans', 'Klaus', 'Peter', 'Stefan', 'Dieter', 'Wolfgang', 'Jürgen', 'Werner', 'Heinz', 'Rolf'],
+        BG: ['İvan', 'Georgi', 'Nikolay', 'Todor', 'Dimitar', 'Petar', 'Stoyan', 'Hristo', 'Krasimir'],
+        GR: ['Nikos', 'Yorgo', 'Kostas', 'Dimitris', 'Vasilis', 'Andreas', 'Spiros', 'Stavros'],
+        YU: ['Marko', 'Dragan', 'Emir', 'Milan', 'Zoran', 'Goran', 'Miloş', 'Kemal', 'Tarik'],
+        IR: ['Ali', 'Mehdi', 'Rıza', 'Ferhad', 'Hüseyin', 'Dariuş', 'Behram', 'Kamran']
+      },
+      F: {
+        TR: ['Fatma', 'Ayşe', 'Emine', 'Zeynep', 'Hatice', 'Elif', 'Meryem', 'Sevim', 'Nurten', 'Gülşen', 'Hülya', 'Filiz', 'Serpil', 'Leyla'],
+        DE: ['Helga', 'Ingrid', 'Sabine', 'Monika', 'Ursula', 'Petra', 'Karin', 'Brigitte'],
+        BG: ['Elena', 'Maria', 'Nadejda', 'Vanya', 'Svetla', 'Desislava', 'Tanya'],
+        GR: ['Eleni', 'Maria', 'Sofia', 'Katerina', 'Despina', 'İrini', 'Vasiliki'],
+        YU: ['Jelena', 'Amina', 'İvana', 'Milica', 'Vesna', 'Dragana', 'Selma'],
+        IR: ['Meryem', 'Leyla', 'Şirin', 'Parisa', 'Nilofer', 'Fatemeh', 'Sima']
+      }
+    };
+
+    const LAST_NAMES = {
+      TR: ['Yılmaz', 'Kaya', 'Demir', 'Çelik', 'Şahin', 'Aydın', 'Öztürk', 'Arslan', 'Doğan', 'Kılıç', 'Aslan', 'Çetin', 'Kara', 'Koç', 'Kurt', 'Özkan', 'Polat', 'Yıldız', 'Acar', 'Korkmaz'],
+      DE: ['Weber', 'Richter', 'Hoffman', 'Becker', 'Braun', 'Schmidt', 'Meyer', 'Wagner', 'Schulz', 'Bauer', 'Koch', 'Klein'],
+      BG: ['Petrov', 'Dimitrov', 'Stoyanov', 'İvanov', 'Georgiev', 'Todorov', 'Nikolov', 'Kolev', 'Hristov'],
+      GR: ['Papadopoulos', 'Dimitriou', 'Vlahos', 'Georgiou', 'Nikou', 'Konstantinu', 'Makris', 'Petridis'],
+      YU: ['Kovaçeviç', 'Petroviç', 'Hadziç', 'Jovanoviç', 'Markoviç', 'Begiç', 'Kostiç', 'Popoviç', 'Nikoliç'],
+      IR: ['Rızayi', 'Hüseyni', 'Muhammedi', 'Kerimi', 'Alizade', 'Ferhadi', 'Kazımi', 'Ahmadi']
+    };
+
+    const PURPOSES = [
+      { key: 'Turizm', speech: ['Gezmek için İstanbul\'a gidiyorum.', 'Kapadokya ve İzmir\'i göreceğim.', 'Tatil için geldim.'] },
+      { key: 'Transit', speech: ['Sadece transit geçeceğim, yüküm var.', 'Tırla Ortadoğu\'ya geçiyorum, transit.', 'Durmadan geçeceğim, transit.'] },
+      { key: 'Aile Ziyareti', speech: ['Akrabalarımı ziyarete geldim.', 'Ailemi görmeye geldim memur bey.', 'Düğün için aile ziyaretine geldim.'] },
+      { key: 'Çalışma', speech: ['Fabrikada teknik servis işim var.', 'İstanbul\'da ticari görüşmem var.', 'Çalışma iznimle geldim.'] }
+    ];
+    const DURATIONS = ['3 Gün', '7 Gün', '14 Gün', '30 Gün', '90 Gün'];
+    const MONTH_NAMES = ['', 'OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
+
+    function getDateForDay(day) {
+      const base = new Date(1986, 10, 14); // 14 Nov 1986
+      base.setDate(base.getDate() + (day - 1));
+      return { d: base.getDate(), m: base.getMonth() + 1, y: base.getFullYear() };
+    }
+
+    function getValidSealForDay(day) {
+      return day >= 49 ? 'T.C. DIŞİŞLERİ MÜHÜR #87' : 'T.C. DIŞİŞLERİ MÜHÜR #86';
+    }
+
+    function getFakeSealsForDay(day) {
+      return day >= 49
+        ? ['T.C. DIŞİŞLERİ MÜHÜR #86', 'KAPIKULE ÖZEL DAMGA', 'GEÇERSİZ / SİLİK MÜHÜR']
+        : ['T.C. DIŞİŞLERİ MÜHÜR #85', 'KAPIKULE ÖZEL DAMGA', 'GEÇERSİZ / SİLİK MÜHÜR'];
+    }
+
+    // Structured 100-Day Historical-Fiction Arc with Dynamic Daily Variety
+    function getDayEvent(day, prevAttackHappened = false) {
+      const dt = getDateForDay(day);
+      const sealCode = day >= 49 ? '#87' : '#86';
+
+      // Specific Milestone Days across the 100-day arc:
+      if (day === 1) return {
+        id: 'normal_opening', weather: 'mist', weatherLabel: 'SİSLİ 8°C', isCoup: false, martialLaw: false, attackChance: 0,
+        headline: 'KAPIKULE\'DE SONBAHAR YOĞUNLUĞU',
+        col1: 'Avrupa\'dan izne gelen gurbetçiler ve Balkan tırları Kapıkule Hudut Kapısı\'nda uzun kuyruklar oluşturdu. 100 günlük kritik kış dönemi bugün başlıyor.',
+        col2: 'Edirne Valiliği, sınır güvenliğinin titizlikle korunacağını ve sahte evraklara kesinlikle göz yumulmayacağını duyurdu.',
+        effect: 'SINIR ETKİSİ: Standart pasaport kontrolü (Tarih, Fotoğraf, Şehir, Cinsiyet). Maaş: 1.000 TL.',
+        wage: 1000, foodCost: 1500, heatCost: 1000, rentCost: 2500, bannedCountries: [],
+        radioNews: ['TRT-1 HABER: Edirne Kapıkule\'de gurbetçi geçişleri sakin. Hava 8 derece, sisli.', 'TRT-1 EKONOMİ: Kömür ve temel gıda fiyatları sabit seyrediyor.'],
+        radioPolice: ['TELSİZ [KAPIKULE-1]: Gişeler normal.', 'TELSİZ [NÖBET]: Kırtasiyeden pasaport bastıran "Cemil Kosta" yine bölgede görüldü!']
+      };
+
+      if (day === 2 || day === 3) return {
+        id: 'border_tension', weather: 'rain', weatherLabel: 'YAĞMURLU 4°C', isCoup: false, martialLaw: false, attackChance: 0,
+        headline: day === 2 ? 'BALKAN HATTINDA GERGİNLİK: VİZE ŞARTI' : 'SAĞANAK ALTINDA SAHTE MÜHÜR ŞEBEKESİ',
+        col1: 'Komşu ülkelerle yaşanan diplomatik sürtüşmenin ardından İçişleri Bakanlığı acil genelge yayınladı. Tüm yabancı uyruklulardan resmi Giriş İzni istenecek.',
+        col2: 'T.C. vatandaşları muaf tutulurken, bazı yolcuların el altından rüşvet teklif ettiği bildirildi.',
+        effect: `SINIR ETKİSİ: Yabancılardan GİRİŞ İZNİ ve "${sealCode} MÜHÜR" zorunlu! (T.C. vatandaşları muaf)`,
+        wage: 1050, foodCost: 1500, heatCost: 1000, rentCost: 2500, bannedCountries: [],
+        radioNews: ['TRT-1 HABER: Yabancı yolcular için Giriş İzni uygulaması yürürlükte.', 'TRT-1 HAVA: Trakya\'da sağanak sürüyor; yarın kar tipisi bekleniyor.'],
+        radioPolice: ['TELSİZ [İSTİHBARAT]: Sahte "#85" veya silik mühürlü giriş izinlerine dikkat!']
+      };
+
+      if (day >= 4 && day <= 6) return {
+        id: 'economic_crisis', weather: 'snow', weatherLabel: 'KARLI -4°C ❄', isCoup: false, martialLaw: false, attackChance: day === 6 ? 0.45 : 0,
+        headline: day === 4 ? 'BALKANLAR\'DAN KAR TİPİSİ VE ANKARA\'DA KRİZ!' : `ANKARA'DA HÜKÜMET KRİZİ DERİNLEŞİYOR (GÜN ${day})`,
+        col1: 'Yoğun kar yağışı Kapıkule\'yi beyaza bürüdü! Enflasyonun fırlamasıyla gıda ve kömür fiyatlarına zam gelirken Ankara\'da siyasi tansiyon dorukta.',
+        col2: 'Emniyet, kar fırtınasından faydalanmak isteyen kaçakçılar için "Arananlar Bülteni" dağıttı.',
+        effect: 'KARLI GÜN & KRİZ: Gişe camın buğulanır, yolcular kar içinde gelir. ARANANLAR\'ı TUTUKLA (+1.500 TL)! Yemek 2.000 TL.',
+        wage: 1150, foodCost: 2000, heatCost: 1500, rentCost: 2500, bannedCountries: [],
+        radioNews: ['TRT-1 HAVA: Edirne ve Kapıkule\'de kar kalınlığı 25 cm\'yi aştı!', 'TRT-1 ANKARA: Güvenlik Kurulu gece yarısı olağanüstü toplanıyor...'],
+        radioPolice: ['TELSİZ [ACİL]: Aranan şahıs karlı kuyrukta olabilir! ARANANLAR sekmesini kontrol edin.', 'TELSİZ [ANKARA]: Birliklerde olağandışı hareketlilik bildirildi...']
+      };
+
+      if (day === 7) return {
+        id: 'military_coup', weather: 'snow', weatherLabel: 'TİPİ -6°C ❄', isCoup: true, martialLaw: true, attackChance: 0.35,
+        headline: 'FLAŞ: ASKERİ DARBE! SIKIYÖNETİM İLAN EDİLDİ!',
+        col1: 'Dondurucu kar fırtınasının ortasında Ankara\'da yönetime el koyan askeri komite, TRT\'den Sıkıyönetim Bildirisi okudu. Kapıkule önüne zırhlı tanklar konuşlandı.',
+        col2: 'Yeni rejim, Bulgaristan (BG) ve İran (IR) pasaportlu tüm girişleri derhal durdurdu. Kurallara uymayan memurlara ağır para cezası uygulanacak.',
+        effect: 'SIKIYÖNETİM EMRİ: BULGARİSTAN (BG) ve İRAN (IR) YASAK — İSTİSNASIZ REDDET! Maaş 1.350 TL, İhtar Cezası 1.000 TL!',
+        wage: 1350, foodCost: 2000, heatCost: 1500, rentCost: 2500, bannedCountries: ['BG', 'IR'],
+        radioNews: ['TRT-1 SIKIYÖNETİM BİLDİRİSİ: Vatandaşlarımızın sükunetini koruması önemle duyurulur.', 'TRT-1 SINIR EMRİ: Bulgaristan ve İran pasaportlu girişler yasaklanmıştır.'],
+        radioPolice: ['TELSİZ [KOMUTANLIK]: Kapıkule önüne tank konuşlandı. Yasaklı ülkelere geçit yok!']
+      };
+
+      if (day === 12) return {
+        id: 'bomb_alert', weather: 'snow', weatherLabel: 'KARLI -5°C ❄', isCoup: true, martialLaw: true, attackChance: 1.0,
+        headline: 'ACİL İSTİHBARAT: KAPIKULE\'YE BOMBALI SALDIRI RİSKİ!',
+        col1: 'Yeraltı örgütlerinin sıkıyönetimi protesto etmek amacıyla sınır kapılarına bombalı saldırı planladığı istihbaratı alındı. Tüm nöbetçiler kırmızı alarma geçti.',
+        col2: 'Bulgaristan (BG) ve İran (IR) yasağı sürerken, sınıra doğru koşan şüpheli şahıslara anında müdahale edilmesi emredildi.',
+        effect: 'KIRMIZI ALARM: Bugün sınırda BOMBALI SALDIRI girişimi bekleniyor! Saldırganı görünce kırmızı düğmeye bas! BG & IR YASAK.',
+        wage: 1450, foodCost: 2000, heatCost: 1500, rentCost: 2500, bannedCountries: ['BG', 'IR'],
+        radioNews: ['TRT-1 ACİL: Tüm sınır kapılarında güvenlik seviyesi en üst düzeye çıkarıldı.', 'TRT-1 HAVA: Kapıkule\'de kar yağışı devam ediyor.'],
+        radioPolice: ['TELSİZ [KIRMIZI ALARM]: Gözünüz sınır kamerasında olsun! Saldırgan bariyere ulaşmadan durdurun!']
+      };
+
+      if (day === 49) return {
+        id: 'new_year_1987', weather: 'snow', weatherLabel: 'YILBAŞI KARI -7°C ❄', isCoup: false, martialLaw: false, attackChance: 0.25,
+        headline: '1987\'YE KAR ALTINDA GİRDİK: YENİ #87 MÜHÜR ZORUNLU!',
+        col1: 'Yeni yılın ilk sabahında (1 Ocak 1987) Dışişleri Bakanlığı yeni güvenlik mührüne geçti. Eski #86 mühürlü giriş izinleri bugünden itibaren geçersiz sayılacak.',
+        col2: 'Sıkıyönetim kısmen gevşetilse de İran (IR) giriş yasağı devam ediyor.',
+        effect: '1987 KURALI: Geçerli mühür artık "T.C. DIŞİŞLERİ MÜHÜR #87"! Eski #86 mühürleri REDDET! İran (IR) YASAK.',
+        wage: 1400, foodCost: 2100, heatCost: 1600, rentCost: 2600, bannedCountries: ['IR'],
+        radioNews: ['TRT-1: Tüm ulusumuzun 1987 yeni yılı kutlu olsun. Sınır kapılarında #87 mühür dönemi başladı.'],
+        radioPolice: ['TELSİZ [KAPIKULE]: Eski 1986 (#86) mühürlü giriş izinlerini artık kesinlikle kabul etmeyin!']
+      };
+
+      if (day === 100) return {
+        id: 'day_100_finale', weather: 'snow', weatherLabel: 'KARLI -2°C ❄', isCoup: false, martialLaw: false, attackChance: 0.6,
+        headline: '100. GÜN: KAPIKULE\'DE BÜYÜK MÜFETTİŞ DENETİMİ VE FİNAL!',
+        col1: 'Zorlu 100 günlük kış görevinin son gününe gelindi! Ankara\'dan gelen başmüfettiş heyeti, sınır kapısındaki tüm kayıtları değerlendirip terfi veya soruşturma kararını akşam açıklayacak.',
+        col2: 'Sivil yönetime geçiş sürecinde son sabotaj girişimlerine karşı dikkatli olunması istendi.',
+        effect: '100. GÜN FİNALİ: Bugünü başarıyla tamamla ve 100 günlük kariyerinin sonunu gör! İran (IR) YASAK, Mühür #87.',
+        wage: 1600, foodCost: 2000, heatCost: 1500, rentCost: 2500, bannedCountries: ['IR'],
+        radioNews: ['TRT-1 ÖZEL: 100 günlük kritik sınır nöbeti bugün sona eriyor. Kapıkule memurları tarihe geçti.'],
+        radioPolice: ['TELSİZ [MERKEZ]: Son mesai! Saldırılara ve sahte evraklara karşı tetikte kalın.']
+      };
+
+      // Procedural 100-Day Era Generator (Days 8–99)
+      const isMartialEra = (day >= 7 && day <= 24) || (day >= 58 && day <= 68);
+      const isCrisisEra = day >= 25 && day <= 48;
+      const isTransitionEra = day >= 69 && day <= 99;
+
+      const weatherCycle = ['snow', 'snow', 'rain', 'mist'];
+      const weather = (day >= 15 && day <= 75) ? weatherCycle[day % 3 === 0 ? 2 : 0] : weatherCycle[day % weatherCycle.length];
+      const weatherLabel = weather === 'snow' ? `KARLI -${3 + (day % 5)}°C ❄` : (weather === 'rain' ? `YAĞMURLU ${2 + (day % 4)}°C` : `SİSLİ ${6 + (day % 4)}°C`);
+
+      let banned = [];
+      if (isMartialEra) banned = ['BG', 'IR'];
+      else if (day >= 30 && day <= 40) banned = ['GR', 'IR'];
+      else if (day >= 49) banned = ['IR'];
+
+      const bannedText = banned.length ? banned.map((c) => COUNTRIES[c].name.toUpperCase()).join(' ve ') + ' YASAK! ' : '';
+
+      const headlines = prevAttackHappened
+        ? [`SON DAKİKA: KAPIKULE'DEKİ SALDIRI SONRASI GÜVENLİK ARTIRILDI (GÜN ${day})`]
+        : isMartialEra
+          ? [
+              `SIKIYÖNETİMİN ${day - 6}. GÜNÜ: SINIRDA ZIRHLI NÖBET`,
+              `ASKERİ KOMİTE'DEN YENİ GENELGE: RÜŞVETE AĞIR CEZA`,
+              `GİZLİ MUHALEFET SINIRDAN KAÇMAYA ÇALIŞIYOR`,
+              `SOKAĞA ÇIKMA YASAĞI VE KAR ALTINDA KAPIKULE`
+            ]
+          : isCrisisEra
+            ? [
+                `BALKAN HATTINDA DİPLOMATİK KRİZ TIRMANIYOR`,
+                `DÖVİZ KRİZİ VE ENFLASYON ZAMLARI KAPIDA`,
+                `TARİHİ ESER KAÇAKÇILARI SINIRA DAYANDI`,
+                `TRAKYA'DA DONDURUCU KIŞ: KÖMÜR KUYRUKLARI`
+              ]
+            : isTransitionEra
+              ? [
+                  `1987 SİVİL GEÇİŞ TARTIŞMALARI VE SABOTAJ UYARISI`,
+                  `AVRUPA'DAN HEYETLER KAPIKULE'Yİ ZİYARET EDİYOR`,
+                  `SINIRDA YENİ #87 MÜHÜR SAHTECİLİĞİ YAKALANDI`,
+                  `SEÇİM TAKVİMİ AÇIKLANIRKEN SINIRDA GERGİNLİK`
+                ]
+              : [`KAPIKULE'DE YOĞUN MESAİ (GÜN ${day})`];
+
+      const hl = headlines[day % headlines.length];
+      const attackChance = isMartialEra ? 0.28 : (isTransitionEra ? 0.26 : 0.16);
+
+      return {
+        id: `era_day_${day}`,
+        weather, weatherLabel,
+        isCoup: isMartialEra,
+        martialLaw: isMartialEra,
+        attackChance,
+        headline: hl,
+        col1: prevAttackHappened
+          ? 'Dün Kapıkule Hudut Kapısı\'nda yaşanan bombalı saldırı tüm ülkede yankı uyandırdı. Sınır güvenliği en üst seviyeye çıkarıldı.'
+          : (isMartialEra
+              ? 'Sıkıyönetim komutanlığı sınır kapılarındaki askeri denetimleri sürdürüyor. İzinsiz geçişlere ve rüşvete kesinlikle tolerans gösterilmiyor.'
+              : 'Kapıkule\'de kış şartları ve siyasi gelişmeler sınır trafiğini doğrudan etkiliyor. Memurların güncel mevzuata harfiyen uyması istendi.'),
+        col2: `Bugün geçerli resmi mühür "${sealCode}" olarak kontrol edilecek. ${banned.length ? bannedText + 'Pasaportları dikkatle inceleyin.' : 'Aranan şahısları tutuklayanlara +1.500 TL prim verilecek.'}`,
+        effect: `${isMartialEra ? 'SIKIYÖNETİM: ' : 'GÜNLÜK TALİMAT: '}${bannedText}Yabancılarda Giriş İzni (${sealCode}) zorunlu. Maaş: ${isMartialEra ? '1.350' : '1.250'} TL.`,
+        wage: isMartialEra ? 1350 : (day >= 49 ? 1350 : 1250),
+        foodCost: day >= 25 ? 2000 : 1800,
+        heatCost: weather === 'snow' ? 1500 : 1200,
+        rentCost: day >= 49 ? 2600 : 2500,
+        bannedCountries: banned,
+        radioNews: [
+          `TRT-1 HABER (${dt.d} ${MONTH_NAMES[dt.m]} ${dt.y}): ${hl}.`,
+          `TRT-1 HAVA: Kapıkule ve çevresinde hava ${weatherLabel}.`
+        ],
+        radioPolice: [
+          `TELSİZ [KAPIKULE]: Geçerli mühür ${sealCode}. ${bannedText || 'Tüm evrakları dikkatle kontrol edin.'}`,
+          'TELSİZ [ACİL]: Sınır hattında şüpheli hareketlilik görürseniz saldırı alarmına hazır olun!'
+        ]
+      };
+    }
+
+    /* =========================================================================
+       GAME STATE
+       ========================================================================= */
+    const G = {
+      day: 1,
+      date: { d: 14, m: 11, y: 1986 },
+      event: null,
+      money: 2500,
+      teaSips: 3,
+      pogacaBites: 2,
+      cigLit: false,
+      cigPuffs: 0,
+      ashCount: 0,
+      fogLevel: 0,
+      citations: 0,
+      finesToday: 0,
+      bonusToday: 0,
+      bribesTaken: 0,
+      attacksStopped: 0,
+      attacksHit: 0,
+      lastDayBombed: false,
+      processedToday: 0,
+      correctToday: 0,
+      totalCorrect: 0,
+      totalDays: 0,
+      usedNames: new Set(),
+      timeMinutes: 8 * 60,
+      endMinutes: 17 * 60,
+      shiftActive: false,
+      queue: [],
+      current: null,
+      passportStamped: null,
+      stampingBusy: false,
+      detained: false,
+      bribeAcceptedForCurrent: false,
+      inspectMode: false,
+      selectedField: null,
+      foundDiscrepancy: false,
+      interrogated: false,
+      zCounter: 10,
+      ruleTab: 'rules',
+      wantedList: [],
+      radio: { on: false, channel: 0, msgIdx: 0, tickerTimer: null },
+      talking: { active: false, timer: null, mouthOpen: false },
+      particles: [],
+      attack: { active: false, x: 0, triggeredToday: false, explosionTimer: 0, smokeParticles: [] },
+      family: [
+        { name: 'Ayşe (Eş)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
+        { name: 'Can (Oğul)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
+        { name: 'Fatma (Anne)', status: 'İYİ', hungry: 0, cold: 0, sick: false }
+      ],
+      anim: {
+        barrierAngle: 0, barrierTarget: 0,
+        walkerState: 'idle', walkerX: 110,
+        flagPhase: 0, blinkTimer: 0, sirenPhase: 0, propPhase: 0
+      },
+      clockInterval: null,
+      rafId: null
+    };
+
+    /* =========================================================================
+       HELPERS & TYPEWRITER SPEAKING ENGINE
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+    function formatDate(dt) { return `${String(dt.d).padStart(2, '0')}.${String(dt.m).padStart(2, '0')}.${dt.y}`; }
+    function formatTL(n) { return n.toLocaleString('tr-TR') + ' TL'; }
+    function formatClock(mins) { return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(Math.floor(mins % 60)).padStart(2, '0')}`; }
+
+    function generateUniqueName(gender, nat) {
+      for (let tries = 0; tries < 25; tries++) {
+        const full = `${pick(FIRST_NAMES[gender][nat])} ${pick(LAST_NAMES[nat])}`;
+        if (!G.usedNames.has(full)) {
+          G.usedNames.add(full);
+          return full;
+        }
+      }
+      return `${pick(FIRST_NAMES[gender][nat])} ${pick(LAST_NAMES[nat])}`;
+    }
+
+    function createVoiceProfile(gender, special = null) {
+      if (special === 'cemil') return { baseFreq: 215, variance: 85, wave: 'square', formant: 1050, speed: 30 };
+      if (gender === 'F') return { baseFreq: randInt(250, 325), variance: randInt(55, 90), wave: pick(['triangle', 'sine']), formant: randInt(1100, 1550), speed: randInt(28, 38) };
+      return { baseFreq: randInt(115, 185), variance: randInt(35, 65), wave: pick(['sawtooth', 'square', 'triangle']), formant: randInt(620, 980), speed: randInt(32, 44) };
+    }
+    const OFFICER_VOICE = { baseFreq: 148, variance: 28, wave: 'triangle', formant: 760, speed: 24 };
+
+    function stopTalking() {
+      if (G.talking.timer) { clearInterval(G.talking.timer); G.talking.timer = null; }
+      G.talking.active = false;
+      G.talking.mouthOpen = false;
+    }
+
+    function addLog(text, cls = '') {
+      const box = $('dialogue-box');
+      const div = document.createElement('div');
+      div.className = `msg-line ${cls}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function speakLine(text, voice, cls = '', animateMouth = true) {
+      stopTalking();
+      const box = $('dialogue-box');
+      const div = document.createElement('div');
+      div.className = `msg-line ${cls}`;
+      div.textContent = '';
+      box.appendChild(div);
+
+      let i = 0;
+      G.talking.active = animateMouth;
+      G.talking.timer = setInterval(() => {
+        if (i >= text.length) { stopTalking(); return; }
+        const ch = text[i];
+        div.textContent += ch;
+        box.scrollTop = box.scrollHeight;
+        if (i % 3 === 0 && ch !== ' ' && ch !== '"' && ch !== '.') {
+          SFX.speakSyllable(voice);
+          if (animateMouth) G.talking.mouthOpen = !G.talking.mouthOpen;
+        }
+        i++;
+      }, voice ? voice.speed : 28);
+    }
+
+    /* =========================================================================
+       PHYSICAL PIXEL-ART DESK PROPS (Papers Please Design Language!)
+       1. İnce Belli Çay + Rising Steam
+       2. Half-Torn White Bakery Paper Bag w/ Red Print + Golden Poğaça
+       3. Marlboro Red Pack + Glass Ashtray + Glowing Lit Cigarette + Smoke
+       4. Wooden Framed Family Photo
+       ========================================================================= */
+    // Persistent organic smoke & steam particle arrays for silky rising wisps
+    const STEAM_P = Array.from({ length: 14 }, (_, i) => ({
+      x: 20 + (i % 5) * 1.5, y: 20 - i * 1.3, vy: 0.14 + (i % 3) * 0.04, phase: i * 0.7, alpha: 0.25 + (i % 4) * 0.14
+    }));
+    const SMOKE_P = Array.from({ length: 22 }, (_, i) => ({
+      x: 42 + (i % 3), y: 36 - i * 1.6, vy: 0.16 + (i % 4) * 0.04, phase: i * 0.55, size: i > 12 ? 2 : 1
+    }));
+
+    function drawEllipseShadow(ctx, cx, cy, rx, ry, alpha = 0.42) {
+      ctx.save();
+      ctx.fillStyle = `rgba(14, 10, 7, ${alpha})`;
+      for (let y = -ry; y <= ry; y++) {
+        const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+        if (w > 0) ctx.fillRect(Math.floor(cx - w), Math.floor(cy + y), w * 2, 1);
+      }
+      ctx.restore();
+    }
+
+    function drawTeaProp() {
+      const c = $('tea-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 46, 54);
+      ctx.imageSmoothingEnabled = false;
+
+      // Soft multi-layered cast shadow on the wooden desk
+      drawEllipseShadow(ctx, 25, 45, 19, 6, 0.36);
+      drawEllipseShadow(ctx, 24, 44, 15, 4, 0.32);
+
+      // Classic Turkish Porcelain Saucer (Çay Tabağı)
+      drawEllipseShadow(ctx, 22, 42, 17, 6, 1.0);
+      ctx.fillStyle = '#c4baa3';
+      for (let y = -5; y <= 5; y++) {
+        const w = Math.floor(16 * Math.sqrt(Math.max(0, 1 - (y * y) / 25)));
+        ctx.fillRect(22 - w, 42 + y, w * 2, 1);
+      }
+      ctx.fillStyle = '#ebe4d3';
+      for (let y = -4; y <= 4; y++) {
+        const w = Math.floor(14 * Math.sqrt(Math.max(0, 1 - (y * y) / 16)));
+        ctx.fillRect(22 - w, 41 + y, w * 2, 1);
+      }
+      // Vintage Crimson & Gold Rim on Saucer
+      ctx.fillStyle = '#9c2222';
+      ctx.fillRect(10, 41, 24, 1);
+      ctx.fillRect(12, 43, 20, 1);
+      ctx.fillStyle = '#d4a64a';
+      ctx.fillRect(13, 42, 18, 1);
+      // Inner well of saucer
+      ctx.fillStyle = '#cfc5b0';
+      ctx.fillRect(15, 39, 14, 4);
+
+      // Two Tiny White Sugar Cubes (Küp Şeker) on the left saucer rim!
+      ctx.fillStyle = '#29221b'; ctx.fillRect(6, 37, 6, 5);
+      ctx.fillStyle = '#f2ede0'; ctx.fillRect(7, 38, 4, 3);
+      ctx.fillStyle = '#d4cebe'; ctx.fillRect(9, 39, 2, 2);
+      ctx.fillStyle = '#29221b'; ctx.fillRect(9, 39, 5, 4);
+      ctx.fillStyle = '#faf6eb'; ctx.fillRect(10, 40, 3, 2);
+
+      // Metallic Teaspoon (Çay Kaşığı) resting on right rim
+      ctx.fillStyle = '#2b2622'; ctx.fillRect(30, 39, 12, 3);
+      ctx.fillStyle = '#9aa3a8'; ctx.fillRect(31, 40, 10, 1);
+      ctx.fillStyle = '#e3ecf0'; ctx.fillRect(37, 39, 4, 2);
+      ctx.fillRect(32, 40, 3, 1);
+
+      // Authentic Curved İnce Belli Glass (tulip shape!)
+      const rows = [
+        { y: 20, w: 12 }, { y: 21, w: 12 }, { y: 22, w: 11 }, { y: 23, w: 10 },
+        { y: 24, w: 9 },  { y: 25, w: 9 },  { y: 26, w: 9 },  { y: 27, w: 10 },
+        { y: 28, w: 11 }, { y: 29, w: 12 }, { y: 30, w: 13 }, { y: 31, w: 14 },
+        { y: 32, w: 14 }, { y: 33, w: 14 }, { y: 34, w: 14 }, { y: 35, w: 13 },
+        { y: 36, w: 13 }, { y: 37, w: 12 }, { y: 38, w: 11 }, { y: 39, w: 10 },
+        { y: 40, w: 10 }
+      ];
+
+      // Dark outline & glass body
+      for (const r of rows) {
+        const x = 22 - Math.floor(r.w / 2);
+        ctx.fillStyle = '#211b16';
+        ctx.fillRect(x - 1, r.y, r.w + 2, 1);
+        ctx.fillStyle = 'rgba(205, 224, 232, 0.42)';
+        ctx.fillRect(x, r.y, r.w, 1);
+      }
+
+      // Deep Tavşan Kanı Tea Liquid (based on G.teaSips: 3, 2, 1, 0)
+      const topY = G.teaSips === 3 ? 23 : (G.teaSips === 2 ? 28 : (G.teaSips === 1 ? 33 : 41));
+      if (G.teaSips > 0) {
+        for (const r of rows) {
+          if (r.y < topY || r.y > 39) continue;
+          const x = 22 - Math.floor(r.w / 2) + 1;
+          const lw = Math.max(2, r.w - 2);
+          ctx.fillStyle = r.y === topY ? '#d6511c' : (r.y < topY + 3 ? '#a6260f' : '#6e1107');
+          ctx.fillRect(x, r.y, lw, 1);
+          // Warm amber glow in the center of the bulb
+          if (r.y >= 30 && r.y <= 36) {
+            ctx.fillStyle = '#a3240d';
+            ctx.fillRect(x + 2, r.y, Math.max(2, lw - 5), 1);
+          }
+        }
+      }
+
+      // Crisp Vertical Glass Reflections & Rim Highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fillRect(16, 20, 12, 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(17, 22, 1, 14);
+      ctx.fillRect(18, 30, 1, 6);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.fillRect(26, 23, 1, 13);
+
+      // Thick glass base
+      ctx.fillStyle = '#cbd9de';
+      ctx.fillRect(17, 39, 10, 2);
+
+      // Silky Rising Pixel Steam Particles when tea is hot!
+      if (G.teaSips > 0) {
+        for (const p of STEAM_P) {
+          p.y -= p.vy;
+          p.phase += 0.08;
+          if (p.y < 1) {
+            p.y = 19;
+            p.x = 18 + Math.random() * 8;
+          }
+          const sway = Math.sin(p.phase) * 2.2;
+          const fade = Math.max(0, Math.min(0.75, (p.y / 19) * 0.75));
+          ctx.fillStyle = `rgba(245, 242, 235, ${fade.toFixed(2)})`;
+          ctx.fillRect(Math.floor(p.x + sway), Math.floor(p.y), p.y < 8 ? 2 : 1, 2);
+        }
+      }
+    }
+
+    function drawPogacaProp() {
+      const c = $('pogaca-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 52, 50);
+      ctx.imageSmoothingEnabled = false;
+
+      // Rich cast shadow on the wooden desk
+      drawEllipseShadow(ctx, 28, 41, 22, 7, 0.38);
+      drawEllipseShadow(ctx, 27, 40, 18, 5, 0.32);
+
+      // Scattered golden crumbs on the desk wood around the bag!
+      ctx.fillStyle = '#d4953d';
+      ctx.fillRect(6, 42, 2, 1); ctx.fillRect(11, 45, 1, 1);
+      ctx.fillRect(45, 39, 2, 1); ctx.fillRect(42, 44, 1, 1);
+      ctx.fillStyle = '#f2e4c2';
+      ctx.fillRect(9, 43, 1, 1); ctx.fillRect(46, 42, 1, 1);
+
+      // Golden Baked Poğaça peeking out from top of half-torn paper bag
+      if (G.pogacaBites === 2) {
+        // Dark outline
+        ctx.fillStyle = '#2e1b0d';
+        ctx.fillRect(10, 8, 32, 18);
+        ctx.fillRect(13, 6, 26, 2);
+        // Deep golden crust
+        ctx.fillStyle = '#b56a1f';
+        ctx.fillRect(11, 9, 30, 16);
+        ctx.fillRect(14, 7, 24, 3);
+        // Warm baked mid-tone
+        ctx.fillStyle = '#d98f34';
+        ctx.fillRect(13, 9, 25, 12);
+        ctx.fillRect(16, 8, 19, 2);
+        // Glossy egg-wash top highlight
+        ctx.fillStyle = '#f0ba5d';
+        ctx.fillRect(16, 10, 16, 4);
+        ctx.fillRect(18, 9, 10, 2);
+        ctx.fillStyle = '#fae09e';
+        ctx.fillRect(19, 10, 6, 2);
+        // Black çörek otu (nigella) & white sesame seeds!
+        ctx.fillStyle = '#1c1510';
+        ctx.fillRect(17, 11, 2, 1); ctx.fillRect(26, 10, 2, 1);
+        ctx.fillRect(32, 13, 2, 1); ctx.fillRect(21, 15, 2, 1);
+        ctx.fillRect(29, 16, 1, 2);
+        ctx.fillStyle = '#faf0d7';
+        ctx.fillRect(22, 11, 2, 1); ctx.fillRect(30, 11, 2, 1);
+        ctx.fillRect(15, 14, 2, 1); ctx.fillRect(25, 14, 2, 1);
+      } else if (G.pogacaBites === 1) {
+        // Half-eaten poğaça showing soft dough + white Turkish beyaz peynir!
+        ctx.fillStyle = '#2e1b0d'; ctx.fillRect(10, 9, 20, 17);
+        ctx.fillStyle = '#c47928'; ctx.fillRect(11, 10, 17, 15);
+        ctx.fillStyle = '#e8ac4f'; ctx.fillRect(13, 11, 11, 6);
+        // Fluffy interior & white feta cheese + parsley fleck
+        ctx.fillStyle = '#eddcb9'; ctx.fillRect(24, 11, 5, 13);
+        ctx.fillStyle = '#faf7ed'; ctx.fillRect(25, 13, 4, 8);
+        ctx.fillStyle = '#3b7035'; ctx.fillRect(26, 15, 1, 1); ctx.fillRect(27, 18, 1, 1);
+        ctx.fillStyle = '#1c1510'; ctx.fillRect(16, 12, 2, 1);
+      }
+
+      // Half-torn WHITE Bakery Paper Bag (Beyaz Kese Kağıdı)
+      ctx.fillStyle = '#241e18'; // crisp pixel outline
+      ctx.fillRect(6, 20, 40, 23);
+      ctx.fillStyle = '#f0ebe0'; // bright matte white paper
+      ctx.fillRect(7, 21, 38, 21);
+
+      // Realistic Torn/Folded Top Edge of Paper Bag
+      ctx.fillStyle = '#f0ebe0';
+      ctx.fillRect(8, 19, 7, 3);
+      ctx.fillRect(19, 20, 9, 2);
+      ctx.fillRect(32, 18, 10, 4);
+      ctx.fillStyle = '#d9d2c3'; // subtle paper crease & right shadow
+      ctx.fillRect(39, 21, 6, 21);
+      ctx.fillRect(7, 38, 38, 4);
+      ctx.fillRect(16, 22, 1, 17);
+      // Slight warm butter/oil blotch on paper
+      ctx.fillStyle = '#e0d6be';
+      ctx.fillRect(11, 24, 5, 4);
+
+      // Authentic RED Tiny Bakery Print Details on the White Paper Bag!
+      ctx.fillStyle = '#b82525';
+      ctx.fillRect(11, 25, 24, 1); // red top decorative rule
+      // Tiny red wheat/bakery emblem on left
+      ctx.fillRect(12, 28, 3, 3);
+      ctx.fillStyle = '#f0ebe0'; ctx.fillRect(13, 29, 1, 1);
+      // Tiny red pixel lettering ("PASTANE / FIRIN")
+      ctx.fillStyle = '#b82525';
+      ctx.fillRect(17, 28, 2, 3); ctx.fillRect(20, 28, 1, 3);
+      ctx.fillRect(22, 28, 2, 3); ctx.fillRect(25, 28, 2, 3);
+      ctx.fillRect(28, 28, 3, 1); ctx.fillRect(28, 30, 3, 1);
+      ctx.fillRect(32, 28, 2, 3);
+      // Red bottom decorative border & tiny "AFİYET OLSUN" dots
+      ctx.fillRect(11, 33, 24, 1);
+      ctx.fillStyle = '#c94949';
+      for (let x = 14; x <= 30; x += 3) ctx.fillRect(x, 35, 2, 1);
+    }
+
+    function drawSmokeProp() {
+      const c = $('smoke-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 68, 58);
+      ctx.imageSmoothingEnabled = false;
+
+      // Cast shadows on the wooden desk for Pack, Lighter & Ashtray
+      drawEllipseShadow(ctx, 18, 49, 15, 5, 0.42);
+      drawEllipseShadow(ctx, 32, 50, 6, 3, 0.36);
+      drawEllipseShadow(ctx, 51, 48, 16, 6, 0.42);
+
+      // 1. MARLBORO RED HARD-PACK (Detailed 3/4 Perspective Pixel Art!)
+      // Dark outline
+      ctx.fillStyle = '#17120e';
+      ctx.fillRect(4, 19, 22, 31);
+      ctx.fillRect(6, 17, 19, 2);
+      // Top flap 3D lid (white + 2 cigarettes peeking out!)
+      ctx.fillStyle = '#d9d4c7';
+      ctx.fillRect(6, 18, 18, 3);
+      // Two cork-filtered cigarettes peeking slightly out of open pack!
+      ctx.fillStyle = '#d48d3b'; ctx.fillRect(8, 14, 3, 5);
+      ctx.fillStyle = '#f2ede0'; ctx.fillRect(8, 18, 3, 1);
+      ctx.fillStyle = '#c47b2b'; ctx.fillRect(12, 15, 3, 4);
+      ctx.fillStyle = '#1f1812'; ctx.fillRect(7, 14, 1, 5); ctx.fillRect(11, 14, 1, 5); ctx.fillRect(15, 15, 1, 4);
+
+      // Main crisp white lower pack body
+      ctx.fillStyle = '#f2eee4';
+      ctx.fillRect(5, 20, 18, 29);
+      // Right 3D side edge of pack (shaded red & grey)
+      ctx.fillStyle = '#8a1414'; ctx.fillRect(23, 20, 2, 13);
+      ctx.fillStyle = '#cfc9ba'; ctx.fillRect(23, 33, 2, 16);
+
+      // Iconic MARLBORO RED Chevron Roof!
+      ctx.fillStyle = '#c41818';
+      ctx.fillRect(5, 20, 18, 9);
+      // Chevron V-cut into white
+      ctx.fillStyle = '#c41818';
+      ctx.fillRect(5, 29, 7, 2);  ctx.fillRect(16, 29, 7, 2);
+      ctx.fillRect(5, 31, 5, 2);  ctx.fillRect(18, 31, 5, 2);
+      ctx.fillRect(5, 33, 3, 2);  ctx.fillRect(20, 33, 3, 2);
+      // Bright red highlight on top-left
+      ctx.fillStyle = '#e03131';
+      ctx.fillRect(6, 21, 15, 2);
+      // Gold flip-top crease line & tiny gold crest
+      ctx.fillStyle = '#d4a644';
+      ctx.fillRect(5, 27, 18, 1);
+      ctx.fillRect(12, 31, 4, 3);
+      // Bold black pixel serif "Marlboro" bar & red bottom stripe
+      ctx.fillStyle = '#1c1815';
+      ctx.fillRect(7, 36, 14, 2);
+      ctx.fillStyle = '#474039';
+      ctx.fillRect(8, 39, 12, 1);
+      ctx.fillStyle = '#c41818';
+      ctx.fillRect(9, 44, 10, 2);
+
+      // 2. Classic 1980s Red Plastic Lighter (Çakmak) next to pack
+      ctx.fillStyle = '#1c1714'; ctx.fillRect(28, 31, 7, 18);
+      ctx.fillStyle = '#b82525'; ctx.fillRect(29, 36, 5, 12);
+      ctx.fillStyle = '#e04848'; ctx.fillRect(30, 37, 1, 10); // plastic glint
+      ctx.fillStyle = '#a8b0b5'; ctx.fillRect(29, 32, 5, 4);  // metal windguard
+      ctx.fillStyle = '#e6eef2'; ctx.fillRect(30, 32, 2, 3);
+      ctx.fillStyle = '#2e2a26'; ctx.fillRect(32, 31, 2, 2);  // flint wheel
+
+      // 3. Heavy Retro Smoky-Glass Ashtray (Küllük)
+      // Outer glass body
+      ctx.fillStyle = '#1f1c18';
+      for (let y = -7; y <= 7; y++) {
+        const w = Math.floor(15 * Math.sqrt(Math.max(0, 1 - (y * y) / 49)));
+        ctx.fillRect(50 - w, 43 + y, w * 2, 1);
+      }
+      ctx.fillStyle = '#6b645c'; // thick translucent glass rim
+      for (let y = -6; y <= 6; y++) {
+        const w = Math.floor(14 * Math.sqrt(Math.max(0, 1 - (y * y) / 36)));
+        ctx.fillRect(50 - w, 42 + y, w * 2, 1);
+      }
+      // Glass rim specular highlight
+      ctx.fillStyle = '#a8a299';
+      ctx.fillRect(42, 37, 16, 1);
+      ctx.fillRect(38, 40, 2, 4);
+      // Deep inner ashtray basin
+      ctx.fillStyle = '#2e2a26';
+      for (let y = -4; y <= 4; y++) {
+        const w = Math.floor(10 * Math.sqrt(Math.max(0, 1 - (y * y) / 16)));
+        ctx.fillRect(50 - w, 42 + y, w * 2, 1);
+      }
+      // Cigarette rest notches
+      ctx.fillStyle = '#47413b';
+      ctx.fillRect(36, 41, 3, 2); ctx.fillRect(61, 41, 3, 2);
+
+      // Accumulated ash & spent butt inside ashtray
+      if (G.ashCount > 0) {
+        ctx.fillStyle = '#99968f';
+        ctx.fillRect(45, 42, Math.min(10, G.ashCount + 3), 3);
+        ctx.fillStyle = '#bfbba8';
+        ctx.fillRect(47, 43, Math.min(6, G.ashCount + 1), 1);
+        if (G.ashCount >= 2) {
+          // A tiny stubbed-out cigarette butt
+          ctx.fillStyle = '#c47b2b'; ctx.fillRect(51, 43, 3, 2);
+          ctx.fillStyle = '#d9d5c8'; ctx.fillRect(49, 43, 2, 2);
+        }
+      }
+
+      // 4. Lit Cigarette resting on Ashtray Rim + Glowing Orange Ember + Curling Smoke!
+      if (G.cigLit) {
+        // Angled cigarette resting in right notch
+        ctx.fillStyle = '#1c1612';
+        ctx.fillRect(41, 37, 19, 4);
+        // Cork filter
+        ctx.fillStyle = '#d48735'; ctx.fillRect(54, 38, 5, 2);
+        ctx.fillStyle = '#b56c22'; ctx.fillRect(54, 39, 5, 1);
+        // White paper body
+        ctx.fillStyle = '#f2efe6'; ctx.fillRect(44, 38, 10, 2);
+        ctx.fillStyle = '#d6d2c7'; ctx.fillRect(44, 39, 10, 1);
+        // Ash tip & pulsing bright orange-red glowing ember!
+        ctx.fillStyle = '#87837b'; ctx.fillRect(43, 38, 1, 2);
+        const pulse = Math.sin(G.anim.propPhase * 2.5) > 0;
+        ctx.fillStyle = pulse ? '#ff621f' : '#cc2900';
+        ctx.fillRect(42, 38, 1, 2);
+        // Subtle warm orange ember glow halo
+        ctx.fillStyle = pulse ? 'rgba(255, 110, 35, 0.38)' : 'rgba(255, 70, 20, 0.2)';
+        ctx.fillRect(40, 36, 5, 6);
+
+        // Gorgeous Curling Pixel Smoke Ribbon rising smoothly from the ember!
+        for (const p of SMOKE_P) {
+          p.y -= p.vy;
+          p.phase += 0.065;
+          if (p.y < 1) {
+            p.y = 36;
+            p.x = 42 + (Math.random() - 0.5) * 1.5;
+          }
+          const sway = Math.sin(p.phase) * (1.2 + (36 - p.y) * 0.14);
+          const fade = Math.max(0, Math.min(0.68, (p.y / 36) * 0.72));
+          ctx.fillStyle = `rgba(218, 222, 226, ${fade.toFixed(2)})`;
+          ctx.fillRect(Math.floor(p.x + sway), Math.floor(p.y), p.y < 15 ? 2 : 1, 2);
+        }
+      }
+    }
+
+    function drawFamilyPhotoIcon() {
+      const c = $('photo-frame-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 38, 44);
+      ctx.imageSmoothingEnabled = false;
+
+      // Cast shadow on desk
+      ctx.fillStyle = 'rgba(14, 10, 7, 0.42)';
+      ctx.fillRect(7, 7, 29, 35);
+
+      // Ornate Vintage Wooden Frame
+      ctx.fillStyle = '#24170c'; ctx.fillRect(4, 4, 28, 34);
+      ctx.fillStyle = '#6e4726'; ctx.fillRect(5, 5, 26, 32);
+      ctx.fillStyle = '#94653b'; ctx.fillRect(5, 5, 26, 2); ctx.fillRect(5, 5, 2, 32);
+      ctx.fillStyle = '#4a2e16'; ctx.fillRect(29, 5, 2, 32); ctx.fillRect(5, 35, 26, 2);
+      // Inner matte cream border
+      ctx.fillStyle = '#ded5bf'; ctx.fillRect(8, 8, 20, 26);
+      // Warm sepia photo background
+      ctx.fillStyle = '#b5a78d'; ctx.fillRect(10, 10, 16, 22);
+      // Ayşe (left) & Can (right) smiling pixel portraits
+      ctx.fillStyle = '#5c3b40'; ctx.fillRect(11, 22, 7, 10);
+      ctx.fillStyle = '#384c5e'; ctx.fillRect(19, 24, 6, 8);
+      ctx.fillStyle = '#3b281c'; ctx.fillRect(12, 13, 6, 8);
+      ctx.fillStyle = '#e0b899'; ctx.fillRect(13, 15, 4, 6);
+      ctx.fillStyle = '#2e2219'; ctx.fillRect(20, 17, 4, 3);
+      ctx.fillStyle = '#e6c0a1'; ctx.fillRect(20, 19, 4, 5);
+      // Glass diagonal sheen across photo
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.fillRect(11, 11, 4, 1); ctx.fillRect(10, 12, 3, 1);
+    }
+
+    function updateCanteenUI() {
+      drawTeaProp();
+      drawPogacaProp();
+      drawSmokeProp();
+      $('tea-label').textContent = G.teaSips > 0 ? `ÇAY (${G.teaSips})` : 'ÇAY TAZELE';
+      $('pogaca-label').textContent = G.pogacaBites > 0 ? `POĞAÇA (${G.pogacaBites})` : 'YENİ POĞAÇA';
+      $('smoke-label').textContent = G.cigLit ? 'FIRT ÇEK' : 'MARLBORO';
+    }
+
+    function triggerPropAnim(btnId, cls) {
+      const el = $(btnId);
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function drinkTea() {
+      SFX.init();
+      triggerPropAnim('btn-tea', 'prop-sipping');
+      if (G.teaSips > 0) {
+        G.teaSips--;
+        SFX.sipTea();
+        addLog(pick([
+          'Tavşan kanı sıcak çaydan bir yudum aldın, mis gibi.',
+          'İnce belli çaydan bir yudum... Dumanı tüterken mesai keyifli.',
+          'Sıcak demli çay içini ısıttı.'
+        ]), 'cozy');
+      } else {
+        G.teaSips = 3;
+        SFX.pourTea();
+        addLog('Çaycı camdan taze demli bir bardak çay daha uzattı (ikram).', 'cozy');
+      }
+      updateCanteenUI();
+    }
+
+    function eatPogaca() {
+      SFX.init();
+      triggerPropAnim('btn-pogaca', 'prop-biting');
+      if (G.pogacaBites > 0) {
+        G.pogacaBites--;
+        SFX.crunch();
+        addLog(pick([
+          'Kese kağıdındaki sıcak peynirli poğaçadan kocaman bir ısırık aldın.',
+          'Fırından yeni çıkmış poğaça çayın yanına çok yakıştı.'
+        ]), 'cozy');
+      } else {
+        G.pogacaBites = 2;
+        SFX.paper();
+        addLog('Kantin görevlisi kırmızı yazılı beyaz kese kağıdında taze poğaça bıraktı.', 'cozy');
+      }
+      updateCanteenUI();
+    }
+
+    function useSmokeProp() {
+      SFX.init();
+      triggerPropAnim('btn-smoke', 'prop-puffing');
+      if (!G.cigLit) {
+        G.cigLit = true;
+        G.cigPuffs = 3;
+        SFX.lighter();
+        addLog('Kırmızı paketten bir Marlboro Red çıkarıp yaktın. Dumanı gişeye yayılıyor.', 'cozy');
+      } else {
+        G.cigPuffs--;
+        G.ashCount = Math.min(6, G.ashCount + 1);
+        SFX.puff();
+        if (G.cigPuffs <= 0) {
+          G.cigLit = false;
+          addLog('Son fırtı çekip sigarayı küllüğe söndürdün.', 'cozy');
+        } else {
+          addLog('Derin bir fırt çektin, küllüğe külünü silktin.', 'cozy');
+        }
+      }
+      updateCanteenUI();
+    }
+
+    /* =========================================================================
+       BORDER BOMBING / TERRORIST ATTACK MECHANIC (Papers, Please style!)
+       ========================================================================= */
+    function triggerBorderAttack() {
+      if (G.attack.active || !G.shiftActive) return;
+      const canvas = $('border-canvas');
+      G.attack.active = true;
+      G.attack.triggeredToday = true;
+      G.attack.x = (canvas.width || 240) - 12;
+      G.attack.explosionTimer = 0;
+
+      SFX.alarm();
+      $('attack-stop-btn').style.display = 'block';
+      addLog('⚠ ACİL ALARM! Sınır kapısına doğru bombalı saldırgan koşuyor! "SALDIRGANI DURDUR!" düğmesine bas!', 'alert');
+    }
+
+    function stopBorderAttack() {
+      if (!G.attack.active) return;
+      G.attack.active = false;
+      G.attacksStopped++;
+      G.bonusToday += 1500;
+      $('attack-stop-btn').style.display = 'none';
+      SFX.guardShot();
+      setTimeout(() => SFX.chime(), 160);
+      addLog('KAHRAMANCA MÜDAHALE! Güvenlik ekibi saldırganı bariyere ulaşmadan etkisiz hale getirdi! (+1.500 TL prim)', 'system');
+    }
+
+    function detonateBorderBomb() {
+      G.attack.active = false;
+      G.attack.explosionTimer = 55;
+      G.attacksHit++;
+      G.lastDayBombed = true;
+      $('attack-stop-btn').style.display = 'none';
+      SFX.explosion();
+
+      const app = $('app');
+      app.classList.remove('blast-shake');
+      void app.offsetWidth;
+      app.classList.add('blast-shake');
+
+      addLog('💥 PATLAMA! Kapıkule bariyerinde bomba patladı! Güvenlik nedeniyle kapı kilitlendi, mesai acil sonlandırılıyor!', 'alert');
+      stopTalking();
+      G.current = null;
+      G.passportStamped = null;
+      renderTravelerDocs();
+      $('booth-shutter').classList.add('closed');
+      $('speaker-btn').disabled = true;
+      $('btn-return').disabled = true;
+      $('btn-detain').disabled = true;
+      $('stamp-approve').disabled = true;
+      $('stamp-deny').disabled = true;
+
+      setTimeout(() => {
+        if (G.shiftActive) finishShift();
+      }, 2100);
+    }
+
+    /* =========================================================================
+       RADIO CONTROLLER
+       ========================================================================= */
+    function updateRadioDisplay() {
+      const led = $('radio-led');
+      const dial = $('radio-dial');
+      const pwr = $('radio-power');
+      led.classList.toggle('on', G.radio.on);
+      dial.classList.toggle('on', G.radio.on);
+      pwr.textContent = G.radio.on ? 'KAPAT' : 'AÇ';
+      pwr.classList.toggle('active', G.radio.on);
+      [0, 1, 2].forEach((ch) => $(`radio-ch-${ch}`).classList.toggle('active', G.radio.channel === ch));
+
+      if (!G.radio.on) {
+        dial.textContent = 'Radyo kapalı. Gündem, 80\'ler müziği veya sınır telsizi için AÇ\'a bas.';
+        SFX.stopRadioMusic();
+        return;
+      }
+      if (G.radio.channel === 0) {
+        SFX.stopRadioMusic();
+        dial.textContent = G.event.radioNews[G.radio.msgIdx % G.event.radioNews.length];
+      } else if (G.radio.channel === 1) {
+        dial.textContent = 'TRT-3 FM 92.4 ♪ "Trakya Akşamları" — 1986 Retro Synth Yayını ♪';
+        SFX.startRadioMusic();
+      } else {
+        SFX.stopRadioMusic();
+        dial.textContent = G.event.radioPolice[G.radio.msgIdx % G.event.radioPolice.length];
+      }
+    }
+    function toggleRadio() { SFX.init(); G.radio.on = !G.radio.on; SFX.radioStatic(); updateRadioDisplay(); }
+    function setRadioChannel(ch) { SFX.init(); G.radio.channel = ch; if (!G.radio.on) G.radio.on = true; G.radio.msgIdx = 0; SFX.radioStatic(); updateRadioDisplay(); }
+
+    /* =========================================================================
+       PROCEDURAL PIXEL-ART PORTRAIT (Winter Clothes + Snow Dusting)
+       ========================================================================= */
+    const SKINS = ['#e2b89b', '#d4a37f', '#c28e6b', '#ecc7ae', '#b07b58'];
+    const HAIRS = ['#261e19', '#4a3525', '#786e65', '#6b472a', '#1b1b1b', '#9c8b75'];
+    const COATS = ['#3e4a3d', '#4f3a2e', '#2f3d4f', '#523438', '#47433b', '#36454f', '#5c4d3c'];
+    const SCARVES = ['#8f2d2d', '#2b5240', '#b57b24', '#394f6e', '#6e3b5c'];
+
+    function createAppearance(gender) {
+      return {
+        gender, skin: pick(SKINS), hairColor: pick(HAIRS),
+        hairStyle: gender === 'F' ? pick(['bob', 'long', 'scarf', 'bun']) : pick(['short', 'parted', 'bald', 'curly', 'hat']),
+        facialHair: gender === 'M' ? pick(['none', 'none', 'mustache', 'beard', 'mustache']) : 'none',
+        glasses: Math.random() < 0.25, coat: pick(COATS), scarfColor: pick(SCARVES),
+        winterHat: Math.random() < 0.65, faceWidth: pick([10, 11, 12]),
+        bgTone: pick(['#353d34', '#3b3730', '#2f383d', '#403632'])
+      };
+    }
+
+    function mutateAppearance(app) {
+      const copy = { ...app };
+      const c = pick(['hairStyle', 'glasses', 'facialHair', 'hairColor']);
+      if (c === 'glasses') copy.glasses = !copy.glasses;
+      else if (c === 'hairColor') copy.hairColor = copy.hairColor === '#261e19' ? '#9c8b75' : '#261e19';
+      else if (c === 'facialHair') copy.facialHair = copy.facialHair === 'none' ? 'beard' : 'none';
+      else copy.hairStyle = copy.gender === 'F' ? (copy.hairStyle === 'scarf' ? 'bob' : 'scarf') : (copy.hairStyle === 'bald' ? 'hat' : 'bald');
+      return copy;
+    }
+
+    function drawPixelPortrait(canvas, app, isPhoto = false, blinking = false, mouthOpen = false) {
+      const ctx = canvas.getContext('2d');
+      const W = 36, H = 42;
+      canvas.width = W; canvas.height = H;
+      ctx.imageSmoothingEnabled = false;
+
+      const isSnow = !isPhoto && G.event && G.event.weather === 'snow';
+      const isRain = !isPhoto && G.event && G.event.weather === 'rain';
+
+      ctx.fillStyle = isPhoto ? '#bfb8a4' : (isSnow ? '#36434d' : app.bgTone);
+      ctx.fillRect(0, 0, W, H);
+
+      if (!isPhoto) {
+        ctx.fillStyle = 'rgba(0,0,0,0.14)';
+        for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
+        if (isSnow) {
+          ctx.fillStyle = 'rgba(235, 246, 255, 0.75)';
+          const tick = Math.floor(G.anim.blinkTimer * 0.4);
+          for (let i = 0; i < 12; i++) ctx.fillRect((i * 11 + tick) % W, (i * 7 + tick * 2) % H, 1, 1);
+        } else if (isRain) {
+          ctx.fillStyle = 'rgba(170, 200, 220, 0.45)';
+          const tick = Math.floor(G.anim.blinkTimer * 1.4);
+          for (let i = 0; i < 10; i++) ctx.fillRect((i * 9 + tick) % W, (i * 11 + tick * 3) % H, 1, 3);
+        }
+      }
+
+      const cx = Math.floor(W / 2), fw = app.faceWidth, fx = cx - Math.floor(fw / 2);
+
+      ctx.fillStyle = app.coat;
+      ctx.fillRect(cx - 13, 27, 26, 15);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(cx - 13, 27, 3, 15);
+      ctx.fillRect(cx + 10, 27, 3, 15);
+
+      if (isSnow) {
+        ctx.fillStyle = '#c4baa8'; ctx.fillRect(cx - 8, 26, 16, 4);
+        ctx.fillStyle = app.scarfColor; ctx.fillRect(cx - 6, 25, 12, 4); ctx.fillRect(cx + 2, 28, 3, 8);
+      } else {
+        ctx.fillStyle = '#dcd4c0'; ctx.fillRect(cx - 3, 28, 6, 5);
+        ctx.fillStyle = '#6b2c2c'; ctx.fillRect(cx - 1, 31, 2, 7);
+      }
+
+      ctx.fillStyle = app.skin; ctx.fillRect(cx - 3, 24, 6, 4);
+      if (app.hairStyle === 'long') { ctx.fillStyle = app.hairColor; ctx.fillRect(fx - 2, 10, fw + 4, 17); }
+      else if (app.hairStyle === 'scarf') { ctx.fillStyle = '#6e4c54'; ctx.fillRect(fx - 3, 8, fw + 6, 19); ctx.fillStyle = '#52343b'; ctx.fillRect(fx - 2, 24, fw + 4, 5); }
+
+      ctx.fillStyle = app.skin;
+      ctx.fillRect(fx - 1, 15, 2, 4); ctx.fillRect(fx + fw - 1, 15, 2, 4);
+      ctx.fillRect(fx, 10, fw, 15);
+      if (isSnow) { ctx.fillStyle = 'rgba(200, 90, 90, 0.35)'; ctx.fillRect(fx + 1, 18, 2, 2); ctx.fillRect(fx + fw - 3, 18, 2, 2); }
+      ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(fx + fw - 2, 10, 2, 15);
+
+      if (isSnow && app.winterHat && app.hairStyle !== 'scarf') {
+        ctx.fillStyle = app.scarfColor; ctx.fillRect(fx - 1, 6, fw + 2, 6);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(fx - 1, 10, fw + 2, 2);
+        ctx.fillStyle = '#e8eff5'; ctx.fillRect(cx - 1, 4, 3, 2);
+      } else {
+        ctx.fillStyle = app.hairColor;
+        if (app.hairStyle === 'short') { ctx.fillRect(fx, 8, fw, 4); ctx.fillRect(fx, 10, 2, 3); ctx.fillRect(fx + fw - 2, 10, 2, 3); }
+        else if (app.hairStyle === 'parted') { ctx.fillRect(fx - 1, 8, fw + 1, 4); ctx.fillRect(fx, 11, 4, 2); }
+        else if (app.hairStyle === 'curly') { ctx.fillRect(fx - 1, 7, fw + 2, 5); ctx.fillRect(fx - 2, 10, 2, 4); ctx.fillRect(fx + fw, 10, 2, 4); }
+        else if (app.hairStyle === 'bob') { ctx.fillRect(fx - 2, 8, fw + 4, 4); ctx.fillRect(fx - 2, 11, 2, 11); ctx.fillRect(fx + fw, 11, 2, 11); }
+        else if (app.hairStyle === 'bun') { ctx.fillRect(cx - 3, 5, 6, 4); ctx.fillRect(fx, 8, fw, 4); }
+        else if (app.hairStyle === 'long') { ctx.fillRect(fx - 1, 8, fw + 2, 4); }
+        else if (app.hairStyle === 'hat') { ctx.fillStyle = '#4a453b'; ctx.fillRect(fx - 2, 7, fw + 4, 4); ctx.fillStyle = '#2d2a24'; ctx.fillRect(fx - 3, 10, fw + 6, 2); }
+        else if (app.hairStyle === 'scarf') { ctx.fillStyle = '#6e4c54'; ctx.fillRect(fx - 2, 8, fw + 4, 3); }
+      }
+
+      if (isSnow) {
+        ctx.fillStyle = '#eef7ff';
+        ctx.fillRect(cx - 12, 27, 4, 1); ctx.fillRect(cx - 11, 26, 2, 1);
+        ctx.fillRect(cx + 7, 27, 5, 1); ctx.fillRect(cx + 9, 26, 2, 1);
+        ctx.fillRect(fx, 6, 3, 1); ctx.fillRect(fx + fw - 4, 6, 3, 1); ctx.fillRect(cx, 7, 2, 1);
+      }
+
+      ctx.fillStyle = '#241c17'; ctx.fillRect(cx - 4, 14, 3, 1); ctx.fillRect(cx + 1, 14, 3, 1);
+      if (blinking) {
+        ctx.fillStyle = '#3d2f27'; ctx.fillRect(cx - 3, 16, 2, 1); ctx.fillRect(cx + 1, 16, 2, 1);
+      } else {
+        ctx.fillStyle = '#f2ede2'; ctx.fillRect(cx - 4, 16, 3, 2); ctx.fillRect(cx + 1, 16, 3, 2);
+        ctx.fillStyle = '#1b1714'; ctx.fillRect(cx - 3, 16, 1, 2); ctx.fillRect(cx + 2, 16, 1, 2);
+      }
+
+      if (app.glasses) {
+        ctx.fillStyle = '#1f1c18';
+        ctx.fillRect(cx - 5, 15, 4, 1); ctx.fillRect(cx - 5, 18, 4, 1); ctx.fillRect(cx - 5, 15, 1, 4);
+        ctx.fillRect(cx - 1, 16, 2, 1);
+        ctx.fillRect(cx + 1, 15, 4, 1); ctx.fillRect(cx + 1, 18, 4, 1); ctx.fillRect(cx + 4, 15, 1, 4);
+      }
+
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(cx - 1, 17, 2, 3);
+      if (app.facialHair === 'mustache') { ctx.fillStyle = app.hairColor; ctx.fillRect(cx - 3, 20, 6, 2); }
+      else if (app.facialHair === 'beard') { ctx.fillStyle = app.hairColor; ctx.fillRect(fx + 1, 20, fw - 2, 5); ctx.fillRect(cx - 3, 20, 6, 2); }
+
+      if (mouthOpen && !isPhoto) {
+        ctx.fillStyle = '#331715'; ctx.fillRect(cx - 2, 21, 4, 3);
+        ctx.fillStyle = '#994842'; ctx.fillRect(cx - 1, 23, 2, 1);
+      } else {
+        ctx.fillStyle = '#633732'; ctx.fillRect(cx - 2, 22, 4, 1);
+      }
+
+      if (isPhoto) { ctx.fillStyle = 'rgba(92, 76, 52, 0.24)'; ctx.fillRect(0, 0, W, H); }
+    }
+
+    /* =========================================================================
+       BORDER CHECKPOINT TOP SCENE (Snow, Rain, Tank, Attacker & Bomb Blast!)
+       ========================================================================= */
+    function initParticles(w, h) {
+      G.particles = [];
+      for (let i = 0; i < 65; i++) {
+        G.particles.push({ x: Math.random() * w, y: Math.random() * h, vx: -0.25 - Math.random() * 0.4, vy: 0.3 + Math.random() * 0.6 });
+      }
+    }
+
+    function renderBorderScene() {
+      const canvas = $('border-canvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const scale = 3;
+      const w = Math.max(160, Math.floor(rect.width / scale));
+      const h = Math.max(30, Math.floor(rect.height / scale));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h; initParticles(w, h);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const isMartial = G.event && G.event.martialLaw;
+      const weather = G.event ? G.event.weather : 'mist';
+      const isSnow = weather === 'snow';
+      const isRain = weather === 'rain';
+
+      if (isMartial) { ctx.fillStyle = '#332022'; ctx.fillRect(0, 0, w, Math.floor(h * 0.55)); ctx.fillStyle = '#472c2c'; ctx.fillRect(0, Math.floor(h * 0.32), w, Math.floor(h * 0.24)); }
+      else if (isSnow) { ctx.fillStyle = '#4f5d69'; ctx.fillRect(0, 0, w, Math.floor(h * 0.55)); ctx.fillStyle = '#6c7c8a'; ctx.fillRect(0, Math.floor(h * 0.32), w, Math.floor(h * 0.24)); }
+      else if (isRain) { ctx.fillStyle = '#2e383d'; ctx.fillRect(0, 0, w, Math.floor(h * 0.55)); ctx.fillStyle = '#3c484d'; ctx.fillRect(0, Math.floor(h * 0.32), w, Math.floor(h * 0.24)); }
+      else { ctx.fillStyle = '#3b4245'; ctx.fillRect(0, 0, w, Math.floor(h * 0.55)); ctx.fillStyle = '#4c5252'; ctx.fillRect(0, Math.floor(h * 0.32), w, Math.floor(h * 0.24)); }
+
+      ctx.fillStyle = isSnow ? '#9db0bd' : (isMartial ? '#261c1c' : '#2d332c');
+      ctx.fillRect(0, Math.floor(h * 0.48), w, 6);
+
+      const groundY = Math.floor(h * 0.56);
+      ctx.fillStyle = isSnow ? '#c9d7e0' : '#302f2b';
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.fillStyle = isSnow ? '#e6f1f7' : '#47453e';
+      ctx.fillRect(0, groundY, w, 3);
+      if (isSnow) { ctx.fillStyle = '#8b99a3'; ctx.fillRect(0, groundY + 6, w, 2); ctx.fillRect(0, groundY + 10, w, 1); }
+
+      if (isMartial) {
+        const tx = 14, ty = groundY - 12;
+        ctx.fillStyle = '#38402e'; ctx.fillRect(tx, ty + 4, 28, 7); ctx.fillRect(tx + 7, ty, 13, 5); ctx.fillRect(tx + 20, ty + 1, 12, 2);
+        ctx.fillStyle = '#1c1d18'; ctx.fillRect(tx + 1, ty + 10, 26, 4);
+        if (isSnow) { ctx.fillStyle = '#e8f3fa'; ctx.fillRect(tx + 7, ty - 1, 12, 1); ctx.fillRect(tx + 1, ty + 3, 7, 1); }
+      }
+
+      const boothX = 56, boothY = groundY - 21;
+      ctx.fillStyle = '#4d4a41'; ctx.fillRect(boothX, boothY, 34, 23);
+      ctx.fillStyle = '#2b2923'; ctx.fillRect(boothX - 2, boothY - 3, 38, 4);
+      if (isSnow) { ctx.fillStyle = '#edf6fc'; ctx.fillRect(boothX - 2, boothY - 5, 38, 2); ctx.fillRect(boothX, boothY - 6, 24, 1); }
+      ctx.fillStyle = isSnow ? '#95b2c2' : '#738275'; ctx.fillRect(boothX + 4, boothY + 4, 14, 9);
+      ctx.fillStyle = '#22211d'; ctx.fillRect(boothX + 22, boothY + 5, 9, 18);
+
+      if (isMartial || G.attack.active) {
+        G.anim.sirenPhase += G.attack.active ? 0.35 : 0.14;
+        ctx.fillStyle = Math.sin(G.anim.sirenPhase) > 0 ? '#ff3b3b' : '#5e1414';
+        ctx.fillRect(boothX + 12, boothY - 7, 4, 3);
+      }
+
+      ctx.fillStyle = '#24231f'; ctx.fillRect(boothX + 36, 4, 94, 11);
+      ctx.fillStyle = isMartial ? '#a61c1c' : '#8f2d2d'; ctx.fillRect(boothX + 37, 5, 92, 9);
+      if (isSnow) { ctx.fillStyle = '#eef7ff'; ctx.fillRect(boothX + 36, 3, 94, 1); }
+      ctx.fillStyle = '#f2e8d0'; ctx.font = 'bold 6px monospace';
+      ctx.fillText(isMartial ? 'SIKIYÖNETİM' : 'T.C. KAPIKULE', boothX + 51, 11);
+
+      const poleX = boothX + 28;
+      ctx.fillStyle = '#8c887d'; ctx.fillRect(poleX, 3, 1, boothY - 3);
+      G.anim.flagPhase += 0.08;
+      const wave = Math.round(Math.sin(G.anim.flagPhase));
+      ctx.fillStyle = '#b82525'; ctx.fillRect(poleX + 1, 4, 11, 7); ctx.fillRect(poleX + 12, 4 + wave, 4, 7);
+      ctx.fillStyle = '#f5f0e6'; ctx.fillRect(poleX + 4, 6, 2, 3); ctx.fillRect(poleX + 5, 5, 2, 1); ctx.fillRect(poleX + 5, 9, 2, 1); ctx.fillRect(poleX + 9, 7, 1, 1);
+
+      const gateX = boothX + 44, gateY = groundY - 2;
+      G.anim.barrierAngle += (G.anim.barrierTarget - G.anim.barrierAngle) * 0.12;
+      ctx.fillStyle = '#292722'; ctx.fillRect(gateX - 2, gateY - 8, 5, 10);
+      ctx.save();
+      ctx.translate(gateX, gateY - 6);
+      ctx.rotate(-G.anim.barrierAngle);
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 === 0 ? '#c93434' : '#ebe4d5'; ctx.fillRect(i * 6, -1, 6, 3); }
+      ctx.restore();
+
+      const qCount = G.queue.length;
+      for (let i = 0; i < Math.min(qCount, 9); i++) {
+        const px = gateX + 48 + i * 11, py = groundY - 8 + (i % 2);
+        ctx.fillStyle = '#1c1b18'; ctx.fillRect(px, py + 7, 4, 4);
+        ctx.fillStyle = COATS[i % COATS.length]; ctx.fillRect(px - 1, py + 2, 6, 6);
+        ctx.fillStyle = SKINS[i % SKINS.length]; ctx.fillRect(px, py - 2, 4, 4);
+        if (isSnow) { ctx.fillStyle = '#edf6fc'; ctx.fillRect(px, py - 3, 4, 1); }
+      }
+
+      // Active Border Attacker sprinting toward gate with blinking bomb!
+      if (G.attack.active) {
+        G.attack.x -= 0.72;
+        const ax = Math.floor(G.attack.x), ay = groundY - 8;
+        ctx.fillStyle = '#141210'; ctx.fillRect(ax, ay + 7, 4, 4);
+        ctx.fillStyle = '#7d1515'; ctx.fillRect(ax - 1, ay + 2, 6, 6);
+        ctx.fillStyle = '#1f1c1a'; ctx.fillRect(ax, ay - 2, 4, 4); // dark mask
+        // Blinking bomb in hand
+        ctx.fillStyle = Math.floor(G.anim.sirenPhase) % 2 === 0 ? '#ff3838' : '#ffe659';
+        ctx.fillRect(ax - 3, ay + 3, 3, 3);
+        if (G.attack.x <= gateX + 6) {
+          detonateBorderBomb();
+        }
+      }
+
+      // Pixel Explosion Effect if bomb detonated!
+      if (G.attack.explosionTimer > 0) {
+        G.attack.explosionTimer--;
+        const ex = gateX + 4, ey = groundY - 6;
+        const rad = 28 - Math.abs(G.attack.explosionTimer - 35) * 0.55;
+        ctx.fillStyle = G.attack.explosionTimer > 42 ? '#ffffff' : '#ff6b1a';
+        ctx.fillRect(ex - rad, ey - rad * 0.8, rad * 2, rad * 1.4);
+        ctx.fillStyle = '#ffd942';
+        ctx.fillRect(ex - rad * 0.5, ey - rad * 0.4, rad, rad * 0.8);
+        ctx.fillStyle = 'rgba(70, 68, 65, 0.7)';
+        ctx.fillRect(ex - rad * 0.9, ey - rad, rad * 1.8, rad * 0.6);
+      }
+
+      if (G.anim.walkerState !== 'idle') {
+        if (G.anim.walkerState === 'entering') { G.anim.walkerX -= 1.4; if (G.anim.walkerX <= boothX + 10) { G.anim.walkerX = boothX + 10; G.anim.walkerState = 'waiting'; } }
+        else if (G.anim.walkerState === 'leaving_ok') { G.anim.walkerX -= 1.6; if (G.anim.walkerX < -10) { G.anim.walkerState = 'idle'; G.anim.barrierTarget = 0; } }
+        else if (G.anim.walkerState === 'leaving_no') { G.anim.walkerX += 1.6; if (G.anim.walkerX > w + 10) G.anim.walkerState = 'idle'; }
+        const wx = Math.floor(G.anim.walkerX), wy = groundY - 8;
+        ctx.fillStyle = '#181714'; ctx.fillRect(wx, wy + 7, 4, 4);
+        ctx.fillStyle = G.current ? G.current.appearance.coat : '#5c4d3c'; ctx.fillRect(wx - 1, wy + 2, 6, 6);
+        ctx.fillStyle = G.current ? G.current.appearance.skin : '#e2b89b'; ctx.fillRect(wx, wy - 2, 4, 4);
+        if (isSnow) { ctx.fillStyle = '#eef7ff'; ctx.fillRect(wx, wy - 3, 4, 1); }
+      }
+
+      if (isSnow || isRain) {
+        for (const p of G.particles) {
+          p.x += isRain ? p.vx * 2.2 : p.vx;
+          p.y += isRain ? p.vy * 3.8 : p.vy;
+          if (p.y > h) { p.y = 0; p.x = Math.random() * w; }
+          if (p.x < 0) p.x = w;
+          ctx.fillStyle = isSnow ? '#eef8ff' : 'rgba(175, 210, 230, 0.55)';
+          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), 1, isSnow ? 1 : 3);
+        }
+      }
+
+      // Silky smooth rising tea steam & curling cigarette smoke animation
+      G.anim.propPhase += 0.08;
+      if (G.teaSips > 0) drawTeaProp();
+      if (G.cigLit) drawSmokeProp();
+
+      if (G.current) {
+        G.anim.blinkTimer++;
+        const isBlink = G.anim.blinkTimer % 180 > 173;
+        drawPixelPortrait($('portrait-canvas'), G.current.appearance, false, isBlink, G.talking.active && G.talking.mouthOpen);
+      }
+
+      G.rafId = requestAnimationFrame(renderBorderScene);
+    }
+
+    /* =========================================================================
+       TRAVELER GENERATOR (Unique every run across 100 Days!)
+       ========================================================================= */
+    function generateWantedForDay(day) {
+      if (day < 4) return [];
+      const gender = pick(['M', 'F']);
+      const nat = pick(['BG', 'YU', 'GR', 'TR', 'IR']);
+      return [{
+        name: generateUniqueName(gender, nat), nat, gender,
+        crime: pick(['Tarihi Eser Kaçakçılığı', 'Sahte Döviz Şebekesi', 'Sınır İhlali', 'Kaçak Silah Ticareti']),
+        appearance: createAppearance(gender)
+      }];
+    }
+
+    function makePassportNo(code) { return `${code}-${randInt(100, 999)}${String.fromCharCode(65 + randInt(0, 25))}${randInt(10, 99)}`; }
+
+    function createCemilKosta() {
+      const app = createAppearance('M');
+      app.hairStyle = 'hat'; app.facialHair = 'mustache'; app.glasses = false;
+      return {
+        isSpecial: 'cemil', isValid: false, isWanted: false, bribeOffer: 0,
+        reason: 'Sahte / elle çizilmiş pasaport (Kırtasiye yapımı!)', discrepancyType: 'fake_passport',
+        appearance: app, passportPhoto: app, voice: createVoiceProfile('M', 'cemil'), countryCode: 'FAKE',
+        passport: { countryName: 'KAPIKULESTAN', cls: 'country-fake', name: 'Cemil Kosta', gender: 'E', dob: '01.01.1950', city: 'Kırtasiye', expiry: '99.99.1999', number: 'CEMİL-001' },
+        permit: null,
+        speech: 'Selamünaleyküm memur bey! Pasaportumu evde unutmuşum, köşedeki kırtasiyeden yenisini bastırdım. Vallahi geçerli!',
+        interrogateReply: 'Hadi ama memur bey, üstünde adım yazıyor işte! Bir güzellik yap geçeyim, dönüşte lokum getiririm!'
+      };
+    }
+
+    function generateTraveler(day, forceWanted = false) {
+      const ev = G.event;
+      const validSeal = getValidSealForDay(day);
+      const fakeSeals = getFakeSealsForDay(day);
+
+      if (forceWanted && G.wantedList.length > 0) {
+        const w = G.wantedList[0];
+        const c = COUNTRIES[w.nat];
+        const pNo = makePassportNo(c.code);
+        const purpose = pick(PURPOSES);
+        const dur = pick(DURATIONS);
+        return {
+          isValid: false, isWanted: true, bribeOffer: 0,
+          reason: `Aranan şahıs (${w.name} — ${w.crime})!`, discrepancyType: 'wanted',
+          appearance: w.appearance, passportPhoto: w.appearance, voice: createVoiceProfile(w.gender), countryCode: w.nat,
+          passport: {
+            countryName: c.name, cls: c.cls, name: w.name, gender: w.gender === 'M' ? 'E' : 'K',
+            dob: `${String(randInt(1, 28)).padStart(2, '0')}.${String(randInt(1, 12)).padStart(2, '0')}.${randInt(1945, 1966)}`,
+            city: pick(c.cities),
+            expiry: `${String(randInt(1, 28)).padStart(2, '0')}.${String(randInt(1, 12)).padStart(2, '0')}.${randInt(1988, 1992)}`,
+            number: pNo
+          },
+          permit: w.nat !== 'TR' ? { name: w.name, number: pNo, purpose: purpose.key, duration: dur, expiry: '28.12.1987', seal: validSeal, sealValid: true } : null,
+          speech: `İyi günler. ${pick(purpose.speech)} ${dur} kalacağım.`,
+          interrogateReply: 'Bir yanlışlık olmalı memur bey, ben sıradan bir vatandaşım! Çabuk olun!'
+        };
+      }
+
+      const gender = pick(['M', 'F']);
+      const natPool = day === 1 ? ['TR', 'TR', 'DE', 'BG', 'GR', 'YU'] : ['TR', 'DE', 'BG', 'GR', 'YU', 'IR'];
+      const nat = pick(natPool);
+      const c = COUNTRIES[nat];
+      const name = generateUniqueName(gender, nat);
+      const app = createAppearance(gender);
+      const voice = createVoiceProfile(gender);
+      const pNo = makePassportNo(c.code);
+      const dob = `${String(randInt(1, 28)).padStart(2, '0')}.${String(randInt(1, 12)).padStart(2, '0')}.${randInt(1940, 1968)}`;
+      const validExpiry = { d: randInt(1, 28), m: randInt(1, 12), y: randInt(1988, 1992) };
+      const purpose = pick(PURPOSES);
+      const dur = pick(DURATIONS);
+
+      const isBannedCountry = ev.bannedCountries.includes(nat);
+      let isValid = isBannedCountry ? false : Math.random() < 0.5;
+      let discrepancyType = isBannedCountry ? 'banned_country' : null;
+      let reason = isBannedCountry ? `Yasaklı ülke emri: ${c.name} pasaportlu girişler yasak!` : '';
+      let bribeOffer = 0;
+
+      let passportPhoto = app;
+      let passport = {
+        countryName: c.name, cls: c.cls, name, gender: gender === 'M' ? 'E' : 'K', dob,
+        city: pick(c.cities), expiry: formatDate(validExpiry), expiryObj: validExpiry, number: pNo
+      };
+
+      let permit = null;
+      if (day >= 2 && nat !== 'TR') {
+        permit = { name, number: pNo, purpose: purpose.key, duration: dur, expiry: '30.12.1987', seal: validSeal, sealValid: true };
+      }
+
+      const snowRemark = ev.weather === 'snow' ? ' Brrr, dışarısı buz gibi, diz boyu kar var!' : '';
+      let speech = nat === 'TR'
+        ? pick([
+            `İyi günler memur bey, Almanya'dan izne geldim.${snowRemark}`,
+            `Kolay gelsin, gurbetten memlekete dönüyorum.${snowRemark}`,
+            `Merhaba memur bey, evraklarım tamam.${snowRemark}`
+          ])
+        : `Merhaba.${snowRemark} ${pick(purpose.speech)} Sürem ${dur}.`;
+
+      let interrogateReply = isBannedCountry
+        ? 'Yasağı yeni duydum memur bey! Ne olur bir istisna yapın!'
+        : 'Her şeyin doğru olması lazım memur bey, bir yanlışlık yapmış olmalısınız.';
+
+      if (!isValid && !isBannedCountry) {
+        const pool = ['expired', 'bad_city', 'bad_photo', 'bad_gender'];
+        if (day >= 2 && nat !== 'TR') pool.push('missing_permit', 'bad_permit_no', 'fake_seal');
+        if (day >= 4 && nat !== 'TR') pool.push('speech_mismatch');
+        discrepancyType = pick(pool);
+
+        if (discrepancyType === 'expired') {
+          const expObj = { d: randInt(1, 12), m: randInt(1, 10), y: 1986 };
+          passport.expiry = formatDate(expObj); passport.expiryObj = expObj;
+          reason = `Pasaportun süresi dolmuş (${passport.expiry}).`;
+          interrogateReply = 'Aman Allah\'ım! Süresinin dolduğunu hiç fark etmemişim...';
+        } else if (discrepancyType === 'bad_city') {
+          passport.city = pick(FAKE_CITIES);
+          reason = `Geçersiz veriliş yeri (${passport.city}).`;
+          interrogateReply = 'Ne demek geçersiz şehir? Bana pasaportu oradan verdiler... sanırım.';
+        } else if (discrepancyType === 'bad_photo') {
+          passportPhoto = mutateAppearance(app);
+          reason = 'Pasaport fotoğrafı gişedeki kişiyle eşleşmiyor.';
+          interrogateReply = 'Eski fotoğrafım o memur bey! Çok değiştim, biraz kilo verdim...';
+        } else if (discrepancyType === 'bad_gender') {
+          passport.gender = gender === 'M' ? 'K' : 'E';
+          reason = `Cinsiyet bilgisi uyuşmuyor (${passport.gender}).`;
+          interrogateReply = 'Nüfus dairesinde yanlış yazmışlar herhalde, ben ne yapayım?';
+        } else if (discrepancyType === 'missing_permit') {
+          permit = null;
+          reason = 'Yabancı uyruklu yolcunun Giriş İzni belgesi eksik.';
+          interrogateReply = 'Giriş izni mi? Bana kimse böyle bir belge gerektiğini söylemedi!';
+        } else if (discrepancyType === 'bad_permit_no') {
+          permit.number = makePassportNo(c.code);
+          reason = 'Giriş İznindeki pasaport numarası uyuşmuyor.';
+          interrogateReply = 'Konsoloslukta numarayı yanlış basmış olabilirler mi?';
+        } else if (discrepancyType === 'fake_seal') {
+          permit.seal = pick(fakeSeals); permit.sealValid = false;
+          reason = `Giriş İzninde geçersiz/eski mühür (${permit.seal}).`;
+          interrogateReply = 'Bunu bana sınırda bir adam verdi, resmi mühür dedi...';
+        } else if (discrepancyType === 'speech_mismatch') {
+          const otherDur = DURATIONS.find((d) => d !== dur) || '90 Gün';
+          speech = `Merhaba.${snowRemark} ${pick(purpose.speech)} Sadece ${otherDur} kalacağım.`;
+          reason = `Sözlü beyan (${otherDur}) ile Giriş İzni (${dur}) uyuşmuyor.`;
+          interrogateReply = 'Şey... kafam karıştı, belki biraz daha uzun kalırım diye düşündüm.';
+        }
+      }
+
+      const bribeChance = day === 1 ? 0.22 : (ev.martialLaw ? 0.48 : 0.35);
+      if (!isValid && Math.random() < bribeChance) {
+        bribeOffer = ev.martialLaw ? 2000 : 1500;
+        speech += ` (Alçak sesle: Memur bey, masaya bir zarf bıraktım... ${formatTL(bribeOffer)} nakit, çocuklara harçlık olsun.)`;
+      }
+
+      return { isValid, isWanted: false, bribeOffer, reason, discrepancyType, appearance: app, passportPhoto, voice, countryCode: nat, passport, permit, speech, interrogateReply };
+    }
+
+    function buildDayQueue(day) {
+      const count = 6 + Math.min(Math.floor(day / 3), 3);
+      const q = [];
+      for (let i = 0; i < count; i++) q.push(generateTraveler(day, false));
+      if (day === 1 || day === 15 || day === 49) q.splice(2, 0, createCemilKosta());
+      if (day >= 4 && G.wantedList.length > 0) q.splice(randInt(1, q.length - 1), 0, generateTraveler(day, true));
+      return q;
+    }
+
+    /* =========================================================================
+       DESK & DOCUMENT RENDERING
+       ========================================================================= */
+    function makeDraggable(el) {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || (G.inspectMode && e.target.closest('.inspectable'))) { bringToFront(el); return; }
+        dragging = true; bringToFront(el); SFX.paper(); el.setPointerCapture(e.pointerId);
+        startX = e.clientX; startY = e.clientY; origX = parseFloat(el.style.left) || 0; origY = parseFloat(el.style.top) || 0;
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const surf = $('desk-surface').getBoundingClientRect();
+        el.style.left = Math.max(4, Math.min(surf.width - 120, origX + (e.clientX - startX))) + 'px';
+        el.style.top = Math.max(4, Math.min(surf.height - 60, origY + (e.clientY - startY))) + 'px';
+      });
+      el.addEventListener('pointerup', (e) => { if (dragging) { dragging = false; try { el.releasePointerCapture(e.pointerId); } catch (_) {} } });
+    }
+    function bringToFront(el) { G.zCounter++; el.style.zIndex = G.zCounter; }
+
+    function renderNewspaperDoc() {
+      const existing = $('doc-newspaper');
+      const left = existing ? existing.style.left : '16px';
+      const top = existing ? existing.style.top : '235px';
+      if (existing) existing.remove();
+      const ev = G.event;
+      const el = document.createElement('div');
+      el.id = 'doc-newspaper'; el.className = 'doc-card news-doc';
+      el.style.left = left; el.style.top = top; el.style.zIndex = 8;
+      el.innerHTML = `
+        <div class="doc-header"><span>HUDUT POSTASI</span><span>${formatDate(G.date)}</span></div>
+        <div class="news-body">
+          <div class="news-headline" style="${ev.isCoup ? 'color:#8f1d1d;' : ''}">${ev.headline}</div>
+          <div>${ev.col1}</div>
+          <div class="news-impact">${ev.effect}</div>
+        </div>
+      `;
+      $('desk-surface').appendChild(el);
+      makeDraggable(el);
+    }
+
+    function renderRulebook() {
+      const existing = $('doc-rulebook');
+      const left = existing ? existing.style.left : '16px';
+      const top = existing ? existing.style.top : '14px';
+      if (existing) existing.remove();
+
+      const ev = G.event;
+      const validSeal = getValidSealForDay(G.day);
+      const el = document.createElement('div');
+      el.id = 'doc-rulebook'; el.className = 'doc-card rulebook-doc';
+      el.style.left = left; el.style.top = top; el.style.zIndex = G.zCounter + 1;
+
+      const rulesList = [];
+      if (ev.bannedCountries.length > 0) {
+        const names = ev.bannedCountries.map((c) => COUNTRIES[c].name.toUpperCase()).join(' ve ');
+        rulesList.push({ martial: true, html: `<strong>YASAK EMRİ:</strong> ${names} pasaportlu tüm yolcular İSTİSNASIZ REDDEDİLİR!` });
+      }
+      rulesList.push({ html: `Bugünün tarihi: <strong>${formatDate(G.date)}</strong>. Süresi dolmuş pasaportlar REDDEDİLİR.` });
+      rulesList.push({ html: 'Pasaport fotoğrafı ve cinsiyet (E/K) gişedeki kişiyle eşleşmelidir.' });
+      rulesList.push({ html: 'Veriliş yeri, ülkesine ait geçerli bir şehir olmalıdır.' });
+      if (G.day >= 2) rulesList.push({ html: `<strong>GÜN 2+:</strong> Yabancılarda <strong>Giriş İzni</strong> ve <strong>${validSeal}</strong> zorunludur.` });
+      if (G.day >= 4) rulesList.push({ html: '<strong>GÜN 4+:</strong> <strong>Arananlar</strong> sekmesindeki şahısları <strong>TUTUKLA</strong> (+1.500 TL prim).' });
+
+      let tabBody = '';
+      if (G.ruleTab === 'rules') tabBody = rulesList.map((r) => `<div class="rule-item ${r.martial ? 'martial' : ''}">${r.html}</div>`).join('');
+      else if (G.ruleTab === 'cities') tabBody = Object.values(COUNTRIES).map((c) => `<div class="rule-item"><strong>${c.name}:</strong> ${c.cities.join(', ')}</div>`).join('');
+      else if (G.ruleTab === 'wanted') {
+        tabBody = G.wantedList.length === 0
+          ? '<div class="rule-item">Bugün için aranan şahıs bülteni bulunmuyor. (4. günden itibaren aktif)</div>'
+          : G.wantedList.map((w, idx) => `
+              <div class="wanted-card inspectable" data-doc="wanted" data-key="wanted_${idx}">
+                <canvas id="wanted-canvas-${idx}"></canvas>
+                <div><div style="font-weight:700; color:#6e1919;">${w.name}</div><div style="font-size:10px;">Suç: ${w.crime}</div><div style="font-size:10px; color:#523c26;">Yakala → TUTUKLA</div></div>
+              </div>
+            `).join('');
+      }
+
+      el.innerHTML = `
+        <div class="doc-header"><span>MEVZUAT DEFTERİ</span><span>GÜN ${G.day}/100</span></div>
+        <div class="rule-tabs">
+          <button class="rule-tab-btn ${G.ruleTab === 'rules' ? 'active' : ''}" data-rtab="rules">KURALLAR</button>
+          <button class="rule-tab-btn ${G.ruleTab === 'cities' ? 'active' : ''}" data-rtab="cities">ŞEHİRLER</button>
+          <button class="rule-tab-btn ${G.ruleTab === 'wanted' ? 'active' : ''}" data-rtab="wanted">ARANANLAR</button>
+        </div>
+        <div class="rule-content">${tabBody}</div>
+      `;
+      el.querySelectorAll('.rule-tab-btn').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); G.ruleTab = btn.dataset.rtab; SFX.paper(); renderRulebook(); }));
+      $('desk-surface').appendChild(el);
+      makeDraggable(el);
+      if (G.ruleTab === 'wanted' && G.wantedList.length > 0) {
+        G.wantedList.forEach((w, idx) => { const c = $(`wanted-canvas-${idx}`); if (c) drawPixelPortrait(c, w.appearance, true, false); });
+      }
+      bindInspectables(el);
+    }
+
+    function renderTravelerDocs() {
+      ['doc-passport', 'doc-permit', 'doc-bribe'].forEach((id) => { const n = $(id); if (n) n.remove(); });
+      const t = G.current;
+      if (!t) { $('tab-permit').style.display = 'none'; return; }
+
+      const surf = $('desk-surface').getBoundingClientRect();
+      const passX = Math.max(20, Math.min(surf.width - 310, 312));
+
+      const pEl = document.createElement('div');
+      pEl.id = 'doc-passport'; pEl.className = `doc-card passport-doc ${t.passport.cls}`;
+      pEl.style.left = passX + 'px'; pEl.style.top = '18px'; bringToFront(pEl);
+      pEl.innerHTML = `
+        <div class="doc-header inspectable" data-doc="passport" data-key="country" title="Ülkeyi incele"><span>PASAPORT</span><span>${t.passport.countryName.toUpperCase()}</span></div>
+        <div class="passport-body">
+          <div class="passport-top">
+            <div class="passport-photo-wrap inspectable" data-doc="passport" data-key="photo"><canvas id="passport-photo-canvas"></canvas></div>
+            <div class="passport-fields">
+              <div class="field-row inspectable" data-doc="passport" data-key="name"><span class="field-label">Ad</span><span class="field-val">${t.passport.name}</span></div>
+              <div class="field-row inspectable" data-doc="passport" data-key="dob"><span class="field-label">Doğum</span><span class="field-val">${t.passport.dob}</span></div>
+              <div class="field-row inspectable" data-doc="passport" data-key="gender"><span class="field-label">Cinsiyet</span><span class="field-val">${t.passport.gender}</span></div>
+              <div class="field-row inspectable" data-doc="passport" data-key="city"><span class="field-label">Veriliş</span><span class="field-val">${t.passport.city}</span></div>
+            </div>
+          </div>
+          <div class="field-row inspectable" data-doc="passport" data-key="expiry"><span class="field-label">Geçerlilik Tarihi</span><span class="field-val">${t.passport.expiry}</span></div>
+          <div class="field-row inspectable" data-doc="passport" data-key="number" style="border-bottom:none;"><span class="field-label">Pasaport No</span><span class="field-val">${t.passport.number}</span></div>
+          <div id="passport-stamp-slot"></div>
+          <div id="stamp-press-arm"><div class="stamp-handle"></div><div class="stamp-metal"></div><div class="stamp-rubber" id="stamp-rubber-pad"></div></div>
+        </div>
+      `;
+      $('desk-surface').appendChild(pEl); makeDraggable(pEl);
+      drawPixelPortrait($('passport-photo-canvas'), t.passportPhoto, true, false);
+      bindInspectables(pEl);
+
+      if (t.permit) {
+        $('tab-permit').style.display = 'inline-block';
+        const permEl = document.createElement('div');
+        permEl.id = 'doc-permit'; permEl.className = 'doc-card permit-doc';
+        permEl.style.left = Math.max(16, passX - 24) + 'px'; permEl.style.top = '180px'; bringToFront(permEl);
+        permEl.innerHTML = `
+          <div class="doc-header"><span>GİRİŞ İZNİ BELGESİ</span><span>T.C.</span></div>
+          <div class="passport-body">
+            <div class="field-row inspectable" data-doc="permit" data-key="name"><span class="field-label">Ad Soyad</span><span class="field-val">${t.permit.name}</span></div>
+            <div class="field-row inspectable" data-doc="permit" data-key="number"><span class="field-label">Pasaport No</span><span class="field-val">${t.permit.number}</span></div>
+            <div class="field-row inspectable" data-doc="permit" data-key="purpose"><span class="field-label">Geliş Amacı</span><span class="field-val">${t.permit.purpose}</span></div>
+            <div class="field-row inspectable" data-doc="permit" data-key="duration"><span class="field-label">Kalış Süresi</span><span class="field-val">${t.permit.duration}</span></div>
+            <div class="seal-box inspectable" data-doc="permit" data-key="seal"><span>RESMİ MÜHÜR:</span><strong style="color:${t.permit.sealValid ? '#1f5434' : '#7a2222'};">${t.permit.seal}</strong></div>
+          </div>
+        `;
+        $('desk-surface').appendChild(permEl); makeDraggable(permEl); bindInspectables(permEl);
+      } else $('tab-permit').style.display = 'none';
+
+      if (t.bribeOffer > 0) {
+        const bEl = document.createElement('div');
+        bEl.id = 'doc-bribe'; bEl.className = 'doc-card bribe-doc';
+        bEl.style.left = Math.max(20, passX - 70) + 'px'; bEl.style.top = '115px'; bringToFront(bEl);
+        bEl.innerHTML = `
+          <div class="doc-header"><span>KATLİ ZARF (NAKİT)</span><span>+${formatTL(t.bribeOffer)}</span></div>
+          <div class="bribe-body">
+            <div>İçinde <strong>${formatTL(t.bribeOffer)}</strong> nakit banknot var.</div>
+            <div class="bribe-actions">
+              <button id="env-accept" style="background:#2d7a46; color:#fff;">CEBE AT</button>
+              <button id="env-reject" style="background:#8f2d2d; color:#fff;">GERİ İT</button>
+            </div>
+          </div>
+        `;
+        $('desk-surface').appendChild(bEl); makeDraggable(bEl);
+        $('env-accept').addEventListener('click', (e) => { e.stopPropagation(); acceptBribe(); });
+        $('env-reject').addEventListener('click', (e) => {
+          e.stopPropagation(); bEl.remove(); $('btn-bribe').style.display = 'none';
+          speakLine('Bana rüşvet teklif etmeyin! Evraklarınızı kurala göre inceleyeceğim.', OFFICER_VOICE, 'officer', false);
+        });
+      }
+    }
+
+    /* =========================================================================
+       INSPECTION MODE
+       ========================================================================= */
+    function toggleInspectMode(forceVal = null) {
+      G.inspectMode = forceVal !== null ? forceVal : !G.inspectMode;
+      document.body.classList.toggle('inspect-active', G.inspectMode);
+      $('btn-inspect').classList.toggle('active', G.inspectMode);
+      $('inspect-banner').classList.toggle('visible', G.inspectMode);
+      clearInspectSelection();
+    }
+    function clearInspectSelection() { document.querySelectorAll('.inspect-selected').forEach((n) => n.classList.remove('inspect-selected')); G.selectedField = null; }
+    function bindInspectables(root) {
+      root.querySelectorAll('.inspectable').forEach((el) => el.addEventListener('click', (e) => {
+        if (!G.inspectMode || !G.current) return;
+        e.stopPropagation(); handleInspectClick(el);
+      }));
+    }
+    function handleInspectClick(el) {
+      const doc = el.dataset.doc, key = el.dataset.key, t = G.current;
+      if (t.discrepancyType === 'banned_country' && doc === 'passport' && key === 'country') return triggerDiscrepancyFound(`YASAK İHLALİ: ${t.passport.countryName} pasaportlu girişler yasak!`);
+      if (t.discrepancyType === 'fake_passport' && doc === 'passport') return triggerDiscrepancyFound('Sahte pasaport tespit edildi! (Kırtasiye yapımı)');
+      if (t.discrepancyType === 'expired' && doc === 'passport' && key === 'expiry') return triggerDiscrepancyFound(`Çelişki: Pasaport süresi dolmuş (${t.passport.expiry}).`);
+      if (t.discrepancyType === 'bad_city' && doc === 'passport' && key === 'city') return triggerDiscrepancyFound(`Çelişki: "${t.passport.city}" geçerli bir şehir değil!`);
+      if (t.discrepancyType === 'fake_seal' && doc === 'permit' && key === 'seal') return triggerDiscrepancyFound('Çelişki: Giriş İznindeki mühür geçersiz veya eski!');
+      if (t.discrepancyType === 'speech_mismatch' && doc === 'permit' && key === 'duration') return triggerDiscrepancyFound(`Çelişki: Sözlü beyan ile belgedeki (${t.permit.duration}) uyuşmuyor!`);
+
+      if (!G.selectedField) { G.selectedField = { doc, key, el }; el.classList.add('inspect-selected'); SFX.blip(300); return; }
+      const a = G.selectedField, b = { doc, key, el }; clearInspectSelection();
+      const pair = [`${a.doc}:${a.key}`, `${b.doc}:${b.key}`].sort().join('|');
+      if (t.discrepancyType === 'bad_photo' && pair === 'booth:face|passport:photo') return triggerDiscrepancyFound('Çelişki: Pasaport fotoğrafı gişedeki kişiyle eşleşmiyor!');
+      if (t.discrepancyType === 'bad_gender' && pair === 'booth:face|passport:gender') return triggerDiscrepancyFound('Çelişki: Cinsiyet bilgisi yolcuyla uyuşmuyor!');
+      if (t.discrepancyType === 'bad_permit_no' && pair === 'passport:number|permit:number') return triggerDiscrepancyFound('Çelişki: Pasaport no ile Giriş İzni no farklı!');
+      if (t.discrepancyType === 'wanted' && pair.includes('wanted:') && (pair.includes('booth:face') || pair.includes('passport:name'))) return triggerDiscrepancyFound('EŞLEŞME! Bu kişi ARANANLAR LİSTESİNDE! "TUTUKLA" düğmesine bas!');
+      SFX.blip(150); addLog('Seçilen bilgiler arasında bir çelişki bulunamadı.', 'system');
+    }
+    function triggerDiscrepancyFound(msg) { G.foundDiscrepancy = true; toggleInspectMode(false); SFX.chime(); addLog(`TESPİT: ${msg}`, 'alert'); $('btn-interrogate').disabled = false; }
+
+    /* =========================================================================
+       CORE GAMEPLAY FLOW
+       ========================================================================= */
+    function openNewspaperModal() {
+      const ev = G.event;
+      $('np-date').textContent = `${G.date.d} ${MONTH_NAMES[G.date.m]} ${G.date.y}`;
+      $('np-weather-meta').textContent = `HAVA: ${ev.weatherLabel}`;
+      $('np-edition').textContent = `GÜN ${G.day} / 100`;
+      const hl = $('np-headline');
+      hl.textContent = ev.headline;
+      hl.classList.toggle('coup', !!ev.isCoup);
+      $('np-col-1').textContent = ev.col1;
+      $('np-col-2').textContent = ev.col2;
+      $('np-effect').textContent = ev.effect;
+      $('modal-news').classList.remove('hidden');
+      SFX.paper();
+    }
+
+    function updateFogUI() {
+      $('booth-fog').style.opacity = String(G.fogLevel);
+      $('btn-wipe-glass').style.display = G.fogLevel >= 0.35 ? 'block' : 'none';
+    }
+
+    function updateHUD() {
+      $('hud-day').textContent = G.day;
+      $('hud-date').textContent = formatDate(G.date);
+      $('hud-clock').textContent = formatClock(G.timeMinutes);
+      $('hud-weather').textContent = G.event.weatherLabel;
+      $('hud-money').textContent = formatTL(G.money);
+      $('hud-citations').textContent = G.citations;
+      $('queue-count').textContent = G.queue.length;
+      $('hud-regime').textContent = G.event.martialLaw ? 'SIKIYÖNETİM' : `KAPIKULE ${G.date.y}`;
+      document.body.classList.toggle('martial-law', !!G.event.martialLaw);
+      document.body.classList.toggle('weather-snow', G.event.weather === 'snow');
+    }
+
+    function startDay(dayNum) {
+      stopTalking();
+      G.day = dayNum;
+      G.date = getDateForDay(dayNum);
+      G.event = getDayEvent(dayNum, G.lastDayBombed);
+      G.lastDayBombed = false;
+      G.citations = 0; G.finesToday = 0; G.bonusToday = 0;
+      G.processedToday = 0; G.correctToday = 0;
+      G.teaSips = 3; G.pogacaBites = 2; G.cigLit = false; G.ashCount = 0;
+      G.fogLevel = G.event.weather === 'snow' ? 0.52 : 0;
+      G.timeMinutes = 8 * 60;
+      G.shiftActive = true;
+      G.current = null; G.passportStamped = null; G.stampingBusy = false;
+      G.detained = false; G.bribeAcceptedForCurrent = false;
+      G.attack.active = false; G.attack.triggeredToday = false; G.attack.explosionTimer = 0;
+      $('attack-stop-btn').style.display = 'none';
+      G.wantedList = generateWantedForDay(dayNum);
+      G.queue = buildDayQueue(dayNum);
+      G.ruleTab = 'rules';
+
+      $('dialogue-box').innerHTML = '';
+      addLog(`GÜN ${G.day}/100 (${formatDate(G.date)}) — ${G.event.headline}`, G.event.isCoup ? 'alert' : 'system');
+      if (G.event.weather === 'snow') addLog('Dışarıda yoğun kar yağıyor. Sıcak çayını yudumlayıp camdaki buğuyu silebilirsin.', 'cozy');
+
+      $('booth-shutter').classList.add('closed');
+      $('speaker-btn').disabled = false;
+      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = true;
+      $('btn-bribe').style.display = 'none'; $('btn-end-shift').style.display = 'none';
+      $('stamp-approve').disabled = true; $('stamp-deny').disabled = true;
+      $('stamp-bar').classList.remove('open'); $('citation-tray').innerHTML = '';
+
+      renderTravelerDocs(); renderRulebook(); renderNewspaperDoc();
+      updateRadioDisplay(); updateCanteenUI(); updateFogUI(); updateHUD();
+      openNewspaperModal();
+
+      if (G.clockInterval) clearInterval(G.clockInterval);
+      G.clockInterval = setInterval(() => {
+        if (!G.shiftActive || !$('modal-news').classList.contains('hidden')) return;
+        G.timeMinutes += 1.5;
+
+        if (G.event.weather === 'snow' && G.fogLevel < 0.85) {
+          G.fogLevel = Math.min(0.85, G.fogLevel + 0.025);
+          updateFogUI();
+        }
+
+        // Dynamic Bombing / Border Attack trigger mid-shift!
+        if (!G.attack.triggeredToday && !G.attack.active && G.processedToday >= 1 && G.event.attackChance > 0) {
+          if (Math.random() < G.event.attackChance * 0.06) {
+            triggerBorderAttack();
+          }
+        }
+
+        if (G.timeMinutes >= G.endMinutes) {
+          G.timeMinutes = G.endMinutes; updateHUD();
+          if (!G.current) finishShift();
+          else addLog('Mesai saati (17:00) doldu! Önündeki yolcuyu bitirince mesai kapanacak.', 'system');
+          clearInterval(G.clockInterval);
+          return;
+        }
+        updateHUD();
+      }, 1000);
+    }
+
+    function callNextTraveler() {
+      if (!G.shiftActive || G.current) return;
+      if (G.queue.length === 0) { finishShift(); return; }
+
+      SFX.speaker();
+      G.current = G.queue.shift();
+      G.passportStamped = null; G.stampingBusy = false; G.detained = false;
+      G.bribeAcceptedForCurrent = false; G.foundDiscrepancy = false; G.interrogated = false;
+
+      $('speaker-btn').disabled = true;
+      $('booth-shutter').classList.remove('closed');
+      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = false;
+      $('btn-bribe').style.display = G.current.bribeOffer > 0 ? 'block' : 'none';
+      $('btn-bribe').disabled = false;
+      $('stamp-approve').disabled = false; $('stamp-deny').disabled = false;
+
+      G.anim.walkerX = 210; G.anim.walkerState = 'entering';
+      drawPixelPortrait($('portrait-canvas'), G.current.appearance, false, false, false);
+      renderTravelerDocs(); updateHUD();
+
+      speakLine('SIRADAKİ! Evraklar, lütfen.', OFFICER_VOICE, 'officer', false);
+      setTimeout(() => {
+        if (!G.current) return;
+        speakLine(`"${G.current.speech}"`, G.current.voice, G.current.bribeOffer > 0 ? 'bribe' : '', true);
+      }, 650);
+    }
+
+    function stampPassport(decision) {
+      if (!G.current || G.passportStamped || G.stampingBusy) return;
+      G.stampingBusy = true;
+
+      const pEl = $('doc-passport'), arm = $('stamp-press-arm'), pad = $('stamp-rubber-pad'), slot = $('passport-stamp-slot'), desk = $('desk-panel');
+      if (pEl) bringToFront(pEl);
+      $('stamp-approve').disabled = true; $('stamp-deny').disabled = true; $('stamp-bar').classList.remove('open');
+      SFX.stamp();
+
+      if (arm && pad) {
+        pad.className = `stamp-rubber ${decision === 'APPROVED' ? 'approve-ink' : 'deny-ink'}`;
+        arm.classList.remove('slamming'); void arm.offsetWidth; arm.classList.add('slamming');
+      }
+      setTimeout(() => {
+        if (desk) { desk.classList.remove('shake-impact'); void desk.offsetWidth; desk.classList.add('shake-impact'); }
+        G.passportStamped = decision;
+        if (slot) slot.innerHTML = `<div class="stamp-mark ${decision === 'APPROVED' ? 'approved' : 'denied'}">${decision === 'APPROVED' ? 'ONAYLANDI' : 'REDDEDİLDİ'}</div>`;
+        $('btn-return').disabled = false;
+      }, 195);
+      setTimeout(() => { G.stampingBusy = false; if (arm) arm.classList.remove('slamming'); }, 480);
+    }
+
+    function acceptBribe() {
+      if (!G.current || G.current.bribeOffer <= 0 || G.bribeAcceptedForCurrent) return;
+      G.bribeAcceptedForCurrent = true; G.bribesTaken++; G.bonusToday += G.current.bribeOffer;
+      SFX.coin(); $('btn-bribe').disabled = true;
+      const env = $('doc-bribe'); if (env) env.remove();
+      addLog(`Zarfı sessizce cebe attın (+${formatTL(G.current.bribeOffer)}). Şimdi pasaportu ONAYLA ya da riske at!`, 'bribe');
+    }
+
+    function returnPassport() {
+      if (!G.current || !G.passportStamped) return;
+      stopTalking();
+      const t = G.current, playerApproved = G.passportStamped === 'APPROVED';
+      let isCorrect = false, violationMsg = '';
+
+      if (t.isWanted && playerApproved) { isCorrect = false; violationMsg = `Aranan suçlu ülkeye alındı! (${t.passport.name})`; }
+      else if (playerApproved && t.isValid) isCorrect = true;
+      else if (!playerApproved && !t.isValid) isCorrect = true;
+      else if (playerApproved && !t.isValid) {
+        if (G.bribeAcceptedForCurrent && Math.random() < 0.55) { isCorrect = true; addLog('Müfettiş bu geçişi fark etmedi... Zarf cebinde kaldı.', 'system'); }
+        else { isCorrect = false; violationMsg = G.bribeAcceptedForCurrent ? `Rüşvetli kaçak geçiş yakalandı! (${t.reason})` : t.reason; }
+      } else { isCorrect = false; violationMsg = 'Belgeleri tamamen geçerli olan yolcu reddedildi!'; }
+
+      if (playerApproved) { speakLine('Giriş onaylandı. İyi yolculuklar.', OFFICER_VOICE, 'officer', false); G.anim.barrierTarget = 1.2; G.anim.walkerState = 'leaving_ok'; }
+      else { speakLine('Girişiniz reddedildi. Geri dönün.', OFFICER_VOICE, 'officer', false); G.anim.walkerState = 'leaving_no'; }
+
+      evaluateOutcome(isCorrect, violationMsg, false);
+    }
+
+    function detainTraveler() {
+      if (!G.current) return;
+      stopTalking();
+      const t = G.current;
+      SFX.alarm(); addLog('GÜVENLİK! Bu şahsı derhal gözaltına alın!', 'alert');
+      G.anim.walkerState = 'leaving_no';
+      if (t.isWanted) { G.bonusToday += 1500; addLog('TEBRİKLER! Aranan kaçakçı yakalandı. (+1.500 TL prim)', 'system'); evaluateOutcome(true, '', true); }
+      else if (!t.isValid) evaluateOutcome(true, '', true);
+      else evaluateOutcome(false, 'Suçsuz ve belgeleri tam bir yolcu haksız yere tutuklandı!', true);
+    }
+
+    function evaluateOutcome(isCorrect, violationMsg, wasDetained) {
+      G.processedToday++;
+      if (isCorrect) { G.correctToday++; G.totalCorrect++; if (!wasDetained) SFX.chime(); }
+      else {
+        G.citations++;
+        const graceLimit = G.event.martialLaw ? 1 : 2;
+        const fine = G.citations > graceLimit ? (G.event.martialLaw ? 1000 : 500) : 0;
+        G.finesToday += fine;
+        printCitation(violationMsg, fine);
+      }
+
+      G.current = null; G.passportStamped = null; toggleInspectMode(false);
+      $('booth-shutter').classList.add('closed');
+      $('btn-return').disabled = true; $('btn-interrogate').disabled = true; $('btn-detain').disabled = true;
+      $('btn-bribe').style.display = 'none'; $('stamp-approve').disabled = true; $('stamp-deny').disabled = true;
+      renderTravelerDocs(); updateHUD();
+
+      // Guaranteed attack trigger on Day 12 if not yet triggered by 2nd traveler
+      if (G.day === 12 && !G.attack.triggeredToday && G.processedToday >= 2) {
+        setTimeout(() => { if (G.shiftActive) triggerBorderAttack(); }, 900);
+      }
+
+      if (G.queue.length === 0 || G.timeMinutes >= G.endMinutes) {
+        $('speaker-btn').disabled = true; $('btn-end-shift').style.display = 'block';
+        addLog('Sıra bitti / Mesai doldu. "MESAİYİ BİTİR" düğmesine bas.', 'system');
+      } else $('speaker-btn').disabled = false;
+    }
+
+    function printCitation(reason, fine) {
+      SFX.printer();
+      const tray = $('citation-tray');
+      const header = G.event.martialLaw ? 'SIKIYÖNETİM KOMUTANLIĞI' : 'İÇİŞLERİ BAKANLIĞI';
+      tray.innerHTML = `
+        <div class="citation-slip">
+          <div style="font-weight:700; border-bottom:1px solid #333; padding-bottom:3px; margin-bottom:4px; display:flex; justify-content:space-between;">
+            <span>${header} — İHTAR #${G.citations}</span>
+            <button id="close-slip" style="border:none; background:none; font-weight:700; cursor:pointer;">[X]</button>
+          </div>
+          <div style="margin-bottom:4px;"><strong>İHLAL:</strong> ${reason}</div>
+          <div style="color:${fine > 0 ? '#a82828' : '#3a5a3a'}; font-weight:700;">${fine > 0 ? `CEZA KESİNTİSİ: -${formatTL(fine)}` : 'RESMİ UYARI — CEZA YOK'}</div>
+        </div>
+      `;
+      const closeBtn = $('close-slip'); if (closeBtn) closeBtn.addEventListener('click', () => { tray.innerHTML = ''; });
+      setTimeout(() => { if (tray.innerHTML.includes(`İHTAR #${G.citations}`)) tray.innerHTML = ''; }, 7500);
+    }
+
+    /* =========================================================================
+       END OF DAY BUDGET & 100-DAY FINALE
+       ========================================================================= */
+    function finishShift() {
+      stopTalking();
+      G.shiftActive = false;
+      if (G.clockInterval) clearInterval(G.clockInterval);
+      G.totalDays++;
+
+      const ev = G.event;
+      const salary = G.correctToday * ev.wage;
+      $('eod-title').textContent = `GÜN ${G.day}/100 SONU — BÜTÇE`;
+      $('eod-sub').textContent = `${formatDate(G.date)} — ${G.processedToday} yolcu kontrol edildi (${G.correctToday} doğru)`;
+      $('eod-prev').textContent = formatTL(G.money);
+      $('eod-count').textContent = G.correctToday;
+      $('eod-salary').textContent = `+${formatTL(salary)}`;
+      $('eod-fines').textContent = `-${formatTL(G.finesToday)}`;
+      $('cost-rent-label').textContent = `-${formatTL(ev.rentCost)}`;
+      $('cost-food-label').textContent = `-${formatTL(ev.foodCost)}`;
+      $('cost-heat-label').textContent = `-${formatTL(ev.heatCost)}`;
+
+      if (G.bonusToday > 0) { $('eod-bonus-row').style.display = 'flex'; $('eod-bonus').textContent = `+${formatTL(G.bonusToday)}`; }
+      else $('eod-bonus-row').style.display = 'none';
+
+      const anySick = G.family.some((f) => f.sick);
+      $('exp-med-row').style.display = anySick ? 'flex' : 'none';
+      $('exp-food').checked = true; $('exp-heat').checked = true; $('exp-med').checked = anySick;
+      $('btn-next-day').textContent = G.day >= 100 ? '100. GÜN KARARINI GÖR' : 'ERTESİ GÜNE GEÇ';
+
+      $('eod-status-note').textContent = G.day === 6
+        ? 'Ankara\'dan askeri hareketlilik söylentileri geliyor... Yarın sabah gazeteye dikkat!'
+        : (G.event.martialLaw ? 'Sokağa çıkma yasağında askeri devriye gözetiminde eve döndün.' : '');
+
+      updateBudgetCalc(); renderFamilyCards();
+      $('modal-eod').classList.remove('hidden');
+    }
+
+    function updateBudgetCalc() {
+      const ev = G.event, salary = G.correctToday * ev.wage, anySick = G.family.some((f) => f.sick);
+      let expenses = ev.rentCost;
+      if ($('exp-food').checked) expenses += ev.foodCost;
+      if ($('exp-heat').checked) expenses += ev.heatCost;
+      if (anySick && $('exp-med').checked) expenses += 1000;
+      const net = G.money + salary + G.bonusToday - G.finesToday - expenses;
+      $('eod-net').textContent = formatTL(net);
+      $('eod-net').style.color = net < 0 ? '#e05a5a' : 'var(--amber)';
+      $('eod-warning').textContent = net < 0 ? 'UYARI: Bakiye eksiye düşüyor!' : '';
+      return net;
+    }
+
+    function renderFamilyCards() {
+      $('eod-family').innerHTML = G.family.map((f) => {
+        let st = 'İYİ', cls = 'status-ok';
+        if (f.sick) { st = 'HASTA'; cls = 'status-bad'; }
+        else if (f.hungry > 0 && f.cold > 0) { st = 'AÇ & ÜŞÜYOR'; cls = 'status-bad'; }
+        else if (f.hungry > 0) { st = 'AÇ'; cls = 'status-warn'; }
+        else if (f.cold > 0) { st = 'ÜŞÜYOR'; cls = 'status-warn'; }
+        return `<div class="family-card"><div>${f.name}</div><div class="${cls}" style="margin-top:4px;">${st}</div></div>`;
+      }).join('');
+    }
+
+    function commitEndOfDay() {
+      const net = updateBudgetCalc();
+      const paidFood = $('exp-food').checked, paidHeat = $('exp-heat').checked, anySick = G.family.some((f) => f.sick), paidMed = anySick && $('exp-med').checked;
+      G.money = net;
+      G.family.forEach((f) => {
+        if (paidFood) f.hungry = 0; else f.hungry++;
+        if (paidHeat) f.cold = 0; else f.cold++;
+        if (paidMed) f.sick = false;
+        if (f.hungry >= 2 || f.cold >= 2) f.sick = true;
+      });
+      $('modal-eod').classList.add('hidden');
+
+      if (G.money < -1000) return triggerEnding(false, 'GÖREVDEN ALINDIN', 'Ağır borç nedeniyle Kapıkule\'deki görevine son verildi.');
+      if (G.family.every((f) => f.sick && (f.hungry >= 2 || f.cold >= 2)))
+        return triggerEnding(false, 'GÖREVDEN ALINDIN', 'Ailen soğuk ve açlığa dayanamadı.');
+
+      if (G.day >= 100) {
+        const endingTitle = G.bribesTaken >= 5
+          ? '100. GÜN FİNALİ: ZENGİN RÜŞVETÇİ'
+          : (G.attacksStopped >= 2 ? '100. GÜN FİNALİ: KAPIKULE KAHRAMANI' : '100. GÜN FİNALİ: ONURLU BAŞMEMUR');
+        const endingDesc = G.bribesTaken >= 5
+          ? '100 günü büyük servetle tamamladın ama müfettiş dosyası hâlâ masada...'
+          : 'Darbe, kar tipisi ve saldırılar arasında 100 gün boyunca Kapıkule\'yi ayakta tuttun. Başmemurluğa terfi ettin!';
+        return triggerEnding(true, endingTitle, endingDesc);
+      }
+
+      startDay(G.day + 1);
+    }
+
+    function triggerEnding(isWin, title, reason) {
+      $('gameover-title').textContent = title;
+      $('gameover-title').style.color = isWin ? '#7ec876' : '#e05a5a';
+      $('gameover-reason').textContent = reason;
+      $('gameover-stats').innerHTML = `
+        <div>Tamamlanan Gün: <strong>${G.day} / 100</strong></div>
+        <div>Toplam Doğru İşlem: <strong>${G.totalCorrect}</strong></div>
+        <div>Durdurulan Saldırı: <strong>${G.attacksStopped}</strong> | Patlayan Bomba: <strong>${G.attacksHit}</strong></div>
+        <div>Alınan Rüşvet Sayısı: <strong>${G.bribesTaken}</strong></div>
+        <div>Son Bakiye: <strong>${formatTL(G.money)}</strong></div>
+      `;
+      $('modal-gameover').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       EVENTS & INIT
+       ========================================================================= */
+    function bindEvents() {
+      $('btn-start-game').addEventListener('click', () => {
+        SFX.init(); SFX.chime();
+        const startDayVal = parseInt($('start-day-select').value, 10) || 1;
+        $('modal-start').classList.add('hidden');
+        startDay(startDayVal);
+      });
+
+      $('btn-close-news').addEventListener('click', () => { $('modal-news').classList.add('hidden'); SFX.paper(); });
+      $('btn-news-modal').addEventListener('click', openNewspaperModal);
+      $('btn-sound').addEventListener('click', () => { SFX.muted = !SFX.muted; $('btn-sound').textContent = SFX.muted ? 'SES: KAPALI' : 'SES: AÇIK'; });
+      $('btn-help').addEventListener('click', () => $('modal-help').classList.remove('hidden'));
+      $('btn-close-help').addEventListener('click', () => $('modal-help').classList.add('hidden'));
+
+      $('speaker-btn').addEventListener('click', callNextTraveler);
+      $('attack-stop-btn').addEventListener('click', stopBorderAttack);
+      $('border-canvas').addEventListener('click', () => { if (G.attack.active) stopBorderAttack(); });
+      $('btn-inspect').addEventListener('click', () => toggleInspectMode());
+
+      $('btn-interrogate').addEventListener('click', () => {
+        if (!G.current || G.interrogated) return;
+        G.interrogated = true; $('btn-interrogate').disabled = true;
+        speakLine('Burada bir çelişki var, açıklar mısınız?', OFFICER_VOICE, 'officer', false);
+        setTimeout(() => { if (!G.current) return; speakLine(`"${G.current.interrogateReply}"`, G.current.voice, '', true); }, 650);
+      });
+
+      $('btn-detain').addEventListener('click', detainTraveler);
+      $('btn-bribe').addEventListener('click', acceptBribe);
+      $('btn-return').addEventListener('click', returnPassport);
+      $('btn-end-shift').addEventListener('click', finishShift);
+
+      // Make Physical Desk Props Draggable anywhere on the desk + Clickable to use!
+      function makeInteractiveDeskProp(el, onUse) {
+        let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        el.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          moved = false;
+          el.setPointerCapture(e.pointerId);
+          const surf = $('desk-surface').getBoundingClientRect();
+          const rect = el.getBoundingClientRect();
+          origLeft = rect.left - surf.left;
+          origTop = rect.top - surf.top;
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+          el.style.left = origLeft + 'px';
+          el.style.top = origTop + 'px';
+          startX = e.clientX;
+          startY = e.clientY;
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+          if (!moved) return;
+          const surf = $('desk-surface').getBoundingClientRect();
+          el.style.left = Math.max(4, Math.min(surf.width - el.offsetWidth - 4, origLeft + dx)) + 'px';
+          el.style.top = Math.max(4, Math.min(surf.height - el.offsetHeight - 4, origTop + dy)) + 'px';
+        });
+        el.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (!moved) onUse();
+          else SFX.paper();
+        });
+      }
+
+      makeInteractiveDeskProp($('btn-tea'), drinkTea);
+      makeInteractiveDeskProp($('btn-pogaca'), eatPogaca);
+      makeInteractiveDeskProp($('btn-smoke'), useSmokeProp);
+      makeInteractiveDeskProp($('btn-family-photo'), () => {
+        SFX.chime();
+        addLog('Ayşe ve Can\'ın fotoğrafına baktın. "Akşam sobayı yakıp seni bekliyoruz."', 'cozy');
+      });
+      $('btn-wipe-glass').addEventListener('click', () => {
+        G.fogLevel = 0; SFX.wipeGlass(); updateFogUI();
+        addLog('Gişe camındaki buğuyu sildin, görüş netleşti.', 'cozy');
+      });
+
+      // Radio
+      $('radio-power').addEventListener('click', toggleRadio);
+      [0, 1, 2].forEach((ch) => $(`radio-ch-${ch}`).addEventListener('click', () => setRadioChannel(ch)));
+      if (G.radio.tickerTimer) clearInterval(G.radio.tickerTimer);
+      G.radio.tickerTimer = setInterval(() => {
+        if (G.radio.on && (G.radio.channel === 0 || G.radio.channel === 2)) { G.radio.msgIdx++; updateRadioDisplay(); }
+      }, 8500);
+
+      $('stamp-toggle').addEventListener('click', () => { $('stamp-bar').classList.toggle('open'); SFX.paper(); });
+      $('stamp-approve').addEventListener('click', () => stampPassport('APPROVED'));
+      $('stamp-deny').addEventListener('click', () => stampPassport('DENIED'));
+
+      $('tab-passport').addEventListener('click', () => { const el = $('doc-passport'); if (el) { bringToFront(el); SFX.paper(); } });
+      $('tab-permit').addEventListener('click', () => { const el = $('doc-permit'); if (el) { bringToFront(el); SFX.paper(); } });
+      $('tab-newspaper').addEventListener('click', () => { const el = $('doc-newspaper'); if (el) { bringToFront(el); SFX.paper(); } });
+      $('tab-rules').addEventListener('click', () => { const el = $('doc-rulebook'); if (el) { bringToFront(el); SFX.paper(); } });
+
+      ['exp-food', 'exp-heat', 'exp-med'].forEach((id) => $(id).addEventListener('change', updateBudgetCalc));
+      $('btn-next-day').addEventListener('click', commitEndOfDay);
+
+      $('btn-restart').addEventListener('click', () => {
+        G.money = 2500; G.totalCorrect = 0; G.totalDays = 0; G.bribesTaken = 0;
+        G.attacksStopped = 0; G.attacksHit = 0; G.usedNames.clear();
+        G.family = [
+          { name: 'Ayşe (Eş)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
+          { name: 'Can (Oğul)', status: 'İYİ', hungry: 0, cold: 0, sick: false },
+          { name: 'Fatma (Anne)', status: 'İYİ', hungry: 0, cold: 0, sick: false }
+        ];
+        $('modal-gameover').classList.add('hidden');
+        $('modal-start').classList.remove('hidden');
+      });
+
+      bindInspectables($('booth-window-wrap'));
+
+      window.addEventListener('keydown', (e) => {
+        if (!$('modal-start').classList.contains('hidden') || !$('modal-news').classList.contains('hidden') || !$('modal-eod').classList.contains('hidden')) return;
+        if (e.code === 'Space' && !$('speaker-btn').disabled) { e.preventDefault(); callNextTraveler(); }
+        else if (e.key.toLowerCase() === 'i') toggleInspectMode();
+        else if (e.key.toLowerCase() === 'm') $('stamp-bar').classList.toggle('open');
+        else if (e.key.toLowerCase() === 'r') toggleRadio();
+        else if (e.key.toLowerCase() === 'c') drinkTea();
+      });
+
+      window.addEventListener('resize', () => {
+        const surf = $('desk-surface').getBoundingClientRect();
+        document.querySelectorAll('.doc-card').forEach((doc) => {
+          const l = parseFloat(doc.style.left) || 0, t = parseFloat(doc.style.top) || 0;
+          doc.style.left = Math.max(4, Math.min(Math.max(4, surf.width - 200), l)) + 'px';
+          doc.style.top = Math.max(4, Math.min(Math.max(4, surf.height - 100), t)) + 'px';
+        });
+      });
+    }
+
+    window.onload = () => {
+      G.event = getDayEvent(1);
+      bindEvents();
+      drawFamilyPhotoIcon();
+      updateCanteenUI();
+      renderRulebook();
+      renderNewspaperDoc();
+      if (G.rafId) cancelAnimationFrame(G.rafId);
+      renderBorderScene();
+    };
+  </script>
+</body>
+</html>

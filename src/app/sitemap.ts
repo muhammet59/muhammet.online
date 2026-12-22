@@ -47,5 +47,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
+    {
+      url: `${SITE_URL}/kapikule/`,
+      lastModified: "2026-12-22",
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
   ];
 }
