@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HUDUT 2026 — Kapıkule Akıllı Sınır Kontrol Merkezi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #141c27;
+      --bg-1: #1c2736;
+      --bg-2: #253347;
+      --line: #3a4f6b;
+      --ink: #f1f5f9;
+      --muted: #9eb1c7;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-0); color: var(--ink);
+      font-family: 'IBM Plex Mono', monospace;
+      overflow: hidden;
+    }
+
+    .px { font-family: 'Pixelify Sans', 'IBM Plex Mono', monospace; letter-spacing: 0.5px; }
+
+    /* Subtle pixel monitor scanlines */
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 1px, transparent 1px, transparent 3px);
+    }
+
+    body.red-alert #topbar { background: #260d12; border-bottom-color: #991b1b; }
+    body.red-alert #hud-status { background: #991b1b; border-color: #f87171; color: #fef08a; animation: blink 1.1s infinite; }
+    body.cyber-down #hud-net { background: #7c2d12; border-color: #fb923c; color: #ffedd5; animation: blink 1s infinite; }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    @keyframes shake {
+      0%,100%{transform:translate(0,0)} 25%{transform:translate(-4px,3px)} 50%{transform:translate(4px,-3px)} 75%{transform:translate(-2px,2px)}
+    }
+    .shake { animation: shake 0.28s ease-out; }
+
+    #app { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; }
+
+    /* TOP COMMAND BAR */
+    #topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; background: linear-gradient(180deg, #1d2838 0%, #141c28 100%);
+      border-bottom: 2px solid #3c5270; box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      flex-shrink: 0; flex-wrap: wrap; z-index: 30;
+    }
+    .hud-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 3px;
+      padding: 2px 7px; font-size: 11px; color: #cbd5e1; display: flex; align-items: center; gap: 5px;
+    }
+    .chip strong { color: var(--amber); }
+    .chip.c strong { color: var(--cyan); }
+    .chip.ok { border-color: #166534; color: #86efac; }
+    .tbtn {
+      background: #1e293b; border: 1px solid #475569; border-radius: 3px; color: #f1f5f9;
+      font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 700;
+      padding: 3px 8px; cursor: pointer; text-transform: uppercase;
+    }
+    .tbtn:hover { background: #334155; }
+
+    /* MAIN 3-COLUMN MODERN COMMAND GRID */
+    #main-grid {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: 320px 1fr 310px;
+      gap: 0; overflow: hidden;
+    }
+
+    /* LEFT COLUMN: TRAVELER BOOTH + THERMAL/BIOMETRIC OPTICS + COMMS */
+    #col-booth {
+      background: var(--bg-1); border-right: 2px solid #090d12;
+      display: flex; flex-direction: column; min-height: 0; position: relative;
+    }
+
+    #cam-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 8px; background: #0e141c; border-bottom: 1px solid var(--line);
+      font-size: 10px; color: var(--cyan);
+    }
+    .optic-tabs { display: flex; gap: 3px; }
+    .optic-btn {
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 2px;
+      font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 700;
+      padding: 2px 5px; cursor: pointer;
+    }
+    .optic-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    .optic-btn.thermal.active { background: #c2410c; border-color: #fdba74; color: #fff; }
+
+    #booth-window {
+      position: relative; height: 185px; background: #0f1722;
+      border-bottom: 2px solid #090d12; overflow: hidden; flex-shrink: 0;
+    }
+    #portrait-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer; }
+    #booth-frame { position: absolute; inset: 0; pointer-events: none; border: 4px solid #1e293b; box-shadow: inset 0 0 24px rgba(0,0,0,0.55); }
+    #booth-shutter {
+      position: absolute; inset: 0; z-index: 6;
+      background: repeating-linear-gradient(0deg, #1b2430 0px, #1b2430 9px, #0f1620 9px, #0f1620 11px);
+      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+      color: #64748b; font-size: 12px; font-weight: 700; letter-spacing: 2px;
+      transition: transform 0.3s ease; transform: translateY(-100%);
+    }
+    #booth-shutter.closed { transform: translateY(0%); }
+
+    #optic-hud {
+      position: absolute; left: 7px; top: 7px; right: 7px; pointer-events: none; z-index: 4;
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .optic-pill {
+      background: rgba(10, 15, 22, 0.88); border: 1px solid #38bdf8; border-radius: 3px;
+      padding: 2px 6px; font-size: 9.5px; font-weight: 700; color: #7dd3fc; display: none;
+    }
+    .optic-pill.ok { border-color: #22c55e; color: #86efac; }
+    .optic-pill.warn { border-color: #f59e0b; color: #fde68a; }
+    .optic-pill.bad { border-color: #ef4444; color: #fca5a5; }
+
+    #booth-fog {
+      position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 0.5s;
+      background: radial-gradient(circle, rgba(203,226,245,0.08) 20%, rgba(186,218,242,0.6) 100%);
+    }
+    #btn-wipe {
+      position: absolute; right: 8px; bottom: 8px; z-index: 5; display: none;
+      background: rgba(15,23,42,0.9); color: #bae6fd; border: 1px solid #38bdf8; border-radius: 3px;
+      font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 700; padding: 3px 6px; cursor: pointer;
+    }
+
+    /* Quick Contextual Interrogation Bar */
+    #ask-bar {
+      display: flex; gap: 4px; padding: 5px 7px; background: #10161f; border-bottom: 1px solid var(--line);
+      flex-wrap: wrap; flex-shrink: 0;
+    }
+    .ask-chip {
+      flex: 1; min-width: 82px; background: #1e293b; border: 1px solid #334155; border-radius: 3px;
+      color: #cbd5e1; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 700;
+      padding: 4px 4px; cursor: pointer; text-align: center;
+    }
+    .ask-chip:hover:not(:disabled) { background: #334155; border-color: var(--cyan); color: #fff; }
+    .ask-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Live Dialogue & Event Feed */
+    #dialogue {
+      flex: 1; overflow-y: auto; padding: 8px; background: #111821;
+      display: flex; flex-direction: column; gap: 5px; font-size: 11px; line-height: 1.38;
+    }
+    .log { padding: 5px 7px; border-left: 3px solid #475569; background: #1a2330; border-radius: 0 3px 3px 0; }
+    .log.officer { border-left-color: var(--cyan); background: #122536; color: #bae6fd; }
+    .log.alert { border-left-color: var(--red); background: #30161b; color: #fecaca; }
+    .log.sys { border-left-color: var(--amber); background: #292114; color: #fde68a; font-size: 10px; }
+    .log.tech { border-left-color: var(--violet); background: #221933; color: #ddd6fe; font-size: 10px; }
+    .log.cozy { border-left-color: #fb923c; background: #291e14; color: #fed7aa; font-size: 10px; }
+    .log.bribe { border-left-color: var(--green); background: #12291e; color: #bbf7d0; }
+
+    /* Decision Gate Console */
+    #decision-dock {
+      padding: 7px; background: #0c1118; border-top: 2px solid var(--line);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; flex-shrink: 0;
+    }
+    .act-btn {
+      padding: 8px 6px; border-radius: 4px; border: 2px solid #090d12; cursor: pointer;
+      font-family: 'Pixelify Sans', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.6px;
+      color: #f8fafc; text-align: center;
+    }
+    .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .act-btn.next { grid-column: span 2; background: #0284c7; box-shadow: inset 0 2px 0 #38bdf8; }
+    .act-btn.approve { background: #15803d; box-shadow: inset 0 2px 0 #4ade80; }
+    .act-btn.deny { background: #b91c1c; box-shadow: inset 0 2px 0 #f87171; }
+    .act-btn.detain { background: #7f1d1d; border-color: #ef4444; font-size: 11.5px; }
+    .act-btn.inspect { background: #334155; border-color: #64748b; font-size: 11.5px; }
+    .act-btn.inspect.active { background: #d97706; color: #0f172a; border-color: #fcd34d; }
+    .act-btn.end { grid-column: span 2; background: #d97706; color: #0f172a; display: none; }
+
+    #citation-pop { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 40; pointer-events: none; }
+    .cite-card {
+      background: #f8fafc; color: #0f172a; border: 2px solid #dc2626; border-left-width: 6px; border-radius: 4px;
+      padding: 8px 10px; font-size: 11px; box-shadow: 0 10px 26px rgba(0,0,0,0.75); pointer-events: auto;
+    }
+
+    /* CENTER COLUMN: LIVE MULTI-CAM CCTV + INTERACTIVE PIXEL-ART DESK */
+    #col-desk {
+      display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative;
+      background: #141a21;
+    }
+
+    /* Multi-Camera Pixel-Art Surveillance Strip */
+    #cctv-panel {
+      height: 136px; min-height: 108px; background: #162638; border-bottom: 2px solid var(--line);
+      position: relative; flex-shrink: 0; overflow: hidden;
+    }
+    #border-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    #cctv-controls {
+      position: absolute; left: 8px; top: 6px; display: flex; gap: 4px; z-index: 5;
+    }
+    .cam-btn {
+      background: rgba(15, 23, 42, 0.88); border: 1px solid #475569; border-radius: 3px;
+      color: #cbd5e1; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 700;
+      padding: 2px 6px; cursor: pointer;
+    }
+    .cam-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    #cctv-meta {
+      position: absolute; right: 8px; top: 6px; display: flex; gap: 5px; z-index: 5; pointer-events: none;
+    }
+    .meta-tag {
+      background: rgba(10, 15, 22, 0.88); border: 1px solid #334155; border-radius: 3px;
+      padding: 2px 6px; font-size: 9.5px; color: #7dd3fc;
+    }
+    #threat-btn {
+      display: none; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 9;
+      background: #dc2626; color: #fef9c3; border: 2px solid #450a0a; border-radius: 4px;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.95);
+      font-family: 'Pixelify Sans', monospace; font-size: 14px; font-weight: 700;
+      padding: 6px 14px; cursor: pointer; animation: blink 0.4s infinite;
+    }
+
+    /* Desk Toolbar */
+    #desk-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; background: #0f151e; border-bottom: 1px solid var(--line); flex-wrap: wrap; z-index: 20;
+    }
+    .doc-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pill-btn {
+      background: #1e293b; border: 1px solid #475569; border-radius: 3px; color: #e2e8f0;
+      font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 700;
+      padding: 3px 7px; cursor: pointer;
+    }
+    .pill-btn:hover { background: #334155; }
+    .pill-btn.uv-btn { border-color: #a855f7; color: #e9d5ff; }
+    .pill-btn.uv-btn.active { background: #7e22ce; color: #fff; box-shadow: 0 0 12px rgba(168,85,247,0.7); }
+
+    #inspect-strip {
+      display: none; background: #d97706; color: #0f172a; font-size: 10.5px; font-weight: 700;
+      padding: 3px 8px; text-align: center;
+    }
+    #inspect-strip.visible { display: block; }
+
+    /* Interactive Modern Warm Walnut Desk Surface */
+    #desk-surface {
+      flex: 1; position: relative; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 52% 28%, rgba(253, 224, 155, 0.14) 0%, transparent 58%),
+        repeating-linear-gradient(0deg, rgba(255,235,205,0.028) 0px, rgba(255,235,205,0.028) 2px, transparent 2px, transparent 18px),
+        repeating-linear-gradient(90deg, rgba(18,12,8,0.09) 0px, rgba(18,12,8,0.09) 1px, transparent 1px, transparent 74px),
+        radial-gradient(circle at 50% 42%, #523e2e 0%, #3b2c20 62%, #261c14 100%);
+      box-shadow: inset 0 8px 24px rgba(0,0,0,0.45);
+    }
+
+    /* Interactive UV Flashlight Spotlight Overlay */
+    #uv-beam {
+      position: absolute; width: 160px; height: 160px; border-radius: 50%; pointer-events: none;
+      transform: translate(-50%, -50%); display: none; z-index: 80;
+      background: radial-gradient(circle, rgba(168,85,247,0.34) 0%, rgba(126,34,206,0.16) 55%, rgba(0,0,0,0) 75%);
+      border: 1px dashed rgba(216,180,254,0.65);
+      box-shadow: 0 0 26px rgba(168,85,247,0.35);
+    }
+    body.uv-on #desk-surface { cursor: none; }
+    body.uv-on #uv-beam { display: block; }
+    .uv-mark {
+      position: absolute; right: 10px; top: 34px; font-family: 'Pixelify Sans', monospace;
+      font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+      pointer-events: none; opacity: 0; transition: opacity 0.12s;
+    }
+    .uv-mark.valid { color: #38bdf8; border: 1px solid #a855f7; background: rgba(88, 28, 135, 0.72); text-shadow: 0 0 8px #38bdf8; }
+    .uv-mark.fake { color: #fca5a5; border: 1px dashed #ef4444; background: rgba(127, 29, 29, 0.75); }
+    .uv-mark.lit { opacity: 1; }
+
+    /* Embedded NFC Reader Pad on Desk */
+    #nfc-pad {
+      position: absolute; left: 14px; bottom: 14px; width: 172px; z-index: 10;
+      background: linear-gradient(180deg, #1b2532 0%, #101720 100%);
+      border: 2px solid #334155; border-radius: 7px; padding: 7px 9px; cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+    }
+    #nfc-pad.drag-over { border-color: #38bdf8; box-shadow: 0 0 20px rgba(56,189,248,0.6); }
+    #nfc-pad.ok { border-color: #22c55e; }
+    #nfc-pad.err { border-color: #ef4444; }
+    .nfc-head { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; }
+    .led { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 7px #38bdf8; }
+    #nfc-pad.ok .led { background: #22c55e; box-shadow: 0 0 7px #22c55e; }
+    #nfc-pad.err .led { background: #ef4444; box-shadow: 0 0 7px #ef4444; }
+    #nfc-readout {
+      background: #080d14; border: 1px solid #1e293b; border-radius: 4px;
+      padding: 5px; font-size: 9.5px; color: #7dd3fc; min-height: 40px; line-height: 1.35;
+    }
+
+    /* Pixel-Art Interactive Desk Props */
+    #props-layer { position: absolute; inset: 0; pointer-events: none; z-index: 11; }
+    .desk-prop {
+      position: absolute; pointer-events: auto; background: transparent; border: none; padding: 0;
+      cursor: grab; touch-action: none; display: flex; flex-direction: column; align-items: center;
+    }
+    .desk-prop:active { cursor: grabbing; }
+    .desk-prop canvas { image-rendering: pixelated; display: block; }
+    .prop-tip {
+      position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.92); border: 1px solid #475569; border-radius: 3px;
+      color: #f1f5f9; font-size: 9px; font-weight: 700; padding: 1px 5px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.15s;
+    }
+    .desk-prop:hover .prop-tip { opacity: 1; }
+    .ringing canvas { animation: phoneVibe 0.14s infinite alternate; }
+    @keyframes phoneVibe {
+      0%{transform:translate(-2px,0) rotate(-2deg); filter:drop-shadow(0 0 8px #38bdf8)}
+      100%{transform:translate(2px,-1px) rotate(2deg); filter:drop-shadow(0 0 12px #f59e0b)}
+    }
+    @keyframes propSip { 0%,100%{transform:rotate(0deg) translateY(0)} 40%{transform:rotate(-12deg) translateY(-6px)} }
+    @keyframes propBite { 0%,100%{transform:scale(1)} 45%{transform:scale(1.12) translateY(-4px)} }
+    .prop-sipping canvas { animation: propSip 0.48s ease-in-out; }
+    .prop-biting canvas { animation: propBite 0.34s ease-out; }
+
+    /* Draggable Pixel-Tactile Documents */
+    .doc {
+      position: absolute; background: #f1f5f9; color: #0f172a; border: 2px solid #0f172a;
+      border-radius: 5px; box-shadow: 0 10px 24px rgba(0,0,0,0.55); touch-action: none;
+      cursor: grab; min-width: 245px; max-width: 310px; overflow: hidden;
+    }
+    .doc:active { cursor: grabbing; }
+    .doc-h {
+      padding: 5px 9px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px;
+      display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(0,0,0,0.2);
+    }
+    .doc-b { padding: 9px; position: relative; }
+
+    .p-tr .doc-h { background: #881337; color: #fef3c7; }
+    .p-de .doc-h { background: #451a2b; color: #fde68a; }
+    .p-bg .doc-h { background: #14532d; color: #dcfce7; }
+    .p-gr .doc-h { background: #1e3a8a; color: #dbeafe; }
+    .p-rs .doc-h { background: #4c1d95; color: #ede9fe; }
+    .p-ge .doc-h { background: #7f1d1d; color: #fee2e2; }
+    .p-ir .doc-h { background: #115e59; color: #ccfbf1; }
+    .p-fake .doc-h { background: #92400e; color: #fef3c7; }
+
+    .p-top { display: flex; gap: 9px; margin-bottom: 6px; }
+    .p-photo { width: 72px; height: 84px; border: 2px solid #334155; border-radius: 3px; background: #cbd5e1; flex-shrink: 0; overflow: hidden; }
+    .p-photo canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    .p-fields { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .frow { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; border-bottom: 1px dotted #94a3b8; padding: 2px 3px; }
+    .flab { font-size: 8.5px; color: #64748b; text-transform: uppercase; }
+    .fval { font-size: 10.5px; font-weight: 700; color: #0f172a; text-align: right; }
+    .mrz { margin-top: 5px; padding: 3px 5px; background: #e2e8f0; font-size: 8.5px; font-weight: 600; color: #334155; letter-spacing: 0.7px; word-break: break-all; }
+
+    .inspectable { transition: background 0.1s; }
+    body.inspect-on .inspectable { cursor: crosshair !important; outline: 1px dashed rgba(217,119,6,0.85); }
+    body.inspect-on .inspectable:hover { background: rgba(245,158,11,0.32); }
+    .sel-field { background: rgba(245,158,11,0.55) !important; outline: 2px solid #dc2626 !important; }
+
+    .stamp-tag {
+      position: absolute; right: 10px; bottom: 26px; border: 4px solid; border-radius: 3px;
+      padding: 3px 8px; font-family: 'Pixelify Sans', monospace; font-size: 15px; font-weight: 700;
+      transform: rotate(-10deg); background: rgba(248,250,252,0.88); pointer-events: none;
+    }
+    .stamp-tag.ok { color: #15803d; border-color: #15803d; }
+    .stamp-tag.no { color: #b91c1c; border-color: #b91c1c; }
+
+    .doc-evisa { width: 272px; background: #ecfdf5; }
+    .doc-evisa .doc-h { background: #065f46; color: #d1fae5; }
+    .qr-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; padding: 5px; background: #d1fae5; border: 1px solid #34d399; border-radius: 4px; font-size: 9px; }
+    .qr-box canvas { width: 38px; height: 38px; image-rendering: pixelated; background: #fff; border: 1px solid #064e3b; }
+
+    .doc-tir { width: 278px; background: #fefce8; }
+    .doc-tir .doc-h { background: #854d0e; color: #fef9c3; }
+
+    .doc-bribe { width: 248px; background: #ecfdf5; border-color: #16a34a; }
+    .doc-bribe .doc-h { background: #15803d; color: #f0fdf4; }
+
+    /* RIGHT COLUMN: INTEGRATED SMART COMMAND TERMINAL (X-RAY + POLNET + MEVZUAT + TELSİZ) */
+    #col-tech {
+      background: #0e141d; border-left: 2px solid #080b10;
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    #tech-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); background: #090d14; border-bottom: 2px solid var(--line);
+    }
+    .ttab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: #94a3b8; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 700;
+      padding: 8px 3px; cursor: pointer; text-transform: uppercase;
+    }
+    .ttab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: #131c29; }
+
+    #tech-content { flex: 1; overflow-y: auto; padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+    .tech-pane { display: none; flex-direction: column; gap: 8px; }
+    .tech-pane.active { display: flex; }
+
+    /* Docked Live X-Ray Conveyor inside Right Column! */
+    #xray-box {
+      position: relative; width: 100%; height: 232px; background: #040b14;
+      border: 2px solid #0284c7; border-radius: 5px; overflow: hidden; cursor: crosshair;
+    }
+    #xray-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    .x-filters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    .xbtn {
+      background: #1e293b; border: 1px solid #334155; border-radius: 3px; color: #cbd5e1;
+      font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 700; padding: 4px; cursor: pointer;
+    }
+    .xbtn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    .x-readout {
+      background: #131d2b; border: 1px solid #263850; border-radius: 4px;
+      padding: 7px 8px; font-size: 10.5px; line-height: 1.4; color: #cbd5e1; min-height: 52px;
+    }
+
+    /* PolNet Cards */
+    .pn-card {
+      background: #131d2b; border: 1px solid #263850; border-radius: 4px; padding: 7px 8px; font-size: 10.5px;
+    }
+    .pn-card.ok { border-color: #16a34a; }
+    .pn-card.bad { border-color: #ef4444; background: #2c1317; }
+    .pn-lab { font-size: 9px; color: #94a3b8; text-transform: uppercase; margin-bottom: 2px; }
+    .pn-val { font-weight: 700; font-size: 11.5px; }
+
+    /* Mini Comms Radio at bottom of Right Column */
+    #mini-comms {
+      padding: 6px 8px; background: #090d14; border-top: 2px solid var(--line); flex-shrink: 0;
+    }
+    .comms-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 9.5px; color: #94a3b8; }
+    .comms-btns { display: flex; gap: 3px; }
+    .cbtn {
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 2px;
+      font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; font-weight: 700; padding: 2px 5px; cursor: pointer;
+    }
+    .cbtn.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
+    #comms-text {
+      background: #0d1520; border: 1px solid #1e293b; border-radius: 3px;
+      padding: 4px 6px; font-size: 9.5px; color: #64748b; min-height: 28px; line-height: 1.3;
+    }
+    #comms-text.on { color: #7dd3fc; }
+
+    .rule-box { padding: 5px 7px; background: #131d2b; border-left: 3px solid var(--cyan); border-radius: 0 3px 3px 0; font-size: 10.5px; line-height: 1.4; }
+    .rule-box.warn { border-left-color: var(--red); background: #2a1418; color: #fecaca; }
+    .wanted-row { display: flex; gap: 8px; align-items: center; background: #2a1418; border: 1px solid #dc2626; border-radius: 4px; padding: 6px; }
+    .wanted-row canvas { width: 42px; height: 50px; image-rendering: pixelated; border: 1px solid #7f1d1d; }
+
+    /* MODALS */
+    .modal { position: fixed; inset: 0; background: rgba(6, 10, 16, 0.88); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 14px; }
+    .modal.hidden { display: none; }
+    .mbox {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: #141c27; border: 2px solid #334155; border-radius: 8px;
+      padding: 18px 20px; box-shadow: 0 22px 54px rgba(0,0,0,0.85);
+    }
+    .mtitle { font-family: 'Pixelify Sans', monospace; font-size: 25px; color: var(--cyan); text-align: center; margin: 0 0 6px; }
+    .msub { text-align: center; font-size: 11.5px; color: #94a3b8; margin: 0 0 12px; }
+    .pbtn {
+      width: 100%; margin-top: 10px; padding: 10px; border-radius: 5px; border: 2px solid #0c4a6e;
+      background: #0284c7; color: #fff; box-shadow: inset 0 2px 0 #38bdf8;
+      font-family: 'Pixelify Sans', monospace; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .pbtn:hover { background: #0369a1; }
+    .brow { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid #263447; font-size: 12px; }
+    .fam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+    .fam-card { background: #0d141e; border: 1px solid #334155; border-radius: 5px; padding: 7px; text-align: center; font-size: 11px; }
+
+    @media (max-width: 1020px) {
+      #main-grid { grid-template-columns: 280px 1fr 270px; }
+    }
+    @media (max-width: 820px) {
+      #main-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; overflow-y: auto; }
+      #col-booth, #col-tech { border: none; border-bottom: 2px solid var(--line); }
+      #col-desk { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- TOP BAR -->
+    <div id="topbar">
+      <div class="hud-row">
+        <div class="chip px" id="hud-status" style="border-color:#0284c7; color:#7dd3fc; font-size:12px;">HUDUT 2026</div>
+        <div class="chip">GÜN <strong id="hud-day">1</strong>/100</div>
+        <div class="chip">TARİH <strong id="hud-date">24.12.2026</strong></div>
+        <div class="chip c">SAAT <strong id="hud-clock">08:00</strong></div>
+        <div class="chip">HAVA <strong id="hud-weather">SİSLİ</strong></div>
+        <div class="chip ok" id="hud-net">POLNET: ÇEVRİMİÇİ</div>
+      </div>
+      <div class="hud-row">
+        <div class="chip">HESAP <strong id="hud-money">18.500 TL</strong></div>
+        <div class="chip">İHTAR <strong id="hud-cite">0</strong></div>
+        <button class="tbtn" id="btn-brief">BÜLTEN</button>
+        <button class="tbtn" id="btn-mute">SES: AÇIK</button>
+        <button class="tbtn" id="btn-help">REHBER</button>
+      </div>
+    </div>
+
+    <!-- 3-COLUMN MODERN COMMAND WORKSTATION -->
+    <div id="main-grid">
+      <!-- COL 1: BIOMETRIC BOOTH & OPTICS -->
+      <div id="col-booth">
+        <div id="cam-bar">
+          <span class="px">OPTİK KAMERA</span>
+          <div class="optic-tabs">
+            <button class="optic-btn active" data-optic="normal" id="opt-normal">NORMAL</button>
+            <button class="optic-btn" data-optic="bio" id="opt-bio">YÜZ AI</button>
+            <button class="optic-btn thermal" data-optic="thermal" id="opt-thermal">TERMAL</button>
+          </div>
+        </div>
+
+        <div id="booth-window">
+          <canvas id="portrait-canvas" class="inspectable" data-doc="booth" data-key="face"></canvas>
+          <div id="optic-hud">
+            <div class="optic-pill" id="pill-bio">YÜZ AI: --</div>
+            <div class="optic-pill" id="pill-bpm">NABIZ: -- BPM</div>
+          </div>
+          <div id="booth-fog"></div>
+          <button id="btn-wipe">CAMI SİL</button>
+          <div id="booth-frame"></div>
+          <div id="booth-shutter" class="closed">
+            <span>PERON #03 KAPALI</span>
+            <span style="font-size:10px; color:#94a3b8; letter-spacing:0;">"SIRADAKİ YOLCU" ile çağır</span>
+          </div>
+        </div>
+
+        <!-- Contextual Quick Interrogation -->
+        <div id="ask-bar">
+          <button class="ask-chip" id="ask-purpose" disabled>AMAÇ?</button>
+          <button class="ask-chip" id="ask-bag" disabled>BAGAJ?</button>
+          <button class="ask-chip" id="ask-stress" disabled>STRES?</button>
+          <button class="ask-chip" id="ask-conflict" disabled>ÇELİŞKİ!</button>
+        </div>
+
+        <div id="dialogue">
+          <div class="log sys">Kapıkule 2026 Akıllı Sınır Merkezi aktif. Tüm optik, X-Ray, NFC ve UV sistemleri hazır.</div>
+        </div>
+
+        <div id="decision-dock">
+          <button class="act-btn next" id="btn-next">SIRADAKİ YOLCU [SPACE]</button>
+          <button class="act-btn inspect" id="btn-inspect">İNCELE [I]</button>
+          <button class="act-btn detain" id="btn-detain" disabled>GÖZALTI</button>
+          <button class="act-btn approve" id="btn-approve" disabled>✓ ONAYLA</button>
+          <button class="act-btn deny" id="btn-deny" disabled>✕ REDDET</button>
+          <button class="act-btn end" id="btn-end-shift">MESAİYİ BİTİR</button>
+        </div>
+
+        <div id="citation-pop"></div>
+      </div>
+
+      <!-- COL 2: MULTI-CAM CCTV + INTERACTIVE DESK WITH UV & NFC -->
+      <div id="col-desk">
+        <div id="cctv-panel">
+          <canvas id="border-canvas"></canvas>
+          <div id="cctv-controls">
+            <button class="cam-btn active" data-cam="0" id="cam-0">CAM-1 PERON</button>
+            <button class="cam-btn" data-cam="1" id="cam-1">CAM-2 KONVEYÖR</button>
+            <button class="cam-btn" data-cam="2" id="cam-2">CAM-3 RADAR</button>
+          </div>
+          <div id="cctv-meta">
+            <div class="meta-tag" id="pts-tag">PTS: BEKLENİYOR</div>
+            <div class="meta-tag">SIRA: <strong id="q-count" style="color:#f59e0b;">6</strong></div>
+          </div>
+          <button id="threat-btn">⚠ BARİYER KİLİDİ / JAMMER AKTİF ET! ⚠</button>
+        </div>
+
+        <div id="desk-bar">
+          <div class="doc-pills">
+            <button class="pill-btn" id="p-pass">e-PASAPORT</button>
+            <button class="pill-btn" id="p-evisa" style="display:none;">e-VİZE QR</button>
+            <button class="pill-btn" id="p-tir" style="display:none;">TIR e-BEYAN</button>
+            <button class="pill-btn uv-btn" id="btn-uv">UV MOR IŞIK [U]</button>
+          </div>
+          <div style="font-size:9.5px; color:#94a3b8;">Pasaportu NFC'ye sürükle • UV ile gizli hologramı gör</div>
+        </div>
+
+        <div id="inspect-strip">İNCELEME MODU AKTİF — Şüpheli alana veya uyuşmayan iki bilgiye tıkla!</div>
+
+        <div id="desk-surface">
+          <div id="uv-beam"></div>
+
+          <!-- NFC Reader Pad -->
+          <div id="nfc-pad" title="Pasaportu üstüne sürükle veya tıkla">
+            <div class="nfc-head"><span>NFC e-ÇİP OKUYUCU</span><span class="led"></span></div>
+            <div id="nfc-readout">Pasaportu üstüne sürükle veya tıkla...</div>
+          </div>
+
+          <!-- Pixel-Art Interactive Desk Props -->
+          <div id="props-layer">
+            <button class="desk-prop" id="prop-phone" style="left: 198px; bottom: 14px;" title="Akıllı Telefon">
+              <canvas id="c-phone" width="38" height="48" style="width:66px; height:84px;"></canvas>
+              <span class="prop-tip" id="tip-phone">TELEFON</span>
+            </button>
+            <button class="desk-prop" id="prop-tea" style="right: 14px; bottom: 12px;" title="Tavşan Kanı İnce Belli Çay">
+              <canvas id="c-tea" width="46" height="54" style="width:92px; height:108px;"></canvas>
+              <span class="prop-tip" id="tip-tea">ÇAY (3)</span>
+            </button>
+            <button class="desk-prop" id="prop-simit" style="right: 114px; bottom: 12px;" title="Kese Kağıdında Çıtır Susamlı Simit">
+              <canvas id="c-simit" width="52" height="50" style="width:104px; height:100px;"></canvas>
+              <span class="prop-tip" id="tip-simit">SİMİT (2)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 3: INTEGRATED SMART TERMINAL (LIVE X-RAY + POLNET + MEVZUAT + TELSİZ) -->
+      <div id="col-tech">
+        <div id="tech-tabs">
+          <button class="ttab active" data-pane="xray" id="tab-xray">X-RAY</button>
+          <button class="ttab" data-pane="polnet" id="tab-polnet">POLNET</button>
+          <button class="ttab" data-pane="rules" id="tab-rules">MEVZUAT</button>
+          <button class="ttab" data-pane="wanted" id="tab-wanted">INTERPOL</button>
+        </div>
+
+        <div id="tech-content">
+          <!-- LIVE X-RAY PANE -->
+          <div class="tech-pane active" id="pane-xray">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#7dd3fc;">
+              <span>DUAL-ENERGY X-RAY BANDI</span>
+              <span id="xray-stat">HAZIR</span>
+            </div>
+            <div id="xray-box">
+              <canvas id="xray-canvas"></canvas>
+            </div>
+            <div class="x-filters">
+              <button class="xbtn active" data-xm="dual">DUAL-ENERGY</button>
+              <button class="xbtn" data-xm="metal">METAL (MAVİ)</button>
+              <button class="xbtn" data-xm="organic">ORGANİK (TURUNCU)</button>
+              <button class="xbtn" data-xm="pause" id="btn-xpause">BANDI DURDUR</button>
+            </div>
+            <div class="x-readout" id="xray-readout">
+              Yolcu çağrıldığında valiz otomatik X-Ray bandına girer. Şüpheli cisimlere tıklayarak analiz et!
+            </div>
+            <button class="pbtn" id="btn-seize" style="display:none; background:#b91c1c; border-color:#7f1d1d; margin-top:2px; padding:7px; font-size:13px;">⚠ KAÇAK MALA EL KOY (+1.500 TL)</button>
+          </div>
+
+          <!-- LIVE POLNET / GBT PANE -->
+          <div class="tech-pane" id="pane-polnet">
+            <button class="pbtn" id="btn-run-polnet" style="margin-top:0; padding:8px; font-size:13px;" disabled>EGM POLNET / GBT SORGULA [P]</button>
+            <div id="polnet-results" style="display:flex; flex-direction:column; gap:6px;">
+              <div class="pn-card"><div class="pn-lab">DURUM</div><div class="pn-val" style="color:#94a3b8;">Sorgu bekleniyor...</div></div>
+            </div>
+          </div>
+
+          <!-- RULES & CITIES PANE -->
+          <div class="tech-pane" id="pane-rules">
+            <div id="rules-list" style="display:flex; flex-direction:column; gap:5px;"></div>
+            <div style="font-size:10px; color:#94a3b8; margin-top:4px; font-weight:700;">GEÇERLİ ŞEHİRLER</div>
+            <div id="cities-list" style="display:flex; flex-direction:column; gap:4px;"></div>
+          </div>
+
+          <!-- INTERPOL / WANTED PANE -->
+          <div class="tech-pane" id="pane-wanted">
+            <div id="wanted-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+        </div>
+
+        <!-- Mini Digital Comms -->
+        <div id="mini-comms">
+          <div class="comms-head">
+            <span>DİJİTAL TELSİZ & FM</span>
+            <div class="comms-btns">
+              <button class="cbtn" id="c-pwr">AÇ</button>
+              <button class="cbtn active" data-ch="0" id="c-0">HABER</button>
+              <button class="cbtn" data-ch="1" id="c-1">LO-FI</button>
+              <button class="cbtn" data-ch="2" id="c-2">EGM</button>
+            </div>
+          </div>
+          <div id="comms-text">Telsiz kapalı. Güncel haber, Lo-Fi müzik veya EGM anonsu için AÇ'a bas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- START MODAL -->
+  <div class="modal" id="m-start">
+    <div class="mbox">
+      <h1 class="mtitle">HUDUT 2026 — KAPIKULE</h1>
+      <p class="msub">YENİ NESİL AKILLI SINIR KONTROL SİMÜLASYONU (PİKSEL SANAT)</p>
+      <div style="background:#0d141e; border:1px solid #334155; border-radius:6px; padding:11px; font-size:11.5px; line-height:1.5; color:#cbd5e1;">
+        <p style="margin:0 0 7px;">2026 Türkiye'sinin modern hudut kapısında her sistem canlı ve etkileşimli:</p>
+        <ul style="margin:0; padding-left:17px; display:flex; flex-direction:column; gap:4px;">
+          <li><strong>Optik Kamera (Normal / Yüz AI / Termal):</strong> Yüz eşleşmesini tara ve <strong>Termal Nabız</strong> moduyla yalan söyleyen/stresli kaçakçıları (yüksek BPM) yakala!</li>
+          <li><strong>Canlı X-Ray Konveyörü (Sağ Panel):</strong> Hareketli bantta Dual-Energy, Metal ve Organik filtrelerle kaçak telefon, silah, döviz ve yasaklı maddeye el koy.</li>
+          <li><strong>UV Mor Işık [U] & NFC Okuyucu:</strong> Mor ışıkla pasaporttaki gizli hologramı ortaya çıkar; pasaportu NFC'ye sürükleyip klonlanmış çipleri yakala.</li>
+          <li><strong>3 Kameralı CCTV & PolNet:</strong> Radar kamerasından drone/araç ihlallerini durdur, PolNet'ten GBT & Interpol sorgula!</li>
+        </ul>
+      </div>
+      <div id="save-box" style="display:none; margin-top:9px; padding:9px; background:#0f2419; border:1px solid #22c55e; border-radius:5px; font-size:11px;">
+        <div style="font-weight:700; color:#86efac;" id="save-info"></div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="pbtn" id="btn-cont" style="margin:0; background:#16a34a; border-color:#14532d; padding:7px; font-size:13px;">DEVAM ET</button>
+          <button class="pbtn" id="btn-del-save" style="margin:0; width:100px; background:#991b1b; border-color:#7f1d1d; padding:7px; font-size:12px;">SİL</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; background:#0d141e; border:1px solid #334155; border-radius:5px; padding:7px 9px; font-size:11.5px;">
+        <span>Başlangıç Günü:</span>
+        <select id="day-pick" style="background:#1e293b; color:#f1f5f9; border:1px solid #475569; padding:4px 7px; font-family:'IBM Plex Mono',monospace; font-size:11px;">
+          <option value="1">Gün 1 — Akıllı Hudut Açılışı (24.12.2026)</option>
+          <option value="3">Gün 3 — e-Vize QR & X-Ray Operasyonu</option>
+          <option value="6">Gün 6 — Kar Tipisi & Interpol Alarmı</option>
+          <option value="9">Gün 9 — 2027 Yeni Yıl & #27-QR Kodu</option>
+          <option value="12">Gün 12 — Kırmızı Alarm: Drone/Araç İhlali</option>
+          <option value="15">Gün 15 — TIR e-Beyanname & Kantar</option>
+          <option value="20">Gün 20 — Siber Saldırı (PolNet Kesintisi!)</option>
+          <option value="100">Gün 100 — Büyük Bakanlık Denetimi (Final)</option>
+        </select>
+      </div>
+      <button class="pbtn" id="btn-start">VARDİYAYA BAŞLA</button>
+    </div>
+  </div>
+
+  <!-- DAILY BRIEFING MODAL -->
+  <div class="modal hidden" id="m-brief">
+    <div class="mbox" style="background:#f1f5f9; color:#0f172a; border-color:#0f172a;">
+      <div style="text-align:center; border-bottom:3px solid #0f172a; padding-bottom:6px; margin-bottom:9px;">
+        <h2 class="px" style="margin:0; font-size:26px;">T.C. HUDUT GÜNLÜK BÜLTEN</h2>
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:700; color:#475569; margin-top:3px;">
+          <span id="b-date">24 ARALIK 2026</span><span id="b-weather">HAVA: SİSLİ</span><span id="b-day">GÜN 1 / 100</span>
+        </div>
+      </div>
+      <div class="px" id="b-head" style="font-size:19px; text-align:center; margin-bottom:9px; padding:6px; border-radius:4px;"></div>
+      <p id="b-text" style="font-size:12px; line-height:1.5; margin:0 0 10px;"></p>
+      <div id="b-effect" style="background:#e2e8f0; border-left:4px solid #dc2626; padding:8px; font-size:11.5px; font-weight:700; color:#7f1d1d;"></div>
+      <button class="pbtn" id="btn-close-brief">GÖREVE BAŞLA</button>
+    </div>
+  </div>
+
+  <!-- PHONE MODAL -->
+  <div class="modal hidden" id="m-phone">
+    <div class="mbox" style="max-width:440px;">
+      <h2 class="mtitle" style="font-size:20px;">AKILLI TELEFON BİLDİRİMİ</h2>
+      <div style="background:#0d141e; border:1px solid #38bdf8; border-radius:6px; padding:11px; margin:10px 0;">
+        <div id="ph-from" style="font-weight:700; color:#38bdf8; font-size:13px; margin-bottom:5px;"></div>
+        <div id="ph-body" style="font-size:12px; line-height:1.5; color:#e2e8f0;"></div>
+      </div>
+      <button class="pbtn" id="btn-close-phone">KAPAT</button>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal hidden" id="m-help">
+    <div class="mbox">
+      <h2 class="mtitle" style="font-size:21px;">HIZLI KULLANIM REHBERİ</h2>
+      <div style="font-size:11.5px; line-height:1.55; color:#cbd5e1;">
+        <p><strong>Optik Kamera (Sol Üst):</strong> <em>YÜZ AI</em> pasaport fotoğrafını karşılaştırır; <em>TERMAL</em> yolcunun nabzını (BPM) ölçer — 95+ BPM genellikle kaçak eşya veya yalan belirtisidir!</p>
+        <p><strong>UV Mor Işık [U]:</strong> Masada mor ışık fenerini açar. Pasaportun üzerine tutarak gizli güvenlik hologramının gerçek olup olmadığını kontrol et.</p>
+        <p><strong>NFC Çip Okuyucu:</strong> Pasaportu sol alttaki NFC okuyucuya sürükle veya tıkla. Klonlanmış ya da numarası uyuşmayan çipleri anında bulur.</p>
+        <p><strong>Canlı X-Ray Bandı (Sağ Panel):</strong> Hareketli bantta <em>METAL</em> ve <em>ORGANİK</em> filtrelerini kullan, şüpheli cisme tıkla ve kaçak mala el koy (+1.500 TL prim).</p>
+        <p><strong>Kısayollar:</strong> <kbd>Space</kbd> Sıradaki | <kbd>I</kbd> İncele | <kbd>U</kbd> UV Işık | <kbd>P</kbd> PolNet | <kbd>C</kbd> Çay</p>
+      </div>
+      <button class="pbtn" id="btn-close-help">ANLAŞILDI</button>
+    </div>
+  </div>
+
+  <!-- END OF DAY BUDGET MODAL -->
+  <div class="modal hidden" id="m-eod">
+    <div class="mbox">
+      <h2 class="mtitle" id="eod-t" style="font-size:22px;">GÜN SONU BÜTÇESİ</h2>
+      <p class="msub" id="eod-sub"></p>
+      <div style="background:#0d141e; border:1px solid #334155; border-radius:6px; padding:8px; margin-bottom:10px;">
+        <div class="brow"><span>Önceki Bakiye</span><strong id="e-prev"></strong></div>
+        <div class="brow"><span>Doğru İşlem Maaşı (<span id="e-cnt">0</span>)</span><strong style="color:#4ade80;" id="e-sal"></strong></div>
+        <div class="brow" id="e-bon-row" style="display:none;"><span>Prim / Ek Gelir</span><strong style="color:#4ade80;" id="e-bon"></strong></div>
+        <div class="brow"><span>İhtar Kesintisi</span><strong style="color:#f87171;" id="e-fine"></strong></div>
+      </div>
+      <div style="background:#0d141e; border:1px solid #334155; border-radius:6px; padding:8px;">
+        <div class="brow"><label><input type="checkbox" checked disabled /> Kira Payı (Zorunlu)</label><strong id="c-rent"></strong></div>
+        <div class="brow"><label><input type="checkbox" id="x-food" checked /> Market & Mutfak</label><strong id="c-food"></strong></div>
+        <div class="brow"><label><input type="checkbox" id="x-heat" checked /> Doğalgaz & Elektrik</label><strong id="c-heat"></strong></div>
+        <div class="brow" id="x-med-row" style="display:none;"><label><input type="checkbox" id="x-med" checked /> Eczane / İlaç</label><strong>-1.500 TL</strong></div>
+        <div class="brow" style="border:none; padding-top:8px; font-size:13.5px;"><span>Kalan Bakiye</span><strong id="e-net" style="color:var(--amber);"></strong></div>
+      </div>
+      <div class="fam-grid" id="e-fam"></div>
+      <div id="e-warn" style="text-align:center; font-size:11.5px; color:#fca5a5; margin-top:6px;"></div>
+      <button class="pbtn" id="btn-next-day">ERTESİ GÜNE GEÇ</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY MODAL -->
+  <div class="modal hidden" id="m-over">
+    <div class="mbox">
+      <h2 class="mtitle" id="ov-t">GÖREV SONU</h2>
+      <p class="msub" id="ov-r"></p>
+      <div id="ov-s" style="background:#0d141e; border:1px solid #334155; border-radius:6px; padding:11px; font-size:12.5px; line-height:1.6;"></div>
+      <button class="pbtn" id="btn-restart">YENİ OYUN</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       WEB AUDIO ENGINE
+       ========================================================================= */
+    const SFX = {
+      ctx: null, muted: false, radioTimer: null, step: 0,
+      init() {
+        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(f, d, type = 'square', v = 0.06, delay = 0) {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + d);
+      },
+      noise(d, v = 0.05, cut = 1400, delay = 0) {
+        if (this.muted) return; this.init(); if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay, len = Math.floor(this.ctx.sampleRate * d);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        const s = this.ctx.createBufferSource(); s.buffer = buf;
+        const fl = this.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = cut;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        s.connect(fl); fl.connect(g); g.connect(this.ctx.destination); s.start(t);
+      },
+      call() { this.tone(587, 0.06, 'sine', 0.06, 0); this.tone(880, 0.12, 'sine', 0.06, 0.07); },
+      paper() { this.noise(0.05, 0.04, 2200); },
+      nfcOk() { this.tone(980, 0.06, 'sine', 0.07, 0); this.tone(1380, 0.09, 'sine', 0.06, 0.06); },
+      nfcErr() { this.tone(290, 0.12, 'sawtooth', 0.07, 0); this.tone(210, 0.16, 'sawtooth', 0.07, 0.12); },
+      uv() { this.tone(1100, 0.05, 'triangle', 0.04, 0); },
+      stamp() { this.tone(130, 0.11, 'triangle', 0.2, 0.04); this.noise(0.08, 0.1, 600, 0.04); },
+      alarm() { this.tone(760, 0.1, 'sawtooth', 0.08, 0); this.tone(540, 0.12, 'sawtooth', 0.08, 0.11); },
+      chime() { this.tone(523, 0.07, 'triangle', 0.06, 0); this.tone(659, 0.11, 'triangle', 0.06, 0.08); },
+      coin() { this.tone(987, 0.06, 'sine', 0.06, 0); this.tone(1318, 0.12, 'sine', 0.06, 0.06); },
+      sip() { this.noise(0.16, 0.05, 1500); },
+      crunch() { this.noise(0.06, 0.08, 1700, 0); this.noise(0.06, 0.07, 1100, 0.08); },
+      blast() { this.tone(70, 0.5, 'sawtooth', 0.24, 0); this.noise(0.65, 0.2, 380, 0); },
+      speak(v) {
+        if (this.muted || !v) return; this.init(); if (!this.ctx) return;
+        const t = this.ctx.currentTime, o = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+        const f = v.base + (Math.random() - 0.5) * v.var;
+        o.type = v.wave; o.frequency.setValueAtTime(f, t);
+        fl.type = 'bandpass'; fl.frequency.value = v.formant; fl.Q.value = 3;
+        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+        o.connect(fl); fl.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.075);
+      },
+      startLoFi() {
+        this.stopLoFi();
+        const notes = [261, 329, 392, 493, 392, 329, 293, 0, 349, 440, 523, 440, 349, 329, 261, 0];
+        this.radioTimer = setInterval(() => {
+          if (!G.comms.on || G.comms.ch !== 1 || this.muted) return;
+          const n = notes[this.step++ % notes.length];
+          if (n > 0) this.tone(n, 0.25, 'sine', 0.025, 0);
+        }, 420);
+      },
+      stopLoFi() { if (this.radioTimer) { clearInterval(this.radioTimer); this.radioTimer = null; } }
+    };
+
+    /* =========================================================================
+       DATA & 2026 CAMPAIGN
+       ========================================================================= */
+    const COUNTRIES = {
+      TR: { name: 'Türkiye', cls: 'p-tr', code: 'TR', mrz: 'TUR', cities: ['İstanbul', 'Ankara', 'İzmir', 'Edirne', 'Bursa', 'Antalya'] },
+      DE: { name: 'Almanya', cls: 'p-de', code: 'DE', mrz: 'DEU', cities: ['Münih', 'Berlin', 'Köln', 'Frankfurt', 'Hamburg'] },
+      BG: { name: 'Bulgaristan', cls: 'p-bg', code: 'BG', mrz: 'BGR', cities: ['Sofya', 'Filibe', 'Varna', 'Burgaz'] },
+      GR: { name: 'Yunanistan', cls: 'p-gr', code: 'GR', mrz: 'GRC', cities: ['Atina', 'Selanik', 'Dedeağaç', 'Kavala'] },
+      RS: { name: 'Sırbistan', cls: 'p-rs', code: 'RS', mrz: 'SRB', cities: ['Belgrad', 'Niş', 'Novi Sad', 'Subotica'] },
+      GE: { name: 'Gürcistan', cls: 'p-ge', code: 'GE', mrz: 'GEO', cities: ['Tiflis', 'Batum', 'Kutaisi'] },
+      IR: { name: 'İran', cls: 'p-ir', code: 'IR', mrz: 'IRN', cities: ['Tahran', 'Tebriz', 'Meşhed', 'İsfahan'] }
+    };
+    const FAKE_CITIES = ['Yeni Kapıkule', 'Trakyakent', 'Balkanabad', 'Sınırşehir', 'Gümrüköy'];
+    const FN = {
+      M: { TR: ['Emre','Kerem','Burak','Mert','Kaan','Murat','Ahmet','Yusuf'], DE: ['Lukas','Jonas','Felix','Stefan','Markus'], BG: ['İvan','Georgi','Nikolay','Dimitar','Petar'], GR: ['Nikos','Yorgo','Kostas','Dimitris'], RS: ['Marko','Nikola','Stefan','Luka','Milan'], GE: ['Giorgi','Davit','Luka','Levan'], IR: ['Ali','Mehdi','Rıza','Arash','Sina'] },
+      F: { TR: ['Zeynep','Elif','Defne','Ece','Selin','Merve','Buse'], DE: ['Hannah','Lena','Sophie','Julia','Laura'], BG: ['Elena','Maria','Viktoria','Gabriela'], GR: ['Eleni','Maria','Sofia','Katerina'], RS: ['Jelena','Milica','Jovana','Ana'], GE: ['Nino','Mariam','Tamar','Ana'], IR: ['Meryem','Sara','Parisa','Nilofer'] }
+    };
+    const LN = {
+      TR: ['Yılmaz','Kaya','Demir','Çelik','Şahin','Aydın','Öztürk','Arslan','Doğan','Kılıç'],
+      DE: ['Müller','Schmidt','Schneider','Fischer','Weber','Meyer'],
+      BG: ['Petrov','Dimitrov','İvanov','Georgiev','Todorov'],
+      GR: ['Papadopoulos','Dimitriou','Vlahos','Georgiou'],
+      RS: ['Jovanoviç','Petroviç','Nikoliç','Markoviç'],
+      GE: ['Beridze','Kapanadze','Gelashvili','Maisuradze'],
+      IR: ['Rızayi','Hüseyni','Muhammedi','Kerimi']
+    };
+    const PURPOSES = [
+      { k: 'Turizm', s: ['İstanbul ve Kapadokya gezisi için geldim.', 'Tatil için Antalya\'ya geçiyorum.'] },
+      { k: 'Transit', s: ['TIR ile uluslararası transit geçiş yapıyorum.', 'Avrupa\'dan Anadolu hattına transit yük taşıyorum.'] },
+      { k: 'Aile Ziyareti', s: ['Yılbaşı tatilinde ailemi görmeye geldim.', 'Akrabalarımı ziyarete geldim.'] },
+      { k: 'İş / Fuar', s: ['İstanbul\'da teknoloji fuarına katılacağım.', 'Ticari toplantı için geldim.'] }
+    ];
+    const DURS = ['3 Gün', '7 Gün', '15 Gün', '30 Gün'];
+    const MONTHS = ['','OCAK','ŞUBAT','MART','NİSAN','MAYIS','HAZİRAN','TEMMUZ','AĞUSTOS','EYLÜL','EKİM','KASIM','ARALIK'];
+
+    const $ = (id) => document.getElementById(id);
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const fmtDate = (d) => `${String(d.d).padStart(2,'0')}.${String(d.m).padStart(2,'0')}.${d.y}`;
+    const fmtTL = (n) => n.toLocaleString('tr-TR') + ' TL';
+    const fmtClock = (m) => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
+    const getDate = (day) => { const b = new Date(2026, 11, 24); b.setDate(b.getDate() + day - 1); return { d: b.getDate(), m: b.getMonth() + 1, y: b.getFullYear() }; };
+    const validSeal = (day) => day >= 9 ? 'T.C. e-MÜHÜR #27-QR' : 'T.C. e-MÜHÜR #26-QR';
+
+    function getDayEvent(day) {
+      const seal = day >= 9 ? '#27-QR' : '#26-QR';
+      const cyber = day === 20 || day === 35 || day === 62;
+      const alert = day === 12 || cyber || (day >= 6 && day <= 8) || day === 100;
+      const weather = (day >= 4 && day <= 18) || day % 4 === 0 ? 'snow' : (day % 3 === 0 ? 'rain' : 'mist');
+      const wLabel = weather === 'snow' ? `KARLI -${2 + (day % 4)}°C ❄` : (weather === 'rain' ? `YAĞMURLU ${3 + (day % 4)}°C` : `SİSLİ ${6 + (day % 5)}°C`);
+      const banned = day >= 9 && (day === 9 || day === 12 || day === 100 || day % 3 === 0) ? ['IR'] : [];
+      const bTxt = banned.length ? 'İRAN (IR) GEÇİCİ YASAK! ' : '';
+
+      let head = `KAPIKULE AKILLI HUDUT — GÜN ${day}`;
+      let txt = 'Yolcu ve TIR trafiği yoğun. NFC çip okuyucu, UV mor ışık, Termal Nabız kamerası ve X-Ray konveyörüyle tüm geçişleri doğrula.';
+      if (day === 1) { head = 'KAPIKULE 2026: YENİ NESİL AKILLI SINIR AÇILDI'; txt = 'Yılbaşı yoğunluğu başladı. Masadaki UV Mor Işık ile pasaport hologramını, NFC okuyucuyla çipi ve sağ paneldeki canlı X-Ray bandıyla valizleri kontrol et.'; }
+      else if (day === 3) { head = 'e-VİZE QR & KAÇAK ELEKTRONİK OPERASYONU'; txt = 'Yabancı yolculardan QR kodlu e-Vize isteniyor. Kaçak akıllı telefon ve beyan dışı döviz için X-Ray Metal/Organik filtrelerini kullan.'; }
+      else if (day === 6) { head = 'KAR TİPİSİ VE INTERPOL KIRMIZI BÜLTEN!'; txt = 'Trakya\'da yoğun kar yağışı başladı. Interpol\'den gelen yeni aranan şahıs listesini sağ panelden ve PolNet\'ten takip et!'; }
+      else if (day === 9) { head = '2027 YENİ YIL: #27-QR MÜHÜR ZORUNLU!'; txt = '1 Ocak 2027 itibarıyla eski #26-QR e-Vizeler geçersizdir. İran (IR) pasaportlu geçişler geçici olarak durduruldu.'; }
+      else if (day === 12) { head = 'KIRMIZI ALARM: DRONE & BARİYER İHLALİ RİSKİ!'; txt = 'CAM-3 RADAR kamerasını takip et! Sınıra yaklaşan sabotaj drone\'u veya kaçak araç gördüğünde kırmızı BARİYER KİLİDİ düğmesine hızla bas!'; }
+      else if (day === 15) { head = 'TIR e-BEYANNAME & OTOMATİK KANTAR ZORUNLU'; txt = 'Transit yabancı şoförlerin TIR e-Beyannamesi (max 24 Ton, yasaklı yük yok, geçerli mühür) eksiksiz olmalı.'; }
+      else if (cyber) { head = 'SİBER SALDIRI: POLNET GEÇİCİ ÇEVRİMDIŞI!'; txt = 'DDoS saldırısı nedeniyle PolNet/GBT sorgusu bugün çalışmıyor! NFC Çip, UV Mor Işık, Yüz AI, Termal Nabız ve X-Ray ile manuel kontrol yap!'; }
+      else if (day === 100) { head = '100. GÜN FİNALİ: BAKANLIK BAŞMÜFETTİŞ DENETİMİ'; txt = '100 günlük modern sınır nöbetinin son günü! Tüm sistemler canlı izleniyor.'; }
+
+      return {
+        weather, wLabel, alert, cyber, banned, head, txt,
+        effect: `${cyber ? 'POLNET KESİK! ' : ''}${bTxt}Mühür: ${seal}. ${day >= 2 ? 'Yabancıda e-Vize QR şart. ' : ''}${day >= 15 ? 'Transit TIR e-Beyan şart.' : ''}`,
+        wage: alert ? 1550 : 1350, food: 2200, heat: weather === 'snow' ? 1800 : 1400, rent: 3000,
+        attackChance: day === 12 ? 1.0 : (alert ? 0.35 : 0.14),
+        news: [`HABER: ${head}`, `HAVA: Kapıkule ${wLabel}`],
+        egm: [cyber ? 'EGM: PolNet kesintide, manuel kontrol!' : `EGM: Geçerli e-Mühür ${seal}. ${bTxt || 'X-Ray ve UV kontrollerini aksatmayın.'}`]
+      };
+    }
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const SAVE_KEY = 'hudut2026_v2_save';
+    const G = {
+      day: 1, date: getDate(1), ev: null, money: 18500,
+      citations: 0, fines: 0, bonus: 0, correct: 0, processed: 0,
+      totalCorrect: 0, seized: 0, bribes: 0, stoppedAttacks: 0,
+      time: 8 * 60, endTime: 17 * 60, active: false,
+      queue: [], cur: null, stamped: null,
+      optic: 'normal', cam: 0, uvOn: false, inspect: false, selField: null,
+      xrayMode: 'dual', xrayPaused: false, xrayOffset: 0, contrabandFound: false, contrabandSeized: false,
+      tea: 3, simit: 2, fog: 0, z: 15,
+      phone: { ringing: false, msg: null, count: 0 },
+      wanted: [],
+      comms: { on: false, ch: 0, idx: 0, timer: null },
+      talk: { active: false, timer: null, open: false },
+      threat: { active: false, type: 'drone', x: 0, triggered: false, blast: 0 },
+      anim: { barrier: 0, bTarget: 0, wx: 110, wState: 'idle', phase: 0, blink: 0, parts: [], queueShift: 0, boothX: null, walkers: [], gateFlash: null },
+      family: [
+        { name: 'Ayşe (Eş)', h: 0, c: 0, sick: false },
+        { name: 'Can (Oğul)', h: 0, c: 0, sick: false },
+        { name: 'Fatma (Anne)', h: 0, c: 0, sick: false }
+      ],
+      clockInt: null, raf: null
+    };
+
+    /* =========================================================================
+       DIALOGUE & VOICE
+       ========================================================================= */
+    const OFF_V = { base: 155, var: 25, wave: 'triangle', formant: 780 };
+    function stopTalk() { if (G.talk.timer) { clearInterval(G.talk.timer); G.talk.timer = null; } G.talk.active = false; G.talk.open = false; }
+    function log(txt, cls = '') {
+      const box = $('dialogue'), d = document.createElement('div');
+      d.className = `log ${cls}`; d.textContent = txt;
+      box.appendChild(d); box.scrollTop = box.scrollHeight;
+    }
+    function say(txt, voice, cls = '', mouth = true) {
+      stopTalk();
+      const box = $('dialogue'), d = document.createElement('div');
+      d.className = `log ${cls}`; d.textContent = '';
+      box.appendChild(d);
+      let i = 0; G.talk.active = mouth;
+      G.talk.timer = setInterval(() => {
+        if (i >= txt.length) { stopTalk(); return; }
+        d.textContent += txt[i]; box.scrollTop = box.scrollHeight;
+        if (i % 3 === 0 && txt[i] !== ' ') { SFX.speak(voice); if (mouth) G.talk.open = !G.talk.open; }
+        i++;
+      }, 24);
+    }
+
+    /* =========================================================================
+       PIXEL ART RENDERERS (PORTRAIT + OPTICS, 3-CAM CCTV, X-RAY BELT, PROPS)
+       ========================================================================= */
+    const SKINS = ['#e2b89b','#d4a37f','#c28e6b','#ecc7ae'];
+    const HAIRS = ['#261e19','#4a3525','#8c7b6b','#1b1b1b','#c29b58','#6b2c1a'];
+    const COATS = ['#7f1d1d','#1e3a8a','#166534','#92400e','#334155','#581c87','#115e59','#9a3412'];
+    const BAG_COLS = ['#dc2626','#2563eb','#0d9488','#d97706','#6d28d9','#475569'];
+
+    function mkApp(g) {
+      return {
+        g, skin: pick(SKINS), hair: pick(HAIRS),
+        style: g === 'F' ? pick(['bob','long','scarf','bun']) : pick(['short','parted','bald','hat']),
+        beard: g === 'M' ? pick(['none','none','mustache','beard']) : 'none',
+        glasses: Math.random() < 0.25, coat: pick(COATS), bagCol: pick(BAG_COLS), fw: pick([10, 11, 12])
+      };
+    }
+    function mutApp(a) {
+      const b = { ...a };
+      if (Math.random() < 0.5) b.glasses = !b.glasses; else b.beard = b.beard === 'none' ? 'beard' : 'none';
+      return b;
+    }
+
+    function drawPortrait(canvas, app, isPhoto = false, blink = false, mouth = false, optic = 'normal', bpm = 72) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d'), W = 36, H = 42;
+      canvas.width = W; canvas.height = H; ctx.imageSmoothingEnabled = false;
+      const isThermal = !isPhoto && optic === 'thermal';
+      const isBio = !isPhoto && optic === 'bio';
+
+      ctx.fillStyle = isPhoto ? '#e2e8f0' : (isThermal ? '#0b1026' : '#1b2430');
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = 18, fw = app.fw, fx = cx - Math.floor(fw / 2);
+      const hot = bpm >= 95;
+      const skinCol = isThermal ? (hot ? '#ef4444' : '#f59e0b') : app.skin;
+      const coatCol = isThermal ? '#1d4ed8' : app.coat;
+      const hairCol = isThermal ? '#2563eb' : app.hair;
+
+      ctx.fillStyle = coatCol; ctx.fillRect(cx - 13, 27, 26, 15);
+      ctx.fillStyle = skinCol; ctx.fillRect(cx - 3, 24, 6, 4);
+      if (app.style === 'long') { ctx.fillStyle = hairCol; ctx.fillRect(fx - 2, 10, fw + 4, 17); }
+      else if (app.style === 'scarf') { ctx.fillStyle = isThermal ? '#3b82f6' : '#475569'; ctx.fillRect(fx - 3, 8, fw + 6, 20); }
+
+      ctx.fillStyle = skinCol; ctx.fillRect(fx, 10, fw, 15);
+      if (isThermal && hot) {
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(fx + 2, 12, fw - 4, 5); // hot stressed forehead!
+      }
+      if (app.style !== 'scarf') {
+        ctx.fillStyle = hairCol;
+        if (app.style === 'short' || app.style === 'parted') ctx.fillRect(fx, 8, fw, 4);
+        else if (app.style === 'bob') { ctx.fillRect(fx - 2, 8, fw + 4, 4); ctx.fillRect(fx - 2, 11, 2, 10); ctx.fillRect(fx + fw, 11, 2, 10); }
+        else if (app.style === 'bun') { ctx.fillRect(cx - 3, 5, 6, 4); ctx.fillRect(fx, 8, fw, 4); }
+        else if (app.style === 'hat') { ctx.fillStyle = isThermal ? '#1e40af' : '#334155'; ctx.fillRect(fx - 2, 7, fw + 4, 4); }
+      }
+
+      if (!isThermal) {
+        if (blink) { ctx.fillStyle = '#332922'; ctx.fillRect(cx - 3, 16, 2, 1); ctx.fillRect(cx + 1, 16, 2, 1); }
+        else { ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 4, 16, 3, 2); ctx.fillRect(cx + 1, 16, 3, 2); ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 3, 16, 1, 2); ctx.fillRect(cx + 2, 16, 1, 2); }
+        if (app.glasses) { ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 5, 15, 4, 1); ctx.fillRect(cx - 5, 18, 4, 1); ctx.fillRect(cx + 1, 15, 4, 1); ctx.fillRect(cx + 1, 18, 4, 1); }
+        if (app.beard === 'mustache') { ctx.fillStyle = hairCol; ctx.fillRect(cx - 3, 20, 6, 2); }
+        else if (app.beard === 'beard') { ctx.fillStyle = hairCol; ctx.fillRect(fx + 1, 20, fw - 2, 5); }
+      } else {
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - 3, 16, 2, 2); ctx.fillRect(cx + 1, 16, 2, 2);
+      }
+
+      ctx.fillStyle = mouth && !isPhoto ? '#7f1d1d' : '#522c27';
+      ctx.fillRect(cx - 2, 21, 4, mouth && !isPhoto ? 3 : 1);
+
+      // AI Biometric Face Mesh Overlay
+      if (isBio) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)'; ctx.lineWidth = 1;
+        ctx.strokeRect(fx - 2, 9, fw + 4, 17);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 3, 16, 1, 1); ctx.fillRect(cx + 2, 16, 1, 1); ctx.fillRect(cx, 19, 1, 1); ctx.fillRect(cx, 22, 1, 1);
+        const sy = 9 + Math.floor((G.anim.phase * 4) % 17);
+        ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fillRect(fx - 2, sy, fw + 4, 1);
+      }
+    }
+
+    function drawQR(canvas, seed) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d'); canvas.width = 19; canvas.height = 19;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,19,19); ctx.fillStyle = '#0f172a';
+      const f = (x,y) => { ctx.fillRect(x,y,5,5); ctx.fillStyle='#fff'; ctx.fillRect(x+1,y+1,3,3); ctx.fillStyle='#0f172a'; ctx.fillRect(x+2,y+2,1,1); };
+      f(1,1); f(13,1); f(1,13);
+      let h = 17; for (let i=0;i<seed.length;i++) h = (h*31 + seed.charCodeAt(i))>>>0;
+      for (let y=1;y<18;y++) for (let x=1;x<18;x++) {
+        if ((x<7&&y<7)||(x>11&&y<7)||(x<7&&y>11)) continue;
+        h = (h*1664525+1013904223)>>>0; if ((h>>>24)%2===0) ctx.fillRect(x,y,1,1);
+      }
+    }
+
+    /* Pixel-Art Desk Props (Authentic İnce Belli Tea, Half-Tucked Simit in Kese Kağıdı, Smartphone) */
+    const STEAM_P = Array.from({ length: 12 }, (_, i) => ({
+      x: 19 + (i % 5) * 1.6, y: 19 - i * 1.4, vy: 0.14 + (i % 3) * 0.04, phase: i * 0.7
+    }));
+
+    function drawPropShadow(ctx, cx, cy, rx, ry, alpha = 0.36) {
+      ctx.save();
+      ctx.fillStyle = `rgba(6, 10, 16, ${alpha})`;
+      for (let y = -ry; y <= ry; y++) {
+        const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+        if (w > 0) ctx.fillRect(Math.floor(cx - w), Math.floor(cy + y), w * 2, 1);
+      }
+      ctx.restore();
+    }
+
+    function drawProps() {
+      // 1. Authentic İnce Belli Çay + Porcelain Saucer + Küp Şeker + Çay Kaşığı + Steam
+      const tc = $('c-tea'), tctx = tc.getContext('2d');
+      tctx.clearRect(0, 0, 46, 54); tctx.imageSmoothingEnabled = false;
+
+      drawPropShadow(tctx, 24, 45, 19, 6, 0.38);
+      drawPropShadow(tctx, 23, 44, 15, 4, 0.32);
+
+      // Porcelain Saucer (Çay Tabağı)
+      drawPropShadow(tctx, 22, 42, 17, 6, 0.95);
+      tctx.fillStyle = '#c4baa3';
+      for (let y = -5; y <= 5; y++) {
+        const w = Math.floor(16 * Math.sqrt(Math.max(0, 1 - (y * y) / 25)));
+        tctx.fillRect(22 - w, 42 + y, w * 2, 1);
+      }
+      tctx.fillStyle = '#ebe4d3';
+      for (let y = -4; y <= 4; y++) {
+        const w = Math.floor(14 * Math.sqrt(Math.max(0, 1 - (y * y) / 16)));
+        tctx.fillRect(22 - w, 41 + y, w * 2, 1);
+      }
+      // Classic Crimson & Gold Saucer Rim
+      tctx.fillStyle = '#9c2222'; tctx.fillRect(10, 41, 24, 1); tctx.fillRect(12, 43, 20, 1);
+      tctx.fillStyle = '#d4a64a'; tctx.fillRect(13, 42, 18, 1);
+      tctx.fillStyle = '#cfc5b0'; tctx.fillRect(15, 39, 14, 4);
+
+      // Two Tiny White Sugar Cubes (Küp Şeker) on left saucer rim
+      tctx.fillStyle = '#29221b'; tctx.fillRect(6, 37, 6, 5);
+      tctx.fillStyle = '#f2ede0'; tctx.fillRect(7, 38, 4, 3);
+      tctx.fillStyle = '#d4cebe'; tctx.fillRect(9, 39, 2, 2);
+      tctx.fillStyle = '#29221b'; tctx.fillRect(9, 39, 5, 4);
+      tctx.fillStyle = '#faf6eb'; tctx.fillRect(10, 40, 3, 2);
+
+      // Metallic Teaspoon (Çay Kaşığı) resting on right rim
+      tctx.fillStyle = '#2b2622'; tctx.fillRect(30, 39, 12, 3);
+      tctx.fillStyle = '#9aa3a8'; tctx.fillRect(31, 40, 10, 1);
+      tctx.fillStyle = '#e3ecf0'; tctx.fillRect(37, 39, 4, 2); tctx.fillRect(32, 40, 3, 1);
+
+      // Authentic Curved Tulip İnce Belli Glass
+      const rows = [
+        { y: 20, w: 12 }, { y: 21, w: 12 }, { y: 22, w: 11 }, { y: 23, w: 10 },
+        { y: 24, w: 9 },  { y: 25, w: 9 },  { y: 26, w: 9 },  { y: 27, w: 10 },
+        { y: 28, w: 11 }, { y: 29, w: 12 }, { y: 30, w: 13 }, { y: 31, w: 14 },
+        { y: 32, w: 14 }, { y: 33, w: 14 }, { y: 34, w: 14 }, { y: 35, w: 13 },
+        { y: 36, w: 13 }, { y: 37, w: 12 }, { y: 38, w: 11 }, { y: 39, w: 10 },
+        { y: 40, w: 10 }
+      ];
+      for (const r of rows) {
+        const x = 22 - Math.floor(r.w / 2);
+        tctx.fillStyle = '#1b1612'; tctx.fillRect(x - 1, r.y, r.w + 2, 1);
+        tctx.fillStyle = 'rgba(205, 224, 232, 0.44)'; tctx.fillRect(x, r.y, r.w, 1);
+      }
+
+      // Deep Tavşan Kanı Tea Liquid
+      const topY = G.tea === 3 ? 23 : (G.tea === 2 ? 28 : (G.tea === 1 ? 33 : 41));
+      if (G.tea > 0) {
+        for (const r of rows) {
+          if (r.y < topY || r.y > 39) continue;
+          const x = 22 - Math.floor(r.w / 2) + 1;
+          const lw = Math.max(2, r.w - 2);
+          tctx.fillStyle = r.y === topY ? '#d6511c' : (r.y < topY + 3 ? '#a6260f' : '#6e1107');
+          tctx.fillRect(x, r.y, lw, 1);
+          if (r.y >= 30 && r.y <= 36) {
+            tctx.fillStyle = '#a3240d';
+            tctx.fillRect(x + 2, r.y, Math.max(2, lw - 5), 1);
+          }
+        }
+      }
+
+      // Vertical Glass Reflections & Thick Base
+      tctx.fillStyle = 'rgba(255, 255, 255, 0.72)'; tctx.fillRect(16, 20, 12, 1);
+      tctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; tctx.fillRect(17, 22, 1, 14); tctx.fillRect(18, 30, 1, 6);
+      tctx.fillStyle = 'rgba(255, 255, 255, 0.25)'; tctx.fillRect(26, 23, 1, 13);
+      tctx.fillStyle = '#cbd9de'; tctx.fillRect(17, 39, 10, 2);
+
+      // Silky Rising Pixel Steam Particles
+      if (G.tea > 0) {
+        for (const p of STEAM_P) {
+          p.y -= p.vy; p.phase += 0.08;
+          if (p.y < 1) { p.y = 19; p.x = 18 + Math.random() * 8; }
+          const sway = Math.sin(p.phase) * 2.1;
+          const fade = Math.max(0, Math.min(0.75, (p.y / 19) * 0.75));
+          tctx.fillStyle = `rgba(245, 242, 235, ${fade.toFixed(2)})`;
+          tctx.fillRect(Math.floor(p.x + sway), Math.floor(p.y), p.y < 8 ? 2 : 1, 2);
+        }
+      }
+
+      // 2. Susamlı Simit HALF-TUCKED INSIDE White Bakery Paper Bag (Kese Kağıdı)!
+      const sc = $('c-simit'), sctx = sc.getContext('2d');
+      sctx.clearRect(0, 0, 52, 50); sctx.imageSmoothingEnabled = false;
+
+      drawPropShadow(sctx, 27, 42, 22, 6, 0.4);
+      drawPropShadow(sctx, 26, 41, 18, 4, 0.32);
+
+      // Scattered sesame crumbs around the paper bag
+      sctx.fillStyle = '#d4953d';
+      sctx.fillRect(5, 43, 2, 1); sctx.fillRect(11, 46, 1, 1); sctx.fillRect(45, 40, 2, 1);
+      sctx.fillStyle = '#fef3c7';
+      sctx.fillRect(8, 44, 1, 1); sctx.fillRect(43, 44, 2, 1);
+
+      // Back lip of paper bag (inside shadow behind simit)
+      sctx.fillStyle = '#241e18'; sctx.fillRect(6, 21, 40, 22);
+      sctx.fillStyle = '#cfc7b6'; sctx.fillRect(7, 21, 38, 5);
+
+      // Pixel-art Braided Susamlı Simit (drawn BEFORE the front of the bag so lower half sits INSIDE!)
+      if (G.simit > 0) {
+        const cx = 26, cy = 22;
+        for (let y = 5; y <= 36; y++) {
+          for (let x = 9; x <= 43; x++) {
+            const dx = x - cx, dy = y - cy;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            const ang = Math.atan2(dy, dx);
+            // When half-eaten (G.simit === 1), cut a clean bite out of the upper-right arc
+            if (G.simit === 1 && ang > -1.35 && ang < 0.05) continue;
+            if (d >= 5.2 && d <= 14.4) {
+              if (d < 6.3 || d > 13.3) {
+                sctx.fillStyle = '#2e1808'; // crisp pixel dark outline
+              } else {
+                // Braided twist shading along the ring
+                const twist = Math.sin(ang * 9 + d * 0.7);
+                if (twist > 0.45 && y < 22) sctx.fillStyle = '#eab152';
+                else if (twist > -0.15) sctx.fillStyle = '#c87320';
+                else sctx.fillStyle = '#8f4410';
+              }
+              sctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+        // Soft pale dough cross-section if half-eaten
+        if (G.simit === 1) {
+          sctx.fillStyle = '#2e1808'; sctx.fillRect(27, 8, 4, 8); sctx.fillRect(33, 18, 7, 4);
+          sctx.fillStyle = '#f3e5c5'; sctx.fillRect(28, 9, 2, 6); sctx.fillRect(34, 19, 5, 2);
+        }
+        // Crisp toasted sesame seeds on the visible top half of the simit
+        const seeds = [
+          [16, 15], [19, 11], [23, 9], [28, 9], [33, 12], [36, 16],
+          [14, 19], [18, 17], [25, 11], [31, 15], [21, 13], [35, 20]
+        ];
+        sctx.fillStyle = '#fef6d8';
+        for (const [sx, sy] of seeds) {
+          if (G.simit === 1 && sx > 27 && sy < 19) continue;
+          sctx.fillRect(sx, sy, 2, 1);
+        }
+      }
+
+      // Front Half-Torn White Bakery Paper Bag (covers the bottom half of the simit!)
+      sctx.fillStyle = '#241e18';
+      sctx.fillRect(6, 23, 40, 20);
+      sctx.fillStyle = '#f2ede2';
+      sctx.fillRect(7, 24, 38, 18);
+      // Torn / folded jagged top rim overlapping the simit naturally
+      sctx.fillStyle = '#241e18';
+      sctx.fillRect(7, 21, 9, 2); sctx.fillRect(19, 22, 11, 2); sctx.fillRect(34, 20, 11, 3);
+      sctx.fillStyle = '#f2ede2';
+      sctx.fillRect(7, 22, 8, 3); sctx.fillRect(19, 23, 11, 2); sctx.fillRect(34, 21, 11, 4);
+      // Subtle paper shadow, fold crease & warm sesame oil blotch
+      sctx.fillStyle = '#d9d1c0';
+      sctx.fillRect(39, 24, 6, 18); sctx.fillRect(7, 39, 38, 3); sctx.fillRect(16, 25, 1, 14);
+      sctx.fillStyle = '#e4d9be'; sctx.fillRect(11, 26, 5, 4);
+      // Authentic Red Bakery Print ("SİMİT FIRINI") on the paper bag
+      sctx.fillStyle = '#b82525';
+      sctx.fillRect(10, 27, 26, 1);
+      sctx.fillRect(11, 30, 3, 3); sctx.fillStyle = '#f2ede2'; sctx.fillRect(12, 31, 1, 1);
+      sctx.fillStyle = '#b82525';
+      sctx.fillRect(16, 30, 2, 3); sctx.fillRect(19, 30, 1, 3); sctx.fillRect(21, 30, 2, 3);
+      sctx.fillRect(24, 30, 2, 3); sctx.fillRect(27, 30, 1, 3); sctx.fillRect(29, 30, 3, 3);
+      sctx.fillRect(10, 35, 26, 1);
+
+      // 3. Smartphone
+      const pc = $('c-phone'), pctx = pc.getContext('2d');
+      pctx.clearRect(0, 0, 38, 48); pctx.imageSmoothingEnabled = false;
+      pctx.fillStyle = '#090d12'; pctx.fillRect(7, 4, 24, 40);
+      pctx.fillStyle = '#334155'; pctx.fillRect(8, 5, 22, 38);
+      pctx.fillStyle = G.phone.ringing ? '#0369a1' : '#0f172a'; pctx.fillRect(9, 7, 20, 34);
+      pctx.fillStyle = G.phone.ringing ? '#fde047' : '#38bdf8';
+      pctx.font = 'bold 6px monospace'; pctx.textAlign = 'center';
+      pctx.fillText(fmtClock(G.time), 19, 17);
+      if (G.phone.ringing) { pctx.fillStyle = '#22c55e'; pctx.fillRect(11, 31, 6, 6); pctx.fillStyle = '#ef4444'; pctx.fillRect(21, 31, 6, 6); }
+    }
+
+    /* =========================================================================
+       LIVE DUAL-ENERGY X-RAY CONVEYOR (REALISTIC ITEM SILHOUETTES & CHIPS!)
+       ========================================================================= */
+    const LEGAL_BAG = [
+      { id: 'laptop', name: 'Dizüstü Bilgisayar', cat: 'metal', desc: 'Anakart, işlemci çipi, soğutma fanı ve 3 hücreli pil — Temiz.', bad: false, w: 102, h: 66 },
+      { id: 'clothes', name: 'Kışlık Kazak & Tekstil', cat: 'organic', desc: 'Katlanmış yünlü organik tekstil ve fermuar — Temiz.', bad: false, w: 98, h: 66 },
+      { id: 'coffee', name: 'Türk Kahvesi & Lokum', cat: 'organic', desc: 'Kutu lokum dizilimi ve silindir kahve tenekesi — Temiz.', bad: false, w: 98, h: 64 },
+      { id: 'charger', name: 'Powerbank & USB Kablo', cat: 'metal', desc: '2x lityum pil hücresi, şarj devresi çipi ve USB-C kablo — Temiz.', bad: false, w: 98, h: 64 }
+    ];
+    const BAD_BAG = [
+      { id: 'gun', name: 'Ruhsatsız Tabanca', cat: 'metal', desc: 'KAÇAK SİLAH — Metal namlu, yay, tetik ve dolu şarjör tespit edildi!', bad: true, w: 98, h: 64 },
+      { id: 'phones', name: '10x IMEI\'siz Kaçak Telefon', cat: 'metal', desc: 'KAÇAK ELEKTRONİK — Yan yana dizili telefonlarda çoklu pil, kamera ve işlemci çipleri!', bad: true, w: 102, h: 66 },
+      { id: 'drugs', name: 'Şüpheli Organik Paket', cat: 'organic', desc: 'YASAKLI MADDE — Çapraz bantlı vakumlu yüksek yoğunluklu organik blok!', bad: true, w: 96, h: 60 },
+      { id: 'cash', name: 'Beyan Dışı 75.000 Euro', cat: 'organic', desc: 'KAÇAK DÖVİZ — Güvenlik şeritli 3 deste gizlenmiş banknot!', bad: true, w: 98, h: 62 }
+    ];
+
+    function buildBag(forceBad = false) {
+      const hasBad = forceBad || Math.random() < 0.3;
+      const pool = [...LEGAL_BAG].sort(() => Math.random() - 0.5);
+      const list = [];
+      for (let i = 0; i < (hasBad ? 3 : 4); i++) list.push({ ...pool[i] });
+      if (hasBad) list.push({ ...pick(BAD_BAG) });
+      list.sort(() => Math.random() - 0.5);
+      // 4 clean non-overlapping quadrants inside the suitcase (320x220 canvas)
+      const pos = [{ x: 40, y: 34 }, { x: 172, y: 34 }, { x: 40, y: 118 }, { x: 172, y: 118 }];
+      return { hasBad, items: list.map((it, i) => ({ ...it, x: pos[i].x + rInt(-2, 2), y: pos[i].y + rInt(-2, 2), seen: false })) };
+    }
+
+    function xrayColors(mode) {
+      if (mode === 'metal') {
+        return {
+          orgFill: 'rgba(100,116,139,0.14)', orgDeep: 'rgba(100,116,139,0.22)', orgStroke: 'rgba(148,163,184,0.28)',
+          pcbFill: 'rgba(14,165,233,0.28)', pcbStroke: 'rgba(125,211,252,0.55)',
+          metFill: 'rgba(2,132,199,0.72)', metDeep: '#0369a1', metChip: '#e0f2fe', metStroke: '#7dd3fc'
+        };
+      }
+      if (mode === 'organic') {
+        return {
+          orgFill: 'rgba(249,115,22,0.58)', orgDeep: 'rgba(234,88,12,0.88)', orgStroke: '#fed7aa',
+          pcbFill: 'rgba(100,116,139,0.15)', pcbStroke: 'rgba(148,163,184,0.25)',
+          metFill: 'rgba(71,85,105,0.16)', metDeep: 'rgba(51,65,85,0.28)', metChip: 'rgba(148,163,184,0.32)', metStroke: 'rgba(148,163,184,0.32)'
+        };
+      }
+      // Authentic Dual-Energy (Orange = Organic, Green = PCB/Mixed, Blue/Cyan = Dense Metal & Chips)
+      return {
+        orgFill: 'rgba(249,115,22,0.42)', orgDeep: 'rgba(234,88,12,0.78)', orgStroke: '#fdba74',
+        pcbFill: 'rgba(34,197,94,0.38)', pcbStroke: '#4ade80',
+        metFill: 'rgba(14,165,233,0.52)', metDeep: '#0369a1', metChip: '#bae6fd', metStroke: '#38bdf8'
+      };
+    }
+
+    function drawXRayItem(ctx, it, mode) {
+      const c = xrayColors(mode);
+      const x = it.x, y = it.y;
+      ctx.save();
+      ctx.lineWidth = 1;
+
+      if (it.id === 'laptop') {
+        // Aluminum chassis & top hinge
+        ctx.fillStyle = c.metFill; ctx.strokeStyle = c.metStroke;
+        ctx.fillRect(x + 2, y + 4, 96, 58); ctx.strokeRect(x + 2, y + 4, 96, 58);
+        ctx.fillStyle = c.metDeep; ctx.fillRect(x + 14, y + 2, 72, 4); // hinge bar
+        // Green Motherboard PCB (right & upper side)
+        ctx.fillStyle = c.pcbFill; ctx.strokeStyle = c.pcbStroke;
+        ctx.fillRect(x + 36, y + 9, 58, 34); ctx.strokeRect(x + 36, y + 9, 58, 34);
+        // Copper heatpipe from CPU to cooling fan
+        ctx.fillStyle = c.metStroke; ctx.fillRect(x + 22, y + 18, 34, 4);
+        // Circular Cooling Fan (upper-left)
+        ctx.fillStyle = c.metDeep; ctx.strokeStyle = c.metChip;
+        ctx.beginPath(); ctx.arc(x + 19, y + 20, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 17, y + 18, 4, 4); // hub
+        ctx.fillRect(x + 18, y + 11, 2, 18); ctx.fillRect(x + 10, y + 19, 18, 2); // fan blades
+        // Prominent CPU / SoC Chip with IC pin legs!
+        ctx.fillStyle = c.metDeep; ctx.strokeStyle = c.metChip;
+        ctx.fillRect(x + 54, y + 14, 16, 14); ctx.strokeRect(x + 54, y + 14, 16, 14);
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 58, y + 18, 8, 6); // silicon die
+        for (let p = 0; p < 4; p++) {
+          ctx.fillRect(x + 56 + p * 4, y + 11, 2, 3); ctx.fillRect(x + 56 + p * 4, y + 28, 2, 3);
+          ctx.fillRect(x + 51, y + 16 + p * 3, 3, 2); ctx.fillRect(x + 70, y + 16 + p * 3, 3, 2);
+        }
+        // Two RAM sticks & SMD chips
+        ctx.fillStyle = c.metDeep; ctx.fillRect(x + 75, y + 12, 16, 6); ctx.fillRect(x + 75, y + 22, 16, 6);
+        ctx.fillStyle = c.metChip;
+        ctx.fillRect(x + 77, y + 14, 3, 2); ctx.fillRect(x + 82, y + 14, 3, 2); ctx.fillRect(x + 87, y + 14, 3, 2);
+        ctx.fillRect(x + 77, y + 24, 3, 2); ctx.fillRect(x + 82, y + 24, 3, 2); ctx.fillRect(x + 87, y + 24, 3, 2);
+        // 3-Cell Dense Li-Ion Battery Pack (bottom)
+        ctx.fillStyle = c.metDeep; ctx.strokeStyle = c.metStroke;
+        for (let b = 0; b < 3; b++) {
+          ctx.fillRect(x + 8 + b * 29, y + 46, 26, 12); ctx.strokeRect(x + 8 + b * 29, y + 46, 26, 12);
+        }
+      } else if (it.id === 'charger') {
+        // Powerbank casing (left)
+        ctx.fillStyle = c.pcbFill; ctx.strokeStyle = c.metStroke;
+        ctx.fillRect(x + 4, y + 12, 54, 42); ctx.strokeRect(x + 4, y + 12, 54, 42);
+        // 2 Dense Cylindrical 18650 Lithium Battery Cells
+        ctx.fillStyle = c.metDeep; ctx.strokeStyle = c.metChip;
+        ctx.fillRect(x + 8, y + 16, 32, 14); ctx.strokeRect(x + 8, y + 16, 32, 14);
+        ctx.fillRect(x + 8, y + 35, 32, 14); ctx.strokeRect(x + 8, y + 35, 32, 14);
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 40, y + 20, 3, 6); ctx.fillRect(x + 40, y + 39, 3, 6); // cell terminals
+        // Charging Controller PCB & IC Chip on right side of powerbank
+        ctx.fillStyle = c.pcbFill; ctx.strokeStyle = c.pcbStroke;
+        ctx.fillRect(x + 44, y + 15, 11, 36); ctx.strokeRect(x + 44, y + 15, 11, 36);
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 46, y + 22, 6, 8); // controller chip
+        ctx.fillRect(x + 47, y + 36, 4, 4); // capacitor
+        ctx.fillStyle = c.metStroke; ctx.fillRect(x + 55, y + 28, 4, 8); // USB-C port
+        // Coiled USB Cable & Metal Connector Plug (right)
+        ctx.strokeStyle = c.metStroke; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x + 76, y + 34, 13, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + 76, y + 34, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 68, y + 14, 14, 7); // USB-C plug body
+        ctx.fillStyle = c.metDeep; ctx.fillRect(x + 82, y + 15, 6, 5); // metal tip
+      } else if (it.id === 'clothes') {
+        // Folded Sweater / Jacket Silhouette in warm organic orange
+        ctx.fillStyle = c.orgFill; ctx.strokeStyle = c.orgStroke;
+        ctx.fillRect(x + 14, y + 8, 70, 52); ctx.strokeRect(x + 14, y + 8, 70, 52);
+        // Folded sleeves on left & right sides
+        ctx.fillStyle = c.orgDeep;
+        ctx.fillRect(x + 6, y + 14, 14, 40); ctx.strokeRect(x + 6, y + 14, 14, 40);
+        ctx.fillRect(x + 78, y + 14, 14, 40); ctx.strokeRect(x + 78, y + 14, 14, 40);
+        // Round collar scoop & knit folds
+        ctx.fillStyle = '#040b14'; ctx.fillRect(x + 38, y + 7, 22, 8);
+        ctx.strokeStyle = c.orgStroke; ctx.strokeRect(x + 38, y + 8, 22, 7);
+        ctx.fillStyle = c.orgDeep;
+        ctx.fillRect(x + 22, y + 26, 54, 3); ctx.fillRect(x + 22, y + 38, 54, 3); ctx.fillRect(x + 22, y + 50, 54, 4);
+        // Tiny blue metal zipper pull
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 47, y + 16, 4, 9);
+        ctx.fillStyle = c.metStroke; ctx.fillRect(x + 48, y + 25, 2, 26);
+      } else if (it.id === 'coffee') {
+        // Left: Rectangular Lokum Box with neat 3x2 grid of organic Turkish Delight cubes
+        ctx.fillStyle = c.orgFill; ctx.strokeStyle = c.orgStroke;
+        ctx.fillRect(x + 4, y + 10, 56, 44); ctx.strokeRect(x + 4, y + 10, 56, 44);
+        ctx.fillStyle = c.orgDeep;
+        for (let r = 0; r < 2; r++) for (let col = 0; col < 3; col++) {
+          ctx.fillRect(x + 9 + col * 16, y + 15 + r * 18, 13, 14);
+          ctx.strokeRect(x + 9 + col * 16, y + 15 + r * 18, 13, 14);
+        }
+        // Right: Cylindrical Turkish Coffee Tin (organic grounds + thin metal lid)
+        ctx.fillStyle = c.orgDeep; ctx.strokeStyle = c.metStroke;
+        ctx.fillRect(x + 66, y + 14, 26, 40); ctx.strokeRect(x + 66, y + 14, 26, 40);
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 65, y + 10, 28, 5); // metal lid
+        ctx.fillStyle = c.orgFill; ctx.fillRect(x + 70, y + 22, 18, 24); // dense coffee grounds
+      } else if (it.id === 'gun') {
+        // Unmistakable Realistic Handgun X-Ray Silhouette (Slide, Barrel, Spring, Trigger, Magazine & Bullets!)
+        ctx.fillStyle = c.metDeep; ctx.strokeStyle = c.metChip;
+        // Upper slide & barrel
+        ctx.fillRect(x + 8, y + 8, 76, 17); ctx.strokeRect(x + 8, y + 8, 76, 17);
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 8, y + 11, 44, 5); // inner steel barrel bore
+        // Recoil spring coils below barrel
+        for (let s = 0; s < 6; s++) ctx.fillRect(x + 12 + s * 6, y + 18, 3, 4);
+        // Front sight & rear sight
+        ctx.fillRect(x + 10, y + 5, 4, 3); ctx.fillRect(x + 74, y + 5, 6, 3);
+        // Trigger guard & curved trigger
+        ctx.strokeStyle = c.metChip; ctx.lineWidth = 2;
+        ctx.strokeRect(x + 42, y + 25, 18, 12);
+        ctx.fillStyle = c.metChip; ctx.fillRect(x + 51, y + 26, 3, 8);
+        // Angled Grip + Internal Magazine + 5 Stacked Bullets!
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 60, y + 25); ctx.lineTo(x + 82, y + 25);
+        ctx.lineTo(x + 90, y + 58); ctx.lineTo(x + 66, y + 58);
+        ctx.closePath();
+        ctx.fillStyle = c.metDeep; ctx.fill(); ctx.strokeStyle = c.metChip; ctx.stroke();
+        // Visible cartridges stacked inside the grip magazine
+        ctx.fillStyle = c.metChip;
+        for (let b = 0; b < 5; b++) {
+          ctx.fillRect(x + 66 + b * 1.4, y + 29 + b * 5.5, 13, 3);
+        }
+      } else if (it.id === 'phones') {
+        // 4 Tightly Packed Smuggled Smartphones showing Batteries, PCBs, SoC Chips & Camera Rings!
+        for (let k = 0; k < 4; k++) {
+          const px = x + 3 + k * 24, py = y + 4 + (k % 2) * 3;
+          // Metal frame
+          ctx.fillStyle = c.metFill; ctx.strokeStyle = c.metStroke;
+          ctx.fillRect(px, py, 21, 54); ctx.strokeRect(px, py, 21, 54);
+          // Triple Camera Module (top-left)
+          ctx.fillStyle = c.metChip;
+          ctx.fillRect(px + 2, py + 3, 3, 3); ctx.fillRect(px + 6, py + 3, 3, 3); ctx.fillRect(px + 2, py + 7, 3, 3);
+          // L-Shaped Green Motherboard PCB + Bright SoC Chip!
+          ctx.fillStyle = c.pcbFill; ctx.fillRect(px + 12, py + 4, 7, 26);
+          ctx.fillStyle = c.metChip; ctx.fillRect(px + 13, py + 11, 5, 6); // SoC chip!
+          // Dense Li-Ion Battery Rectangle (left/bottom)
+          ctx.fillStyle = c.metDeep; ctx.strokeStyle = c.metStroke;
+          ctx.fillRect(px + 2, py + 14, 9, 32); ctx.strokeRect(px + 2, py + 14, 9, 32);
+          // Wireless Charging Coil Ring (center)
+          ctx.strokeStyle = c.metChip;
+          ctx.beginPath(); ctx.arc(px + 10, py + 31, 5, 0, Math.PI * 2); ctx.stroke();
+          // Bottom USB-C Port & Speaker
+          ctx.fillStyle = c.metChip; ctx.fillRect(px + 8, py + 50, 5, 3);
+        }
+      } else if (it.id === 'drugs') {
+        // High-Density Vacuum-Sealed Narcotic Brick with Criss-Cross Packing Tape
+        ctx.fillStyle = c.orgDeep; ctx.strokeStyle = c.orgStroke;
+        ctx.fillRect(x + 8, y + 10, 80, 42); ctx.strokeRect(x + 8, y + 10, 80, 42);
+        // Ultra-dense organic inner core
+        ctx.fillStyle = c.orgFill; ctx.fillRect(x + 14, y + 16, 68, 30);
+        // Criss-cross packing tape straps
+        ctx.fillStyle = c.orgStroke;
+        ctx.fillRect(x + 26, y + 10, 7, 42); ctx.fillRect(x + 62, y + 10, 7, 42);
+        ctx.fillRect(x + 8, y + 27, 80, 7);
+        // Subtle organic density speckles
+        ctx.fillStyle = 'rgba(255,237,213,0.45)';
+        ctx.fillRect(x + 18, y + 20, 4, 3); ctx.fillRect(x + 44, y + 18, 6, 3); ctx.fillRect(x + 42, y + 38, 8, 3);
+      } else if (it.id === 'cash') {
+        // 3 Staggered Bound Stacks of Undeclared Euro Banknotes with Metallic Security Threads
+        for (let s = 0; s < 3; s++) {
+          const bx = x + 6 + s * 10, by = y + 8 + s * 13;
+          ctx.fillStyle = c.orgDeep; ctx.strokeStyle = c.orgStroke;
+          ctx.fillRect(bx, by, 66, 24); ctx.strokeRect(bx, by, 66, 24);
+          // Banknote edge layers
+          ctx.fillStyle = c.orgFill; ctx.fillRect(bx + 2, by + 20, 62, 3);
+          // Paper currency strap band in the middle
+          ctx.fillStyle = c.orgStroke; ctx.fillRect(bx + 27, by, 12, 24);
+          // Thin metallic security thread inside the bills
+          ctx.fillStyle = c.metChip; ctx.fillRect(bx + 15, by + 2, 1, 20); ctx.fillRect(bx + 49, by + 2, 1, 20);
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderXRay() {
+      const c = $('xray-canvas'); if (!c) return;
+      const W = 320, H = 220;
+      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#040b14'; ctx.fillRect(0, 0, W, H);
+
+      // Clean conveyor belt edge rollers ONLY at top & bottom (never cluttering the suitcase!)
+      if (!G.xrayPaused && G.cur) G.xrayOffset = (G.xrayOffset + 0.8) % 20;
+      ctx.fillStyle = '#0c1929';
+      ctx.fillRect(0, 0, W, 14); ctx.fillRect(0, H - 14, W, 14);
+      ctx.fillStyle = 'rgba(56,189,248,0.28)';
+      for (let rx = -20 + G.xrayOffset; rx < W; rx += 20) {
+        ctx.fillRect(Math.floor(rx), 4, 8, 4);
+        ctx.fillRect(Math.floor(rx), H - 8, 8, 4);
+      }
+
+      if (!G.cur) {
+        ctx.fillStyle = '#475569'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('BAGAJ BEKLENİYOR...', W / 2, H / 2);
+        return;
+      }
+
+      // Realistic Hard-Shell Suitcase Silhouette (telescoping handle + wheels + zipper border)
+      ctx.fillStyle = 'rgba(15, 32, 54, 0.45)';
+      ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.lineWidth = 2;
+      ctx.fillRect(26, 22, 268, 174); ctx.strokeRect(26, 22, 268, 174);
+      // Telescoping handle rods on left
+      ctx.strokeStyle = 'rgba(125,211,252,0.55)';
+      ctx.strokeRect(10, 74, 16, 70);
+      ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.fillRect(10, 74, 4, 70);
+      // 2 little suitcase wheels on right edge
+      ctx.fillStyle = 'rgba(148,163,184,0.5)';
+      ctx.fillRect(295, 34, 6, 16); ctx.fillRect(295, 168, 6, 16);
+
+      // Draw each item with clear real-life X-Ray anatomy
+      G.cur.bag.forEach((it) => {
+        drawXRayItem(ctx, it, G.xrayMode);
+        if (it.seen) {
+          ctx.strokeStyle = it.bad ? '#ef4444' : '#22c55e'; ctx.lineWidth = 2;
+          ctx.strokeRect(it.x - 2, it.y - 2, it.w + 4, it.h + 4);
+          ctx.fillStyle = it.bad ? 'rgba(220,38,38,0.92)' : 'rgba(22,163,74,0.92)';
+          ctx.fillRect(it.x - 2, it.y - 12, 62, 11);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'left';
+          ctx.fillText(it.bad ? '⚠ YASAKLI' : '✓ TEMİZ', it.x + 1, it.y - 4);
+        }
+      });
+
+      // Subtle thin scan beam (never obscures item details)
+      if (!G.xrayPaused) {
+        const lx = Math.floor((G.anim.phase * 22) % W);
+        ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(lx, 14, 2, H - 28);
+      }
+
+      // Crisp bottom color-density legend
+      ctx.fillStyle = 'rgba(4,11,20,0.85)'; ctx.fillRect(26, H - 13, 268, 12);
+      ctx.font = 'bold 7.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#fb923c'; ctx.fillText('■ ORGANİK', 78, H - 4);
+      ctx.fillStyle = '#4ade80'; ctx.fillText('■ DEVRE/PCB', 160, H - 4);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('■ METAL/ÇİP', 244, H - 4);
+    }
+
+    function clickXRay(e) {
+      if (!G.cur) return;
+      const c = $('xray-canvas'), r = c.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width) * c.width;
+      const my = ((e.clientY - r.top) / r.height) * c.height;
+      const hit = G.cur.bag.find((it) => mx >= it.x - 6 && mx <= it.x + it.w + 6 && my >= it.y - 6 && my <= it.y + it.h + 6);
+      if (!hit) { SFX.tone(180, 0.04); return; }
+      hit.seen = true;
+      const cnt = G.cur.bag.filter((x) => x.seen).length;
+      $('xray-stat').textContent = `TARANDI ${cnt}/${G.cur.bag.length}`;
+      if (hit.bad) {
+        SFX.alarm(); G.contrabandFound = true;
+        $('xray-readout').innerHTML = `<strong style="color:#f87171;">⚠ ${hit.name}</strong><br>${hit.desc}`;
+        if (!G.contrabandSeized) $('btn-seize').style.display = 'block';
+        log(`X-RAY TESPİTİ: ${hit.name} bulundu! Sağ panelden EL KOY düğmesine bas!`, 'alert');
+      } else {
+        SFX.nfcOk();
+        $('xray-readout').innerHTML = `<strong style="color:#4ade80;">✓ ${hit.name}</strong><br>${hit.desc}`;
+      }
+    }
+
+    /* =========================================================================
+       3-CAMERA LIVE PIXEL-ART CCTV
+       ========================================================================= */
+    function renderCCTV() {
+      const c = $('border-canvas'), rect = c.parentElement.getBoundingClientRect();
+      const w = Math.max(220, Math.floor(rect.width / 2)), h = Math.max(58, Math.floor(rect.height / 2));
+      if (c.width !== w || c.height !== h) {
+        c.width = w; c.height = h;
+        G.anim.parts = Array.from({ length: 55 }, () => ({ x: Math.random() * w, y: Math.random() * h, vy: 0.4 + Math.random() * 0.6 }));
+      }
+      const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+      G.anim.phase += 0.07;
+
+      const isSnow = G.ev && G.ev.weather === 'snow';
+      const isRain = G.ev && G.ev.weather === 'rain';
+      const isAlert = G.ev && G.ev.alert;
+      const gy = Math.floor(h * 0.66);
+
+      if (G.cam === 2) {
+        // CAM-3: TACTICAL NIGHT / THERMAL DRONE RADAR
+        ctx.fillStyle = '#061519'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.2)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        const rcx = 42, rcy = gy;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        [24, 52, 84, 120].forEach((rad) => { ctx.beginPath(); ctx.arc(rcx, rcy, rad, -Math.PI * 0.55, 0.1); ctx.stroke(); });
+        const ang = -Math.PI * 0.48 + ((G.anim.phase * 0.55) % (Math.PI * 0.52));
+        ctx.strokeStyle = '#4ade80';
+        ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(rcx + Math.cos(ang) * 125, rcy + Math.sin(ang) * 125); ctx.stroke();
+        ctx.fillStyle = '#0b2621'; ctx.fillRect(0, gy, w, h - gy);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, gy, w, 1);
+        ctx.font = 'bold 7px monospace'; ctx.fillText('RADAR AKTİF • DRONE & ARAÇ İHLAL TARAMASI', 8, h - 5);
+      } else if (G.cam === 1) {
+        // CAM-2: DETAILED BAGGAGE CONVEYOR & X-RAY TUNNEL
+        ctx.fillStyle = '#1b2636'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#243347'; ctx.fillRect(0, 0, w, gy - 6);
+        for (let lx = 24; lx < w; lx += 70) {
+          ctx.fillStyle = '#e0f2fe'; ctx.fillRect(lx, 4, 24, 2);
+          ctx.fillStyle = 'rgba(186,230,253,0.08)'; ctx.fillRect(lx - 8, 6, 40, gy - 12);
+        }
+        ctx.fillStyle = '#111827'; ctx.fillRect(0, gy - 4, w, 16);
+        const off = Math.floor((G.anim.phase * 12) % 14);
+        ctx.fillStyle = '#334155';
+        for (let x = -14 + off; x < w; x += 14) ctx.fillRect(x, gy - 2, 5, 11);
+        const bagColors = ['#b91c1c', '#1d4ed8', '#d97706', '#0f766e'];
+        for (let b = 0; b < 3; b++) {
+          const bx = ((b * 92 + Math.floor(G.anim.phase * 10)) % (w + 40)) - 20;
+          ctx.fillStyle = '#090d14'; ctx.fillRect(bx - 1, gy - 14, 20, 13);
+          ctx.fillStyle = bagColors[b % bagColors.length]; ctx.fillRect(bx, gy - 13, 18, 11);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(bx + 6, gy - 16, 6, 3);
+        }
+        const tx = Math.floor(w * 0.36);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(tx, gy - 26, 68, 34);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(tx + 3, gy - 23, 62, 28);
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(tx + 3, gy - 23, 62, 5);
+        for (let hx = 0; hx < 60; hx += 6) {
+          ctx.fillStyle = (hx / 6) % 2 === 0 ? '#facc15' : '#0f172a';
+          ctx.fillRect(tx + 4 + hx, gy + 5, 6, 3);
+        }
+        ctx.fillStyle = '#475569';
+        for (let sx = 0; sx < 10; sx += 2) { ctx.fillRect(tx - 2, gy - 12, 2, 16); ctx.fillRect(tx + 68, gy - 12, 2, 16); }
+        ctx.fillStyle = Math.sin(G.anim.phase * 3) > 0 ? '#ef4444' : '#7f1d1d';
+        ctx.fillRect(tx + 31, gy - 29, 6, 3);
+      } else {
+        // CAM-1: RICH ATMOSPHERIC 2026 KAPIKULE BORDER GATE & DETAILED QUEUE
+        const skyTop = isAlert ? '#3b1520' : (isSnow ? '#4a5f78' : '#264466');
+        const skyMid = isAlert ? '#5c212c' : (isSnow ? '#647991' : '#3d638a');
+        const skyLow = isAlert ? '#7c3335' : (isSnow ? '#7d92a8' : '#6b8eb0');
+        ctx.fillStyle = skyTop; ctx.fillRect(0, 0, w, Math.floor(gy * 0.38));
+        ctx.fillStyle = skyMid; ctx.fillRect(0, Math.floor(gy * 0.38), w, Math.floor(gy * 0.34));
+        ctx.fillStyle = skyLow; ctx.fillRect(0, Math.floor(gy * 0.72), w, gy - Math.floor(gy * 0.72));
+
+        // Soft drifting clouds
+        ctx.fillStyle = isAlert ? 'rgba(254,202,202,0.16)' : 'rgba(241,245,249,0.22)';
+        const cl = Math.floor((G.anim.phase * 1.4) % (w + 60));
+        ctx.fillRect((cl) % (w + 40) - 20, 6, 28, 4); ctx.fillRect((cl + 6) % (w + 40) - 20, 4, 16, 3);
+        ctx.fillRect((cl + 120) % (w + 40) - 20, 11, 34, 4); ctx.fillRect((cl + 128) % (w + 40) - 20, 9, 18, 3);
+
+        // Distant Edirne hills & cypress/pine silhouettes
+        ctx.fillStyle = isSnow ? '#475569' : '#1e3547';
+        ctx.fillRect(0, gy - 12, w, 12);
+        for (let hx = 8; hx < w; hx += 28) {
+          ctx.fillRect(hx, gy - 16, 14, 5); ctx.fillRect(hx + 4, gy - 19, 6, 3);
+        }
+        // Tall border floodlight poles with warm lamp glow
+        for (let px = 18; px < w; px += 118) {
+          ctx.fillStyle = '#334155'; ctx.fillRect(px, 6, 2, gy - 6);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(px - 3, 5, 8, 2);
+          ctx.fillStyle = 'rgba(254,240,138,0.1)';
+          ctx.beginPath(); ctx.moveTo(px - 3, 7); ctx.lineTo(px + 5, 7); ctx.lineTo(px + 20, gy); ctx.lineTo(px - 18, gy); ctx.fill();
+        }
+
+        // Asphalt & Concrete Curb + Yellow Lane Markings
+        ctx.fillStyle = isSnow ? '#94a3b8' : '#26303d'; ctx.fillRect(0, gy, w, h - gy);
+        ctx.fillStyle = isSnow ? '#cbd5e1' : '#334155'; ctx.fillRect(0, gy, w, 3);
+        ctx.fillStyle = '#eab308';
+        for (let x = 8; x < w; x += 20) ctx.fillRect(x, gy + 10, 10, 2);
+
+        // Waving Turkish Flag (Ay-Yıldızlı Türk Bayrağı) on Flagpole
+        const fx = 24;
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(fx, gy - 38, 2, 38);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(fx, gy - 40, 2, 2);
+        const fw = Math.sin(G.anim.phase * 2.2) > 0 ? 1 : 0;
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(fx + 2, gy - 38, 10, 10); ctx.fillRect(fx + 12, gy - 38 + fw, 8, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(fx + 6, gy - 35, 3, 4); ctx.fillStyle = '#dc2626'; ctx.fillRect(fx + 7, gy - 34, 2, 2);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(fx + 11, gy - 34, 2, 2);
+
+        // Iconic Modern Kapıkule Steel Canopy + T.C. KAPIKULE Red/White Band
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(42, gy - 36, 174, 9);
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(44, gy - 35, 170, 4);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(44, gy - 31, 170, 2);
+        ctx.fillStyle = isAlert ? '#ef4444' : '#38bdf8'; ctx.fillRect(44, gy - 28, 170, 1);
+        ctx.fillStyle = '#475569'; ctx.fillRect(48, gy - 27, 4, 27); ctx.fillRect(204, gy - 27, 4, 27);
+        ctx.fillStyle = '#090d14'; ctx.fillRect(102, gy - 34, 54, 6);
+        ctx.fillStyle = isAlert ? '#f87171' : '#4ade80'; ctx.font = 'bold 5px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('T.C. KAPIKULE', 129, gy - 29); ctx.textAlign = 'left';
+
+        // Modern Glass-and-Steel Passport Control Booth
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(54, gy - 26, 42, 26);
+        ctx.fillStyle = '#475569'; ctx.fillRect(55, gy - 25, 40, 24);
+        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(58, gy - 22, 26, 13);
+        ctx.fillStyle = '#bae6fd'; ctx.fillRect(59, gy - 21, 24, 11);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(62, gy - 15, 8, 5);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(72, gy - 18, 6, 8);
+        ctx.fillStyle = isAlert ? '#ef4444' : '#22c55e'; ctx.fillRect(88, gy - 22, 4, 4);
+
+        // PTS Gantry + Hydraulic Striped Barrier
+        const gx = 104;
+        ctx.fillStyle = '#334155'; ctx.fillRect(gx - 3, gy - 11, 7, 11);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(gx - 2, gy - 10, 5, 3);
+        G.anim.barrier += (G.anim.bTarget - G.anim.barrier) * 0.12;
+        ctx.save(); ctx.translate(gx + 1, gy - 8); ctx.rotate(-G.anim.barrier);
+        for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#f8fafc'; ctx.fillRect(i * 6, -1, 6, 3); }
+        ctx.restore();
+
+        // Queued Car Silhouette in background vehicle lane
+        const carX = Math.max(222, w - 58);
+        ctx.fillStyle = '#334155'; ctx.fillRect(carX, gy - 11, 34, 9);
+        ctx.fillStyle = '#475569'; ctx.fillRect(carX + 6, gy - 17, 20, 7);
+        ctx.fillStyle = '#93c5fd'; ctx.fillRect(carX + 8, gy - 16, 16, 5);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(carX + 5, gy - 4, 6, 5); ctx.fillRect(carX + 23, gy - 4, 6, 5);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(carX - 2, gy - 8, 3, 3);
+        ctx.fillStyle = 'rgba(254,240,138,0.18)'; ctx.fillRect(carX - 16, gy - 9, 14, 6);
+
+        // Booth Decision Strobe / Police Siren Light Effect
+        if (G.anim.gateFlash && G.anim.gateFlash.t > 0) {
+          G.anim.gateFlash.t--;
+          const fc = G.anim.gateFlash.col === 'police'
+            ? (Math.floor(G.anim.phase * 3) % 2 === 0 ? '#ef4444' : '#38bdf8')
+            : G.anim.gateFlash.col;
+          ctx.fillStyle = fc; ctx.fillRect(88, gy - 22, 4, 4);
+          ctx.fillStyle = fc + '33'; ctx.fillRect(54, gy - 26, 42, 26);
+        }
+
+        // Helper: Draw a Gate Passenger Matching Their EXACT Portrait Appearance (app)!
+        const drawGatePerson = (px, py, app, opts = {}) => {
+          const x = Math.floor(px), y = Math.floor(py);
+          const dir = opts.dir || -1;
+          const walking = !!opts.walking;
+          const step = walking ? Math.round(Math.sin(G.anim.phase * 3.8 + (opts.seed || 0)) * 2) : 0;
+          const bob = walking ? (Math.abs(step) > 1 ? -1 : 0) : (opts.idleBob || 0);
+
+          ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(x - 2, y, 11, 2);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(x + 1 + (walking ? step : 0), y - 5, 2, 5);
+          ctx.fillRect(x + 4 - (walking ? step : 0), y - 5, 2, 5);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 1, y - 14 + bob, 9, 10);
+          ctx.fillStyle = app.coat; ctx.fillRect(x, y - 13 + bob, 7, 8);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x + 2, y - 13 + bob, 3, 2);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y - 20 + bob, 7, 7);
+          ctx.fillStyle = app.skin; ctx.fillRect(x + 1, y - 19 + bob, 5, 5);
+
+          if (app.style === 'hat') {
+            ctx.fillStyle = '#334155'; ctx.fillRect(x, y - 22 + bob, 7, 3);
+            ctx.fillStyle = '#64748b'; ctx.fillRect(dir === -1 ? x - 1 : x + 1, y - 20 + bob, 7, 1);
+          } else if (app.style === 'scarf') {
+            ctx.fillStyle = app.coat; ctx.fillRect(x, y - 20 + bob, 7, 2);
+            ctx.fillRect(dir === -1 ? x + 5 : x, y - 19 + bob, 2, 6);
+          } else if (app.style !== 'bald') {
+            ctx.fillStyle = app.hair; ctx.fillRect(x + 1, y - 20 + bob, 5, 2);
+            if (app.style === 'long' || app.style === 'bob') {
+              ctx.fillRect(dir === -1 ? x + 5 : x + 1, y - 19 + bob, 2, app.style === 'long' ? 6 : 4);
+            } else if (app.style === 'bun') {
+              ctx.fillRect(dir === -1 ? x + 5 : x, y - 22 + bob, 2, 2);
+            }
+          }
+          if (app.beard === 'beard' || app.beard === 'mustache') {
+            ctx.fillStyle = app.hair;
+            ctx.fillRect(x + (dir === -1 ? 1 : 3), y - 15 + bob, 3, app.beard === 'beard' ? 2 : 1);
+          }
+          const eyeX = dir === -1 ? x + 2 : x + 4;
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(eyeX, y - 17 + bob, 1, 1);
+          if (app.glasses) {
+            ctx.fillStyle = '#bae6fd'; ctx.fillRect(eyeX - 1, y - 17 + bob, 3, 1);
+          }
+          if (!opts.noBag) {
+            const bx = dir === -1 ? x + 8 : x - 6;
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(bx, y - 9, 6, 9);
+            ctx.fillStyle = app.bagCol || '#2563eb'; ctx.fillRect(bx + 1, y - 8, 4, 7);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx + 2, y - 12, 2, 4);
+          }
+          if (opts.badge) {
+            ctx.fillStyle = opts.badge === 'ok' ? '#22c55e' : (opts.badge === 'no' ? '#ef4444' : (Math.floor(G.anim.phase * 3) % 2 === 0 ? '#ef4444' : '#38bdf8'));
+            ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(opts.badge === 'ok' ? '✓' : (opts.badge === 'no' ? '✕' : '!'), x + 3, y - 24 + bob);
+            ctx.textAlign = 'left';
+          }
+        };
+
+        const drawPoliceOfficer = (px, py, seed) => {
+          const x = Math.floor(px), y = Math.floor(py);
+          const step = Math.round(Math.sin(G.anim.phase * 3.8 + seed) * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x - 1, y, 9, 2);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 1 + step, y - 5, 2, 5); ctx.fillRect(x + 4 - step, y - 5, 2, 5);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 1, y - 14, 9, 10);
+          ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x, y - 13, 7, 8);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(x, y - 10, 7, 1);
+          ctx.fillStyle = '#e2b89b'; ctx.fillRect(x + 1, y - 19, 5, 5);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y - 21, 7, 3);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(x + 3, y - 21, 1, 1);
+        };
+
+        if (G.anim.queueShift > 0.2) G.anim.queueShift *= 0.84;
+        else G.anim.queueShift = 0;
+
+        // 1. Waiting Queue (Each person drawn with their REAL G.queue[i].app!)
+        for (let i = 0; i < Math.min(G.queue.length, 7); i++) {
+          const qT = G.queue[i];
+          const px = gx + 48 + i * 16 + G.anim.queueShift;
+          const idleBob = Math.sin(G.anim.phase * 1.5 + i * 1.3) > 0.72 ? -1 : 0;
+          drawGatePerson(px, gy, qT.app, { dir: -1, walking: G.anim.queueShift > 1.5, idleBob, seed: i });
+          if (isSnow && Math.sin(G.anim.phase * 1.4 + i) > 0.7) {
+            ctx.fillStyle = 'rgba(241,245,249,0.55)'; ctx.fillRect(Math.floor(px) - 3, gy - 17, 2, 2);
+          }
+        }
+
+        // 2. Current Traveler Walking Up to & Standing at the Booth Window (REAL G.cur.app!)
+        if (G.cur) {
+          const targetX = gx + 10;
+          if (G.anim.boothX === null) G.anim.boothX = targetX;
+          const isArriving = G.anim.boothX > targetX + 0.8;
+          if (isArriving) G.anim.boothX = Math.max(targetX, G.anim.boothX - 1.35);
+          drawGatePerson(G.anim.boothX, gy, G.cur.app, { dir: -1, walking: isArriving, seed: 9 });
+        }
+
+        // 3. Departing Walkers (Approved passing through barrier, Rejected turning back, Detained with Police!)
+        for (let i = G.anim.walkers.length - 1; i >= 0; i--) {
+          const wk = G.anim.walkers[i];
+          wk.x += wk.vx;
+          if (wk.detained) {
+            drawPoliceOfficer(wk.x - 10, wk.y, 1);
+            drawGatePerson(wk.x, wk.y, wk.app, { dir: wk.dir, walking: true, noBag: true, badge: wk.badge, seed: 3 });
+            drawPoliceOfficer(wk.x + 10, wk.y, 2);
+          } else {
+            drawGatePerson(wk.x, wk.y, wk.app, { dir: wk.dir, walking: true, badge: wk.badge, seed: i + 5 });
+          }
+          if (wk.x < -28 || wk.x > w + 28) G.anim.walkers.splice(i, 1);
+        }
+      }
+
+      // Active Threat (Visible on CAM-1 and glowing bright red on CAM-3 Radar!)
+      if (G.threat.active) {
+        G.threat.x -= 0.72;
+        const ax = Math.floor(G.threat.x);
+        const ay = G.threat.type === 'drone' ? Math.floor(h * 0.3 + Math.sin(G.anim.phase * 3) * 2) : gy - 7;
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(ax - 5, ay, 12, 5);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(ax - 2, ay - 2, 5, 2);
+        if (G.threat.x <= 86) detonateThreat();
+      }
+      if (G.threat.blast > 0) {
+        G.threat.blast--;
+        ctx.fillStyle = G.threat.blast > 35 ? '#fff' : '#f97316';
+        ctx.fillRect(70, gy - 22, 34, 24);
+      }
+
+      // Weather
+      if ((isSnow || isRain) && G.cam === 0) {
+        ctx.fillStyle = isSnow ? '#f1f5f9' : 'rgba(147,197,253,0.55)';
+        G.anim.parts.forEach((p) => {
+          p.y += isRain ? p.vy * 3 : p.vy; p.x -= 0.3;
+          if (p.y > h) { p.y = 0; p.x = Math.random() * w; }
+          if (p.x < 0) p.x = w;
+          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), 1, isSnow ? 1 : 3);
+        });
+      }
+
+      drawProps();
+      renderXRay();
+      if (G.cur) {
+        G.anim.blink++;
+        drawPortrait($('portrait-canvas'), G.cur.app, false, G.anim.blink % 175 > 168, G.talk.active && G.talk.open, G.optic, G.cur.bpm);
+      }
+      G.raf = requestAnimationFrame(renderCCTV);
+    }
+
+    /* =========================================================================
+       TRAVELER GENERATOR
+       ========================================================================= */
+    function mkPassNo(code) { return `U${code}${rInt(100000, 999999)}`; }
+    function mkPlate(code) { return `${code}-${rInt(100, 999)}-${String.fromCharCode(65 + rInt(0, 25))}${String.fromCharCode(65 + rInt(0, 25))}`; }
+
+    function genTraveler(day, forceWanted = false) {
+      const ev = G.ev, seal = validSeal(day);
+      const fakeSeals = day >= 9 ? ['T.C. e-MÜHÜR #26-QR', 'SAHTE QR'] : ['T.C. e-MÜHÜR #25-QR', 'SAHTE QR'];
+
+      if (forceWanted && G.wanted.length > 0) {
+        const w = G.wanted[0], c = COUNTRIES[w.nat], pNo = mkPassNo(c.code), purp = pick(PURPOSES), dur = pick(DURS);
+        return {
+          valid: false, wanted: true, bribe: 0, plate: mkPlate(c.code), bpm: rInt(104, 126),
+          reason: `Interpol Kırmızı Bülten (${w.name} — ${w.crime})!`, type: 'wanted',
+          app: w.app, photo: w.app, voice: { base: w.g === 'F' ? 275 : 145, var: 45, wave: 'sawtooth', formant: 900 },
+          code: w.nat, uvValid: true, chipNo: pNo,
+          pass: { country: c.name, cls: c.cls, name: w.name, g: w.g === 'M' ? 'E' : 'K', dob: '14.03.1985', city: pick(c.cities), exp: '20.08.2031', no: pNo, mrz: `P<${c.mrz}${w.name.toUpperCase().replace(' ','<<')}<<<` },
+          evisa: w.nat !== 'TR' ? { name: w.name, no: pNo, purp: purp.k, dur, seal, ok: true } : null,
+          tir: null, bag: buildBag(true).items, hasBadBag: true,
+          speech: `İyi günler. ${pick(purp.s)} ${dur} kalacağım.`,
+          replies: { purpose: 'İşlerim acil memur bey, hemen geçmem lazım.', bag: 'Kişisel eşyalarım var sadece.', stress: 'Sadece biraz acelem var, hepsi bu!', conflict: 'Sistemde isim benzerliği vardır!' }
+        };
+      }
+
+      const g = pick(['M', 'F']), nat = pick(day === 1 ? ['TR','TR','DE','BG','GR','RS'] : ['TR','DE','BG','GR','RS','GE','IR']);
+      const c = COUNTRIES[nat], name = `${pick(FN[g][nat])} ${pick(LN[nat])}`;
+      const app = mkApp(g), pNo = mkPassNo(c.code), plate = Math.random() < 0.72 ? mkPlate(c.code) : null;
+      const purp = (day >= 15 && nat !== 'TR' && Math.random() < 0.35) ? PURPOSES[1] : pick(PURPOSES);
+      const dur = pick(DURS);
+      const banned = ev.banned.includes(nat);
+      let valid = banned ? false : Math.random() < 0.48;
+      let type = banned ? 'banned' : null;
+      let reason = banned ? `${c.name} pasaportlu geçişler geçici olarak yasak!` : '';
+      let photo = app, uvValid = true, chipNo = pNo, bribe = 0;
+
+      const pass = {
+        country: c.name, cls: c.cls, name, g: g === 'M' ? 'E' : 'K',
+        dob: `${String(rInt(1,28)).padStart(2,'0')}.${String(rInt(1,12)).padStart(2,'0')}.${rInt(1972,2002)}`,
+        city: pick(c.cities), exp: `${String(rInt(1,28)).padStart(2,'0')}.${String(rInt(1,12)).padStart(2,'0')}.${rInt(2028,2033)}`,
+        no: pNo, mrz: `P<${c.mrz}${name.toUpperCase().replace(' ','<<')}<<<<<`
+      };
+      let evisa = (day >= 2 && nat !== 'TR') ? { name, no: pNo, purp: purp.k, dur, seal, ok: true } : null;
+      let tir = (day >= 15 && nat !== 'TR' && purp.k === 'Transit') ? { name, plate: plate || mkPlate(c.code), cargo: pick(['Otomotiv','Tekstil','Güneş Paneli']), weight: `${pick([16,20,23])} Ton`, seal, ok: true } : null;
+
+      if (!valid && !banned) {
+        const pool = ['expired', 'bad_city', 'bad_photo', 'uv_fake', 'chip_cloned', 'chip_mismatch'];
+        if (!ev.cyber) pool.push('stolen');
+        if (evisa) pool.push('no_evisa', 'bad_seal', 'bad_evisa_no');
+        if (tir) pool.push('tir_heavy', 'tir_cargo');
+        type = pick(pool);
+
+        if (type === 'expired') { pass.exp = '12.09.2026'; reason = 'e-Pasaportun süresi dolmuş!'; }
+        else if (type === 'bad_city') { pass.city = pick(FAKE_CITIES); reason = `Geçersiz veriliş yeri (${pass.city})!`; }
+        else if (type === 'bad_photo') { photo = mutApp(app); reason = 'Yüz AI: Pasaport fotoğrafı yolcuyla uyuşmuyor!'; }
+        else if (type === 'uv_fake') { uvValid = false; reason = 'UV Mor Işık: Güvenlik hologramı SAHTE/YOK!'; }
+        else if (type === 'chip_cloned') { reason = 'NFC Okuyucu: Klonlanmış sahte RFID çip!'; }
+        else if (type === 'chip_mismatch') { chipNo = mkPassNo(c.code); reason = `NFC Çip No (${chipNo}) pasaportla uyuşmuyor!`; }
+        else if (type === 'stolen') { reason = 'PolNet: Çalıntı / İptal edilmiş pasaport!'; }
+        else if (type === 'no_evisa') { evisa = null; reason = 'Yabancı yolcunun e-Vize QR belgesi eksik!'; }
+        else if (type === 'bad_seal') { evisa.seal = pick(fakeSeals); evisa.ok = false; reason = `e-Vize mührü geçersiz (${evisa.seal})!`; }
+        else if (type === 'bad_evisa_no') { evisa.no = mkPassNo(c.code); reason = 'e-Vize pasaport numarası uyuşmuyor!'; }
+        else if (type === 'tir_heavy') { tir.weight = `${pick([29,33])} Ton`; reason = `TIR ağırlığı 24 Ton sınırını aşıyor (${tir.weight})!`; }
+        else if (type === 'tir_cargo') { tir.cargo = 'Kayıtsız Lityum/Drone'; reason = 'TIR e-Beyannamesinde yasaklı yük!'; }
+      }
+
+      if (!valid && Math.random() < 0.3) bribe = 2500;
+      const bagObj = buildBag(false);
+      const isSus = !valid || bagObj.hasBad;
+      const bpm = isSus ? rInt(98, 124) : rInt(66, 82);
+
+      return {
+        valid, wanted: false, bribe, plate, bpm, reason, type,
+        app, photo, voice: { base: g === 'F' ? rInt(250, 315) : rInt(120, 175), var: 45, wave: g === 'F' ? 'triangle' : 'sawtooth', formant: g === 'F' ? 1250 : 760 },
+        code: nat, uvValid, chipNo, pass, evisa, tir,
+        bag: bagObj.items, hasBadBag: bagObj.hasBad,
+        speech: nat === 'TR' ? 'İyi günler memur bey, yurda giriş yapacağım.' : `Merhaba, ${pick(purp.s)} ${dur} kalacağım.`,
+        replies: {
+          purpose: nat === 'TR' ? 'Ailemi ve evimi özledim, tatile geldim.' : `${purp.k} için geldim, ${dur} kalacağım.`,
+          bag: bagObj.hasBad ? 'Şey... sadece birkaç kişisel eşya ve hediye var, bakmaya gerek yok!' : 'Kıyafetlerim ve bilgisayarım var, X-Ray\'den geçirebilirsiniz.',
+          stress: bpm >= 95 ? 'Sınırda beklemekten biraz gerildim sadece, bir sorun yok!' : 'Gayet sakinim memur bey, kahvemi yeni içtim.',
+          conflict: 'Bir yanlışlık olmalı memur bey, evraklarımı yeni aldım!'
+        }
+      };
+    }
+
+    /* =========================================================================
+       DESK & DOCUMENT INTERACTIONS (DRAG, NFC DROP, UV LIGHT)
+       ========================================================================= */
+    function isOverNFC(el) {
+      if (!el || el.id !== 'doc-pass') return false;
+      const a = $('nfc-pad').getBoundingClientRect(), b = el.getBoundingClientRect();
+      return !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);
+    }
+
+    function makeDrag(el) {
+      let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || (G.inspect && e.target.closest('.inspectable'))) { el.style.zIndex = ++G.z; return; }
+        drag = true; el.style.zIndex = ++G.z; SFX.paper(); el.setPointerCapture(e.pointerId);
+        sx = e.clientX; sy = e.clientY; ox = parseFloat(el.style.left) || 0; oy = parseFloat(el.style.top) || 0;
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const sr = $('desk-surface').getBoundingClientRect();
+        el.style.left = Math.max(4, Math.min(sr.width - 120, ox + e.clientX - sx)) + 'px';
+        el.style.top = Math.max(4, Math.min(sr.height - 60, oy + e.clientY - sy)) + 'px';
+        if (el.id === 'doc-pass') $('nfc-pad').classList.toggle('drag-over', isOverNFC(el));
+      });
+      el.addEventListener('pointerup', (e) => {
+        if (!drag) return; drag = false; try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (el.id === 'doc-pass') {
+          const hit = isOverNFC(el); $('nfc-pad').classList.remove('drag-over');
+          if (hit) runNFC();
+        }
+      });
+    }
+
+    function runNFC() {
+      if (!G.cur) return;
+      const t = G.cur, pad = $('nfc-pad'), ro = $('nfc-readout');
+      if (t.type === 'chip_cloned') {
+        pad.className = 'err'; SFX.nfcErr();
+        ro.innerHTML = `<span style="color:#fca5a5;"><strong>⚠ KLONLANMIŞ ÇİP!</strong><br>RFID İmza Geçersiz!</span>`;
+        log('NFC OKUYUCU: Pasaport çipi klonlanmış/sahte!', 'alert');
+      } else if (t.type === 'chip_mismatch') {
+        pad.className = 'err'; SFX.nfcErr();
+        ro.innerHTML = `<span style="color:#fca5a5;"><strong>⚠ ÇİP UYUŞMAZLIK!</strong><br>Çip No: ${t.chipNo}</span>`;
+        log(`NFC OKUYUCU: Çipteki no (${t.chipNo}) pasaportla uyuşmuyor!`, 'alert');
+      } else {
+        pad.className = 'ok'; SFX.nfcOk();
+        ro.innerHTML = `<span style="color:#86efac;"><strong>✓ ÇİP DOĞRULANDI</strong><br>ID: ${t.pass.no}</span>`;
+        log(`NFC OKUYUCU: e-Pasaport çipi doğrulandı (${t.pass.no}).`, 'tech');
+      }
+    }
+
+    function renderDocs() {
+      ['doc-pass', 'doc-evisa', 'doc-tir', 'doc-bribe'].forEach((id) => { const n = $(id); if (n) n.remove(); });
+      const t = G.cur;
+      if (!t) { $('p-evisa').style.display = 'none'; $('p-tir').style.display = 'none'; return; }
+
+      const p = document.createElement('div');
+      p.id = 'doc-pass'; p.className = `doc ${t.pass.cls}`; p.style.left = '24px'; p.style.top = '18px'; p.style.zIndex = ++G.z;
+      p.innerHTML = `
+        <div class="doc-h inspectable" data-doc="pass" data-key="country"><span>e-PASAPORT [RFID]</span><span>${t.pass.country.toUpperCase()}</span></div>
+        <div class="doc-b">
+          <div class="uv-mark ${t.uvValid ? 'valid' : 'fake'}" id="uv-pass">${t.uvValid ? '★ UV HOLOGRAM OK ★' : '⚠ UV HOLOGRAM YOK!'}</div>
+          <div class="p-top">
+            <div class="p-photo inspectable" data-doc="pass" data-key="photo"><canvas id="c-pphoto"></canvas></div>
+            <div class="p-fields">
+              <div class="frow inspectable" data-doc="pass" data-key="name"><span class="flab">Ad</span><span class="fval">${t.pass.name}</span></div>
+              <div class="frow"><span class="flab">Doğum</span><span class="fval">${t.pass.dob}</span></div>
+              <div class="frow inspectable" data-doc="pass" data-key="gender"><span class="flab">Cins.</span><span class="fval">${t.pass.g}</span></div>
+              <div class="frow inspectable" data-doc="pass" data-key="city"><span class="flab">Şehir</span><span class="fval">${t.pass.city}</span></div>
+            </div>
+          </div>
+          <div class="frow inspectable" data-doc="pass" data-key="exp"><span class="flab">Geçerlilik</span><span class="fval">${t.pass.exp}</span></div>
+          <div class="frow inspectable" data-doc="pass" data-key="no" style="border:none;"><span class="flab">Pasaport No</span><span class="fval">${t.pass.no}</span></div>
+          <div class="mrz">${t.pass.mrz}</div>
+          <div id="stamp-slot"></div>
+        </div>
+      `;
+      $('desk-surface').appendChild(p); makeDrag(p);
+      drawPortrait($('c-pphoto'), t.photo, true); bindInspect(p);
+
+      if (t.evisa) {
+        $('p-evisa').style.display = 'inline-block';
+        const e = document.createElement('div');
+        e.id = 'doc-evisa'; e.className = 'doc doc-evisa'; e.style.left = '210px'; e.style.top = '115px'; e.style.zIndex = ++G.z;
+        e.innerHTML = `
+          <div class="doc-h"><span>T.C. e-VİZE QR</span><span>DİJİTAL</span></div>
+          <div class="doc-b">
+            <div class="frow"><span class="flab">Ad Soyad</span><span class="fval">${t.evisa.name}</span></div>
+            <div class="frow inspectable" data-doc="evisa" data-key="no"><span class="flab">Pasaport No</span><span class="fval">${t.evisa.no}</span></div>
+            <div class="frow"><span class="flab">Amaç / Süre</span><span class="fval">${t.evisa.purp} (${t.evisa.dur})</span></div>
+            <div class="qr-box inspectable" data-doc="evisa" data-key="seal">
+              <div><strong>QR MÜHÜR:</strong><br><span style="color:${t.evisa.ok ? '#065f46' : '#b91c1c'}; font-weight:700;">${t.evisa.seal}</span></div>
+              <canvas id="c-qr"></canvas>
+            </div>
+          </div>
+        `;
+        $('desk-surface').appendChild(e); makeDrag(e); drawQR($('c-qr'), t.evisa.no + t.evisa.seal); bindInspect(e);
+      } else $('p-evisa').style.display = 'none';
+
+      if (t.tir) {
+        $('p-tir').style.display = 'inline-block';
+        const m = document.createElement('div');
+        m.id = 'doc-tir'; m.className = 'doc doc-tir'; m.style.left = '150px'; m.style.top = '195px'; m.style.zIndex = ++G.z;
+        m.innerHTML = `
+          <div class="doc-h"><span>TIR e-BEYANNAME</span><span>${t.tir.plate}</span></div>
+          <div class="doc-b">
+            <div class="frow"><span class="flab">Sürücü</span><span class="fval">${t.tir.name}</span></div>
+            <div class="frow inspectable" data-doc="tir" data-key="cargo"><span class="flab">Yük</span><span class="fval">${t.tir.cargo}</span></div>
+            <div class="frow inspectable" data-doc="tir" data-key="weight"><span class="flab">Kantar (Max 24T)</span><span class="fval">${t.tir.weight}</span></div>
+            <div class="frow" style="border:none;"><span class="flab">e-Mühür</span><span class="fval">${t.tir.seal}</span></div>
+          </div>
+        `;
+        $('desk-surface').appendChild(m); makeDrag(m); bindInspect(m);
+      } else $('p-tir').style.display = 'none';
+
+      if (t.bribe > 0) {
+        const b = document.createElement('div');
+        b.id = 'doc-bribe'; b.className = 'doc doc-bribe'; b.style.left = '240px'; b.style.top = '26px'; b.style.zIndex = ++G.z;
+        b.innerHTML = `
+          <div class="doc-h"><span>QR / IBAN TEKLİFİ</span><span>+${fmtTL(t.bribe)}</span></div>
+          <div class="doc-b" style="font-size:10.5px;">
+            <div>"Hızlı geçiş için <strong>${fmtTL(t.bribe)}</strong> anında transfer yapayım..."</div>
+            <div style="display:flex; gap:5px; margin-top:7px;">
+              <button id="b-acc" class="tbtn" style="flex:1; background:#15803d;">KABUL ET</button>
+              <button id="b-rej" class="tbtn" style="flex:1; background:#b91c1c;">REDDET</button>
+            </div>
+          </div>
+        `;
+        $('desk-surface').appendChild(b); makeDrag(b);
+        $('b-acc').onclick = (e) => { e.stopPropagation(); G.bribes++; G.bonus += t.bribe; t.bribeTaken = true; SFX.coin(); b.remove(); log(`+${fmtTL(t.bribe)} teklif alındı. Şimdi ONAYLA ya da riske at!`, 'bribe'); };
+        $('b-rej').onclick = (e) => { e.stopPropagation(); b.remove(); say('Rüşvet teklif etmeyin! Kameralar kayıtta.', OFF_V, 'officer', false); };
+      }
+    }
+
+    /* =========================================================================
+       POLNET, OPTICS, UV, INSPECTION
+       ========================================================================= */
+    function runPolNet() {
+      if (!G.cur) return;
+      const t = G.cur, box = $('polnet-results');
+      if (G.ev.cyber) {
+        SFX.nfcErr();
+        box.innerHTML = `<div class="pn-card bad"><div class="pn-lab">SİBER SALDIRI KESİNTİSİ</div><div class="pn-val" style="color:#fca5a5;">ERR_503: PolNet'e erişilemiyor! NFC, UV, Yüz AI ve X-Ray ile manuel kontrol yap!</div></div>`;
+        return;
+      }
+      SFX.nfcOk();
+      const badGBT = t.wanted || t.type === 'banned';
+      const badPass = t.type === 'stolen';
+      const badEvisa = t.type === 'no_evisa' || t.type === 'bad_seal' || t.type === 'bad_evisa_no';
+      box.innerHTML = `
+        <div class="pn-card ${badGBT ? 'bad' : 'ok'}"><div class="pn-lab">GBT / INTERPOL</div><div class="pn-val">${t.wanted ? '⚠ KIRMIZI BÜLTEN ARANAN!' : (t.type === 'banned' ? '⚠ GİRİŞ YASAĞI AKTİF' : '✓ TEMİZ KAYIT')}</div></div>
+        <div class="pn-card ${badPass ? 'bad' : 'ok'}"><div class="pn-lab">PASAPORT SERİ DURUMU</div><div class="pn-val">${badPass ? '⚠ ÇALINTI / İPTAL!' : '✓ GEÇERLİ SERİ NO'}</div></div>
+        <div class="pn-card ${badEvisa ? 'bad' : 'ok'}"><div class="pn-lab">e-VİZE / GİRİŞ KAYDI</div><div class="pn-val">${t.code === 'TR' ? 'MUAF (T.C.)' : (badEvisa ? '⚠ GEÇERSİZ / EKSİK' : '✓ ONAYLI e-VİZE')}</div></div>
+        <div class="pn-card ok"><div class="pn-lab">PTS PLAKA KAYDI</div><div class="pn-val">${t.plate || 'YAYA PERONU'}</div></div>
+      `;
+      if (badGBT || badPass) { SFX.alarm(); log(`POLNET ALARMI: ${t.wanted ? 'ARANAN ŞAHIS! GÖZALTINA AL!' : 'ÇALINTI PASAPORT / YASAK!'}`, 'alert'); }
+      else log(`POLNET: ${t.pass.name} GBT sorgusu tamamlandı.`, 'tech');
+    }
+
+    function updateOpticHUD() {
+      const pBio = $('pill-bio'), pBpm = $('pill-bpm');
+      if (!G.cur) { pBio.style.display = 'none'; pBpm.style.display = 'none'; return; }
+      if (G.optic === 'bio') {
+        const bad = G.cur.type === 'bad_photo';
+        const score = bad ? '34.2' : '98.6';
+        pBio.style.display = 'block'; pBio.className = `optic-pill ${bad ? 'bad' : 'ok'}`;
+        pBio.textContent = bad ? `⚠ YÜZ AI: %${score} UYUŞMAZ!` : `✓ YÜZ AI: %${score} EŞLEŞTİ`;
+        pBpm.style.display = 'none';
+      } else if (G.optic === 'thermal') {
+        const hot = G.cur.bpm >= 95;
+        pBpm.style.display = 'block'; pBpm.className = `optic-pill ${hot ? 'bad' : 'ok'}`;
+        pBpm.textContent = hot ? `⚠ NABIZ: ${G.cur.bpm} BPM (YÜKSEK STRES)` : `✓ NABIZ: ${G.cur.bpm} BPM (NORMAL)`;
+        pBio.style.display = 'none';
+      } else {
+        pBio.style.display = 'none'; pBpm.style.display = 'none';
+      }
+    }
+
+    function bindInspect(root) {
+      root.querySelectorAll('.inspectable').forEach((el) => el.addEventListener('click', (e) => {
+        if (!G.inspect || !G.cur) return; e.stopPropagation();
+        const t = G.cur, d = el.dataset.doc, k = el.dataset.key;
+        const hit = (msg) => { toggleInspect(false); SFX.chime(); log(`TESPİT: ${msg}`, 'alert'); };
+        if (t.type === 'expired' && d === 'pass' && k === 'exp') return hit('Pasaport süresi dolmuş!');
+        if (t.type === 'bad_city' && d === 'pass' && k === 'city') return hit(`Geçersiz şehir: ${t.pass.city}!`);
+        if (t.type === 'banned' && d === 'pass' && k === 'country') return hit(`${t.pass.country} giriş yasağı aktif!`);
+        if (t.type === 'bad_seal' && d === 'evisa' && k === 'seal') return hit('e-Vize QR mührü geçersiz!');
+        if (t.type === 'no_evisa' && d === 'pass' && k === 'country') return hit('Yabancı yolcunun e-Vize belgesi eksik!');
+        if (t.type === 'tir_heavy' && d === 'tir' && k === 'weight') return hit('TIR ağırlığı 24 Ton sınırını aşıyor!');
+        if (t.type === 'tir_cargo' && d === 'tir' && k === 'cargo') return hit('TIR e-Beyannamesinde yasaklı yük!');
+        if (!G.selField) { G.selField = { d, k, el }; el.classList.add('sel-field'); SFX.tone(320, 0.04); return; }
+        const a = G.selField; G.selField = null; document.querySelectorAll('.sel-field').forEach((n) => n.classList.remove('sel-field'));
+        const pair = [`${a.d}:${a.k}`, `${d}:${k}`].sort().join('|');
+        if (t.type === 'bad_photo' && pair === 'booth:face|pass:photo') return hit('Fotoğraf gişedeki kişiyle eşleşmiyor!');
+        if (t.type === 'bad_evisa_no' && pair === 'evisa:no|pass:no') return hit('Pasaport ve e-Vize numaraları farklı!');
+        SFX.tone(160, 0.05); log('Seçilen alanlarda çelişki yok. NFC, UV veya PolNet\'i dene.', 'sys');
+      }));
+    }
+
+    function toggleInspect(force = null) {
+      G.inspect = force !== null ? force : !G.inspect;
+      document.body.classList.toggle('inspect-on', G.inspect);
+      $('btn-inspect').classList.toggle('active', G.inspect);
+      $('inspect-strip').classList.toggle('visible', G.inspect);
+      G.selField = null; document.querySelectorAll('.sel-field').forEach((n) => n.classList.remove('sel-field'));
+    }
+
+    function toggleUV(force = null) {
+      G.uvOn = force !== null ? force : !G.uvOn;
+      document.body.classList.toggle('uv-on', G.uvOn);
+      $('btn-uv').classList.toggle('active', G.uvOn);
+      if (G.uvOn) SFX.uv();
+      else document.querySelectorAll('.uv-mark').forEach((m) => m.classList.remove('lit'));
+    }
+
+    /* =========================================================================
+       CORE DAY & DECISION LOOP
+       ========================================================================= */
+    function renderRulesAndWanted() {
+      const ev = G.ev, seal = validSeal(G.day);
+      const rs = [];
+      if (ev.cyber) rs.push({ w: true, t: 'SİBER KESİNTİ: PolNet kapalı! NFC, UV, Yüz AI & X-Ray kullan!' });
+      if (ev.banned.length) rs.push({ w: true, t: `YASAK: ${ev.banned.map((x) => COUNTRIES[x].name.toUpperCase()).join(', ')} girişleri durduruldu!` });
+      rs.push({ t: `Tarih: ${fmtDate(G.date)}. Süresi dolmuş, çipi klonlu veya UV hologramsız pasaportları REDDET.` });
+      if (G.day >= 2) rs.push({ t: `Yabancılarda e-Vize QR (${seal}) zorunlu.` });
+      if (G.day >= 15) rs.push({ t: `Transit yabancılarda TIR e-Beyan (Max 24T, yasaklı yük yok) zorunlu.` });
+      $('rules-list').innerHTML = rs.map((r) => `<div class="rule-box ${r.w ? 'warn' : ''}">${r.t}</div>`).join('');
+      $('cities-list').innerHTML = Object.values(COUNTRIES).map((c) => `<div style="font-size:10px; color:#94a3b8;"><strong style="color:#e2e8f0;">${c.name}:</strong> ${c.cities.join(', ')}</div>`).join('');
+
+      if (G.wanted.length === 0) {
+        $('wanted-list').innerHTML = '<div class="rule-box">Bugün için Interpol Kırmızı Bülten kaydı yok (Gün 4+ aktif).</div>';
+      } else {
+        $('wanted-list').innerHTML = G.wanted.map((w, i) => `
+          <div class="wanted-row">
+            <canvas id="w-c-${i}"></canvas>
+            <div style="font-size:10.5px;"><strong style="color:#fca5a5;">${w.name}</strong><br><span style="color:#cbd5e1;">${w.crime}</span><br><span style="color:#fde047;">Yakala → GÖZALTI (+1.800 TL)</span></div>
+          </div>
+        `).join('');
+        G.wanted.forEach((w, i) => drawPortrait($(`w-c-${i}`), w.app, true));
+      }
+    }
+
+    function updateHUD() {
+      $('hud-day').textContent = G.day; $('hud-date').textContent = fmtDate(G.date);
+      $('hud-clock').textContent = fmtClock(G.time); $('hud-weather').textContent = G.ev.wLabel;
+      $('hud-money').textContent = fmtTL(G.money); $('hud-cite').textContent = G.citations;
+      $('q-count').textContent = G.queue.length;
+      $('hud-status').textContent = G.ev.alert ? 'KIRMIZI ALARM' : `HUDUT ${G.date.y}`;
+      $('hud-net').textContent = G.ev.cyber ? 'POLNET: KESİK!' : 'POLNET: ÇEVRİMİÇİ';
+      document.body.classList.toggle('red-alert', !!G.ev.alert);
+      document.body.classList.toggle('cyber-down', !!G.ev.cyber);
+      $('pts-tag').textContent = G.cur ? (G.cur.plate ? `PTS: ${G.cur.plate}` : 'PTS: YAYA') : 'PTS: BEKLENİYOR';
+    }
+
+    function startDay(d) {
+      stopTalk(); G.day = d; G.date = getDate(d); G.ev = getDayEvent(d);
+      G.citations = 0; G.fines = 0; G.bonus = 0; G.correct = 0; G.processed = 0;
+      G.tea = 3; G.simit = 2; G.fog = G.ev.weather === 'snow' ? 0.45 : 0;
+      G.anim.walkers = []; G.anim.boothX = null; G.anim.queueShift = 0; G.anim.gateFlash = null;
+      G.time = 8 * 60; G.active = true; G.cur = null; G.stamped = null;
+      G.threat = { active: false, type: 'drone', x: 0, triggered: false, blast: 0 };
+      $('threat-btn').style.display = 'none';
+      G.phone = { ringing: false, msg: null, count: 0 }; $('prop-phone').classList.remove('ringing');
+
+      G.wanted = d >= 4 ? [{ name: `${pick(FN.M.BG)} ${pick(LN.BG)}`, nat: 'BG', g: 'M', crime: 'Interpol Kırmızı Bülten', app: mkApp('M') }] : [];
+      G.queue = Array.from({ length: 6 + Math.min(Math.floor(d / 4), 3) }, () => genTraveler(d, false));
+      if (G.wanted.length) G.queue.splice(rInt(1, G.queue.length - 1), 0, genTraveler(d, true));
+
+      $('dialogue').innerHTML = '';
+      log(`GÜN ${d}/100 (${fmtDate(G.date)}) — ${G.ev.head}`, G.ev.alert ? 'alert' : 'sys');
+      $('booth-shutter').classList.add('closed');
+      $('btn-next').disabled = false; $('btn-end-shift').style.display = 'none';
+      ['btn-approve','btn-deny','btn-detain','btn-run-polnet','ask-purpose','ask-bag','ask-stress','ask-conflict'].forEach((id) => $(id).disabled = true);
+      $('btn-seize').style.display = 'none'; $('nfc-pad').className = ''; $('nfc-readout').textContent = 'Pasaport bekleniyor...';
+      $('booth-fog').style.opacity = G.fog; $('btn-wipe').style.display = G.fog >= 0.35 ? 'block' : 'none';
+
+      renderDocs(); renderRulesAndWanted(); updateOpticHUD(); updateHUD(); saveProg();
+
+      // Open Daily Briefing
+      $('b-date').textContent = `${G.date.d} ${MONTHS[G.date.m]} ${G.date.y}`;
+      $('b-weather').textContent = `HAVA: ${G.ev.wLabel}`; $('b-day').textContent = `GÜN ${G.day} / 100`;
+      $('b-head').textContent = G.ev.head;
+      $('b-head').style.background = G.ev.alert ? '#b91c1c' : '#e2e8f0';
+      $('b-head').style.color = G.ev.alert ? '#fef9c3' : '#0f172a';
+      $('b-text').textContent = G.ev.txt; $('b-effect').textContent = G.ev.effect;
+      $('m-brief').classList.remove('hidden');
+
+      if (G.clockInt) clearInterval(G.clockInt);
+      G.clockInt = setInterval(() => {
+        if (!G.active || !$('m-brief').classList.contains('hidden')) return;
+        G.time += 1.5;
+        if (G.ev.weather === 'snow' && G.fog < 0.8) { G.fog += 0.02; $('booth-fog').style.opacity = G.fog; $('btn-wipe').style.display = G.fog >= 0.35 ? 'block' : 'none'; }
+        if (!G.threat.triggered && !G.threat.active && G.processed >= 1 && Math.random() < G.ev.attackChance * 0.06) triggerThreat();
+        if (!G.phone.ringing && G.phone.count < 1 && G.time >= 9 * 60 + 30 && Math.random() < 0.14) triggerPhone();
+        if (G.time >= G.endTime) {
+          G.time = G.endTime; updateHUD(); clearInterval(G.clockInt);
+          if (!G.cur) endShift(); else log('Mesai saati doldu! Mevcut yolcuyu bitirince vardiya kapanacak.', 'sys');
+          return;
+        }
+        updateHUD();
+      }, 1000);
+    }
+
+    function callNext() {
+      if (!G.active || G.cur) return;
+      if (!G.queue.length) { endShift(); return; }
+      SFX.call();
+      G.cur = G.queue.shift(); G.stamped = null; G.contrabandFound = false; G.contrabandSeized = false;
+      G.anim.boothX = 152; G.anim.queueShift = 16;
+      $('btn-next').disabled = true; $('booth-shutter').classList.remove('closed');
+      ['btn-approve','btn-deny','btn-detain','btn-run-polnet','ask-purpose','ask-bag','ask-stress','ask-conflict'].forEach((id) => $(id).disabled = false);
+      $('btn-seize').style.display = 'none'; $('xray-stat').textContent = `TARANDI 0/${G.cur.bag.length}`;
+      $('xray-readout').textContent = 'Valiz X-Ray bandında! Metal/Organik filtrelerle tara ve şüphelilere tıkla.';
+      $('polnet-results').innerHTML = '<div class="pn-card"><div class="pn-lab">DURUM</div><div class="pn-val" style="color:#94a3b8;">Sorgulamak için yukarıdaki düğmeye bas.</div></div>';
+      $('nfc-pad').className = ''; $('nfc-readout').textContent = 'e-Pasaportu üstüne sürükle veya tıkla...';
+      renderDocs(); updateOpticHUD(); updateHUD();
+      say('SIRADAKİ! e-Pasaport ve belgelerinizi uzatın.', OFF_V, 'officer', false);
+      setTimeout(() => { if (G.cur) say(`"${G.cur.speech}"`, G.cur.voice, G.cur.bribe ? 'bribe' : '', true); }, 550);
+    }
+
+    function decide(mode) {
+      if (!G.cur) return;
+      stopTalk();
+      const t = G.cur;
+      SFX.stamp();
+      if (mode === 'APPROVE' || mode === 'DENY') {
+        const slot = $('stamp-slot');
+        if (slot) slot.innerHTML = `<div class="stamp-tag ${mode === 'APPROVE' ? 'ok' : 'no'}">${mode === 'APPROVE' ? 'ONAYLANDI' : 'REDDEDİLDİ'}</div>`;
+      }
+      let ok = false, msg = '';
+      if (mode === 'DETAIN') {
+        SFX.alarm(); log('GÜVENLİK! Şahsı gözaltına alın!', 'alert');
+        if (t.wanted) { ok = true; G.bonus += 1800; log('TEBRİKLER! Interpol arananı yakalandı (+1.800 TL)!', 'sys'); }
+        else if (G.contrabandSeized || t.hasBadBag || !t.valid) ok = true;
+        else { ok = false; msg = 'Suçsuz ve belgeleri tam yolcu gözaltına alındı!'; }
+      } else if (mode === 'APPROVE') {
+        G.anim.bTarget = 1.2; setTimeout(() => { G.anim.bTarget = 0; }, 1400);
+        if (t.wanted) { ok = false; msg = `Aranan şahıs ülkeye alındı (${t.pass.name})!`; }
+        else if (t.hasBadBag && !G.contrabandSeized && Math.random() < 0.72) { ok = false; msg = 'X-Ray ile yakalanması gereken kaçak eşyalı yolcuya onay verildi!'; }
+        else if (t.valid) ok = true;
+        else if (t.bribeTaken && Math.random() < 0.45) { ok = true; log('Geçiş kameraya takılmadı...', 'sys'); }
+        else { ok = false; msg = t.reason; }
+      } else {
+        if (!t.valid || t.hasBadBag) ok = true;
+        else { ok = false; msg = 'Tüm belgeleri ve çipi geçerli yolcu reddedildi!'; }
+      }
+
+      G.processed++;
+      if (ok) { G.correct++; G.totalCorrect++; SFX.chime(); }
+      else {
+        G.citations++; const fine = G.citations > (G.ev.alert ? 1 : 2) ? 1000 : 0; G.fines += fine;
+        SFX.alarm();
+        $('citation-pop').innerHTML = `<div class="cite-card"><strong>EGM İHTAR #${G.citations}</strong><br>${msg}<br><span style="color:${fine ? '#dc2626' : '#15803d'}; font-weight:700;">${fine ? `-${fmtTL(fine)}` : 'RESMİ UYARI'}</span></div>`;
+        setTimeout(() => { $('citation-pop').innerHTML = ''; }, 5500);
+      }
+
+      // Spawn dynamic gate departure animation using this traveler's EXACT appearance!
+      const gyNow = Math.floor((($('border-canvas').height || 68) * 0.66));
+      if (mode === 'APPROVE') {
+        G.anim.walkers.push({ x: G.anim.boothX ?? 114, y: gyNow, vx: -1.15, dir: -1, app: t.app, badge: 'ok', detained: false });
+        G.anim.gateFlash = { col: '#22c55e', t: 42 };
+      } else if (mode === 'DENY') {
+        G.anim.walkers.push({ x: G.anim.boothX ?? 114, y: gyNow + 5, vx: 1.05, dir: 1, app: t.app, badge: 'no', detained: false });
+        G.anim.gateFlash = { col: '#ef4444', t: 42 };
+      } else {
+        G.anim.walkers.push({ x: G.anim.boothX ?? 114, y: gyNow + 2, vx: -0.82, dir: -1, app: t.app, badge: 'detain', detained: true });
+        G.anim.gateFlash = { col: 'police', t: 95 };
+      }
+      G.anim.boothX = null;
+      G.cur = null; toggleInspect(false); toggleUV(false);
+      $('booth-shutter').classList.add('closed');
+      ['btn-approve','btn-deny','btn-detain','btn-run-polnet','ask-purpose','ask-bag','ask-stress','ask-conflict'].forEach((id) => $(id).disabled = true);
+      $('btn-seize').style.display = 'none';
+      renderDocs(); updateOpticHUD(); updateHUD();
+
+      if (G.day === 12 && !G.threat.triggered && G.processed >= 2) setTimeout(() => { if (G.active) triggerThreat(); }, 900);
+      if (!G.queue.length || G.time >= G.endTime) { $('btn-next').disabled = true; $('btn-end-shift').style.display = 'block'; }
+      else $('btn-next').disabled = false;
+    }
+
+    function triggerThreat() {
+      G.threat = { active: true, type: pick(['drone', 'car']), x: ($('border-canvas').width || 220) - 10, triggered: true, blast: 0 };
+      SFX.alarm(); $('threat-btn').style.display = 'block';
+      log(`⚠ ACİL ALARM! Sınıra ${G.threat.type === 'drone' ? 'sabotaj DRONE\'u' : 'kaçak ARAÇ'} yaklaşıyor! Kırmızı düğmeye bas!`, 'alert');
+    }
+    function stopThreat() {
+      if (!G.threat.active) return;
+      G.threat.active = false; G.stoppedAttacks++; G.bonus += 2000;
+      $('threat-btn').style.display = 'none'; SFX.chime();
+      log('MÜDAHALE BAŞARILI! Jammer / hidrolik bariyer tehdidi durdurdu (+2.000 TL prim)!', 'sys');
+    }
+    function detonateThreat() {
+      G.threat.active = false; G.threat.blast = 50; $('threat-btn').style.display = 'none';
+      SFX.blast(); $('app').classList.add('shake'); setTimeout(() => $('app').classList.remove('shake'), 400);
+      log('💥 GÜVENLİK İHLALİ! Peron acil kilitlendi, mesai sonlandırılıyor!', 'alert');
+      setTimeout(() => { if (G.active) endShift(); }, 1800);
+    }
+
+    function triggerPhone() {
+      G.phone.ringing = true; G.phone.count++;
+      const hasSmug = (G.cur && G.cur.hasBadBag) || G.queue.some((q) => q.hasBadBag);
+      G.phone.msg = hasSmug
+        ? { from: 'TİCARET BAKANLIĞI İSTİHBARAT', body: 'Dikkat! Sıradaki yolculardan birinin valizinde kaçak ürün tespit edildi. Sağ paneldeki X-Ray Metal/Organik filtrelerini mutlaka kontrol et!' }
+        : { from: 'AYŞE (WHATSAPP)', body: 'Canım kolay gelsin, dışarısı çok soğuk. Akşam sıcak mercimek çorbası yaptım, doğalgaz faturasını bütçeye ayırmayı unutma!' };
+      $('prop-phone').classList.add('ringing'); $('tip-phone').textContent = 'YENİ MESAJ!';
+      SFX.call(); log('📱 Telefonuna yeni mesaj geldi! Açmak için masadaki telefona tıkla.', 'alert');
+    }
+
+    /* =========================================================================
+       END OF DAY & SAVE
+       ========================================================================= */
+    function calcNet() {
+      const ev = G.ev, sal = G.correct * ev.wage, sick = G.family.some((f) => f.sick);
+      let exp = ev.rent + ($('x-food').checked ? ev.food : 0) + ($('x-heat').checked ? ev.heat : 0) + (sick && $('x-med').checked ? 1500 : 0);
+      const net = G.money + sal + G.bonus - G.fines - exp;
+      $('e-net').textContent = fmtTL(net); $('e-net').style.color = net < 0 ? '#f87171' : 'var(--amber)';
+      $('e-warn').textContent = net < 0 ? 'UYARI: Hesap eksiye düşüyor!' : '';
+      return net;
+    }
+
+    function endShift() {
+      stopTalk(); G.active = false; if (G.clockInt) clearInterval(G.clockInt);
+      const ev = G.ev, sick = G.family.some((f) => f.sick);
+      $('eod-t').textContent = `GÜN ${G.day}/100 — BÜTÇE`;
+      $('eod-sub').textContent = `${fmtDate(G.date)} • ${G.processed} yolcu (${G.correct} doğru)`;
+      $('e-prev').textContent = fmtTL(G.money); $('e-cnt').textContent = G.correct;
+      $('e-sal').textContent = `+${fmtTL(G.correct * ev.wage)}`; $('e-fine').textContent = `-${fmtTL(G.fines)}`;
+      $('e-bon-row').style.display = G.bonus > 0 ? 'flex' : 'none'; $('e-bon').textContent = `+${fmtTL(G.bonus)}`;
+      $('c-rent').textContent = `-${fmtTL(ev.rent)}`; $('c-food').textContent = `-${fmtTL(ev.food)}`; $('c-heat').textContent = `-${fmtTL(ev.heat)}`;
+      $('x-med-row').style.display = sick ? 'flex' : 'none'; $('x-med').checked = sick;
+      $('e-fam').innerHTML = G.family.map((f) => `<div class="fam-card">${f.name}<div style="margin-top:3px; font-weight:700; color:${f.sick ? '#f87171' : '#4ade80'};">${f.sick ? 'HASTA' : 'İYİ'}</div></div>`).join('');
+      $('btn-next-day').textContent = G.day >= 100 ? 'FİNAL SONUCUNU GÖR' : 'ERTESİ GÜNE GEÇ';
+      calcNet(); $('m-eod').classList.remove('hidden');
+    }
+
+    function commitDay() {
+      const net = calcNet(), fOk = $('x-food').checked, hOk = $('x-heat').checked, mOk = $('x-med').checked;
+      G.money = net;
+      G.family.forEach((f) => { f.h = fOk ? 0 : f.h + 1; f.c = hOk ? 0 : f.c + 1; if (mOk) f.sick = false; if (f.h >= 2 || f.c >= 2) f.sick = true; });
+      $('m-eod').classList.add('hidden');
+      if (G.money < -3000) return showOver(false, 'GÖREVDEN ALINDIN', 'Ağır borç nedeniyle görevine son verildi.');
+      if (G.day >= 100) return showOver(true, '100. GÜN FİNALİ: BAŞMÜFETTİŞLİK TERFİSİ!', 'Modern Kapıkule görevini üstün başarıyla tamamladın!');
+      startDay(G.day + 1);
+    }
+
+    function showOver(win, t, r) {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      $('ov-t').textContent = t; $('ov-t').style.color = win ? '#4ade80' : '#f87171';
+      $('ov-r').textContent = r;
+      $('ov-s').innerHTML = `Gün: <strong>${G.day}/100</strong><br>Doğru İşlem: <strong>${G.totalCorrect}</strong><br>X-Ray El Koyma: <strong>${G.seized}</strong><br>Önlenen İhlal: <strong>${G.stoppedAttacks}</strong><br>Son Bakiye: <strong>${fmtTL(G.money)}</strong>`;
+      $('m-over').classList.remove('hidden');
+    }
+
+    function saveProg() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ day: G.day, money: G.money, totalCorrect: G.totalCorrect, seized: G.seized, stoppedAttacks: G.stoppedAttacks, family: G.family })); } catch (_) {}
+    }
+    function loadSaveUI() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (!s || !s.day) { $('save-box').style.display = 'none'; return; }
+        $('save-info').textContent = `KAYITLI GÖREV: Gün ${s.day}/100 • Hesap: ${fmtTL(s.money)}`;
+        $('save-box').style.display = 'block';
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       EVENTS & INIT
+       ========================================================================= */
+    function updateComms() {
+      const el = $('comms-text'); el.classList.toggle('on', G.comms.on);
+      $('c-pwr').textContent = G.comms.on ? 'KAPAT' : 'AÇ';
+      [0,1,2].forEach((i) => $(`c-${i}`).classList.toggle('active', G.comms.ch === i));
+      if (!G.comms.on) { el.textContent = 'Telsiz kapalı.'; SFX.stopLoFi(); return; }
+      if (G.comms.ch === 1) { el.textContent = 'FM 98.4 ♪ Kapıkule Gece Lo-Fi ♪'; SFX.startLoFi(); }
+      else { SFX.stopLoFi(); const arr = G.comms.ch === 0 ? G.ev.news : G.ev.egm; el.textContent = arr[G.comms.idx % arr.length]; }
+    }
+
+    function bindAll() {
+      $('btn-start').onclick = () => { SFX.init(); SFX.chime(); G.money = 18500; G.totalCorrect = 0; G.seized = 0; $('m-start').classList.add('hidden'); startDay(parseInt($('day-pick').value, 10) || 1); };
+      $('btn-cont').onclick = () => {
+        try {
+          const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+          if (!s) return;
+          SFX.init(); G.money = s.money; G.totalCorrect = s.totalCorrect || 0; G.seized = s.seized || 0; G.stoppedAttacks = s.stoppedAttacks || 0;
+          if (Array.isArray(s.family)) G.family = s.family;
+          $('m-start').classList.add('hidden'); startDay(s.day);
+        } catch (_) {}
+      };
+      $('btn-del-save').onclick = () => { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} loadSaveUI(); };
+      $('btn-close-brief').onclick = () => { $('m-brief').classList.add('hidden'); SFX.paper(); };
+      $('btn-brief').onclick = () => $('m-brief').classList.remove('hidden');
+      $('btn-help').onclick = () => $('m-help').classList.remove('hidden');
+      $('btn-close-help').onclick = () => $('m-help').classList.add('hidden');
+      $('btn-mute').onclick = () => { SFX.muted = !SFX.muted; $('btn-mute').textContent = SFX.muted ? 'SES: KAPALI' : 'SES: AÇIK'; };
+
+      $('btn-next').onclick = callNext;
+      $('btn-approve').onclick = () => decide('APPROVE');
+      $('btn-deny').onclick = () => decide('DENY');
+      $('btn-detain').onclick = () => decide('DETAIN');
+      $('btn-end-shift').onclick = endShift;
+      $('btn-inspect').onclick = () => toggleInspect();
+      $('btn-uv').onclick = () => toggleUV();
+      $('nfc-pad').onclick = runNFC;
+      $('btn-run-polnet').onclick = runPolNet;
+      $('threat-btn').onclick = stopThreat;
+      $('btn-wipe').onclick = () => { G.fog = 0; $('booth-fog').style.opacity = 0; $('btn-wipe').style.display = 'none'; SFX.paper(); };
+
+      // Contextual Interrogation
+      $('ask-purpose').onclick = () => { if (!G.cur) return; say('Geliş amacınız nedir?', OFF_V, 'officer', false); setTimeout(() => G.cur && say(`"${G.cur.replies.purpose}"`, G.cur.voice), 420); };
+      $('ask-bag').onclick = () => { if (!G.cur) return; say('Bagajınızda beyan etmeniz gereken bir şey var mı?', OFF_V, 'officer', false); setTimeout(() => G.cur && say(`"${G.cur.replies.bag}"`, G.cur.voice), 420); };
+      $('ask-stress').onclick = () => { if (!G.cur) return; say('Termal kamerada nabzınız yüksek görünüyor, sorun nedir?', OFF_V, 'officer', false); setTimeout(() => G.cur && say(`"${G.cur.replies.stress}"`, G.cur.voice), 420); };
+      $('ask-conflict').onclick = () => { if (!G.cur) return; say('Belgelerinizde çelişki var, açıklar mısınız?', OFF_V, 'officer', false); setTimeout(() => G.cur && say(`"${G.cur.replies.conflict}"`, G.cur.voice), 420); };
+
+      // Optic Mode Switcher
+      document.querySelectorAll('.optic-btn').forEach((b) => b.onclick = () => {
+        SFX.uv(); G.optic = b.dataset.optic;
+        document.querySelectorAll('.optic-btn').forEach((x) => x.classList.toggle('active', x === b));
+        updateOpticHUD();
+      });
+
+      // CCTV Camera Switcher
+      document.querySelectorAll('.cam-btn').forEach((b) => b.onclick = () => {
+        SFX.tone(640, 0.04, 'sine'); G.cam = parseInt(b.dataset.cam, 10);
+        document.querySelectorAll('.cam-btn').forEach((x) => x.classList.toggle('active', x === b));
+      });
+
+      // Right Command Tabs
+      document.querySelectorAll('.ttab').forEach((b) => b.onclick = () => {
+        SFX.paper();
+        document.querySelectorAll('.ttab').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.tech-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${b.dataset.pane}`));
+      });
+
+      // X-Ray Controls
+      document.querySelectorAll('.xbtn').forEach((b) => b.onclick = () => {
+        SFX.tone(720, 0.04, 'sine');
+        if (b.dataset.xm === 'pause') {
+          G.xrayPaused = !G.xrayPaused; b.textContent = G.xrayPaused ? 'BANDI BAŞLAT' : 'BANDI DURDUR'; b.classList.toggle('active', G.xrayPaused);
+        } else {
+          G.xrayMode = b.dataset.xm;
+          document.querySelectorAll('.xbtn:not(#btn-xpause)').forEach((x) => x.classList.toggle('active', x === b));
+        }
+      });
+      $('xray-canvas').onclick = clickXRay;
+      $('btn-seize').onclick = () => {
+        if (!G.cur || G.contrabandSeized) return;
+        G.contrabandSeized = true; G.seized++; G.bonus += 1500;
+        SFX.chime(); $('btn-seize').style.display = 'none';
+        log('KAÇAK MALA EL KONULDU (+1.500 TL prim)! Yolcuyu GÖZALTINA AL veya REDDET.', 'alert');
+      };
+
+      // UV Torch Pointer Tracking over Desk
+      $('desk-surface').addEventListener('pointermove', (e) => {
+        if (!G.uvOn) return;
+        const sr = $('desk-surface').getBoundingClientRect();
+        const x = e.clientX - sr.left, y = e.clientY - sr.top;
+        $('uv-beam').style.left = x + 'px'; $('uv-beam').style.top = y + 'px';
+        document.querySelectorAll('.uv-mark').forEach((m) => {
+          const mr = m.getBoundingClientRect();
+          const dist = Math.hypot((mr.left + mr.width / 2) - e.clientX, (mr.top + mr.height / 2) - e.clientY);
+          m.classList.toggle('lit', dist < 95);
+        });
+      });
+
+      // Desk Tabs
+      $('p-pass').onclick = () => { const n = $('doc-pass'); if (n) { n.style.zIndex = ++G.z; SFX.paper(); } };
+      $('p-evisa').onclick = () => { const n = $('doc-evisa'); if (n) { n.style.zIndex = ++G.z; SFX.paper(); } };
+      $('p-tir').onclick = () => { const n = $('doc-tir'); if (n) { n.style.zIndex = ++G.z; SFX.paper(); } };
+
+      // Make Desk Props Freely Draggable (Click = Interact, Drag = Move Anywhere on Desk!)
+      function makePropDraggable(el, onClick) {
+        let dragging = false, moved = false, ox = 0, oy = 0, sx = 0, sy = 0;
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+          const sr = $('desk-surface').getBoundingClientRect();
+          const er = el.getBoundingClientRect();
+          el.style.left = (er.left - sr.left) + 'px';
+          el.style.top = (er.top - sr.top) + 'px';
+          el.style.right = 'auto'; el.style.bottom = 'auto';
+          ox = e.clientX - er.left; oy = e.clientY - er.top;
+          el.style.zIndex = ++G.z;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          if (Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
+          if (!moved) return;
+          const sr = $('desk-surface').getBoundingClientRect();
+          const nx = Math.max(4, Math.min(sr.width - el.offsetWidth - 4, e.clientX - sr.left - ox));
+          const ny = Math.max(4, Math.min(sr.height - el.offsetHeight - 4, e.clientY - sr.top - oy));
+          el.style.left = nx + 'px'; el.style.top = ny + 'px';
+        });
+        el.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (!moved && onClick) onClick();
+        });
+      }
+
+      function animProp(id, cls) {
+        const el = $(id); if (!el) return;
+        el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      }
+
+      // Interactive Draggable Props
+      makePropDraggable($('prop-tea'), () => {
+        animProp('prop-tea', 'prop-sipping'); SFX.sip();
+        G.tea = G.tea > 0 ? G.tea - 1 : 3;
+        $('tip-tea').textContent = G.tea ? `ÇAY (${G.tea})` : 'TAZELE';
+        log(G.tea === 3 ? 'Taze tavşan kanı çay geldi.' : 'İnce belli sıcak çaydan bir yudum aldın.', 'cozy');
+      });
+      makePropDraggable($('prop-simit'), () => {
+        animProp('prop-simit', 'prop-biting'); SFX.crunch();
+        G.simit = G.simit > 0 ? G.simit - 1 : 2;
+        $('tip-simit').textContent = G.simit ? `SİMİT (${G.simit})` : 'YENİ SİMİT';
+        log(G.simit === 2 ? 'Kese kağıdında sıcak susamlı simit geldi.' : 'Çıtır simitten bir ısırık aldın.', 'cozy');
+      });
+      makePropDraggable($('prop-phone'), () => {
+        if (G.phone.ringing && G.phone.msg) {
+          G.phone.ringing = false; $('prop-phone').classList.remove('ringing'); $('tip-phone').textContent = 'TELEFON';
+          $('ph-from').textContent = G.phone.msg.from; $('ph-body').textContent = G.phone.msg.body;
+          $('m-phone').classList.remove('hidden'); SFX.nfcOk();
+        } else { SFX.paper(); log('Telefonda yeni bildirim yok.', 'cozy'); }
+      });
+      makePropDraggable($('nfc-pad'), () => { if (G.cur) scanNFC(); });
+      $('btn-close-phone').onclick = () => $('m-phone').classList.add('hidden');
+
+      // Comms
+      $('c-pwr').onclick = () => { G.comms.on = !G.comms.on; updateComms(); };
+      [0,1,2].forEach((i) => $(`c-${i}`).onclick = () => { G.comms.ch = i; G.comms.on = true; updateComms(); });
+      setInterval(() => { if (G.comms.on && G.comms.ch !== 1) { G.comms.idx++; updateComms(); } }, 7500);
+
+      ['x-food', 'x-heat', 'x-med'].forEach((id) => $(id).onchange = calcNet);
+      $('btn-next-day').onclick = commitDay;
+      $('btn-restart').onclick = () => { $('m-over').classList.add('hidden'); loadSaveUI(); $('m-start').classList.remove('hidden'); };
+
+      bindInspect($('booth-window'));
+      window.addEventListener('keydown', (e) => {
+        if (!$('m-start').classList.contains('hidden') || !$('m-brief').classList.contains('hidden') || !$('m-eod').classList.contains('hidden')) return;
+        const k = e.key.toLowerCase();
+        if (e.code === 'Space' && !$('btn-next').disabled) { e.preventDefault(); callNext(); }
+        else if (k === 'i') toggleInspect();
+        else if (k === 'u') toggleUV();
+        else if (k === 'p' && !$('btn-run-polnet').disabled) { $('tab-polnet').click(); runPolNet(); }
+        else if (k === 'c') $('prop-tea').click();
+      });
+    }
+
+    window.onload = () => {
+      G.ev = getDayEvent(1);
+      bindAll();
+      loadSaveUI();
+      renderRulesAndWanted();
+      if (G.raf) cancelAnimationFrame(G.raf);
+      renderCCTV();
+    };
+  </script>
+</body>
+</html>

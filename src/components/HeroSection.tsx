@@ -101,6 +101,15 @@ export function HeroSection({
             >
               <a href="#contact">{dict.hero.secondaryCta}</a>
             </GlassButton>
+
+            <GlassButton
+              size="lg"
+              material="clear"
+              asChild
+              icon={<ArrowUpRight className="h-4 w-4" />}
+            >
+              <a href="/hudut/">{locale === "tr" ? "Hudut’u Oyna" : "Play Hudut"}</a>
+            </GlassButton>
           </motion.div>
 
           {/* Refractive Glass Telemetry Panel (plain text inside GlassCard, zero nested GlassButtons) */}
